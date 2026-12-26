@@ -7,6 +7,7 @@ interface ModalDialogProps {
   title: string;
   subtitle?: string;
   wide?: boolean;
+  fullscreen?: boolean;
   lightDismiss?: boolean;
   children: React.ReactNode;
   footer?: React.ReactNode;
@@ -24,6 +25,7 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({
   title,
   subtitle,
   wide = false,
+  fullscreen = false,
   lightDismiss = true,
   children,
   footer,
@@ -96,7 +98,9 @@ export const ModalDialog: React.FC<ModalDialogProps> = ({
   return (
     <dialog
       ref={dialogRef}
-      className={`rounds-dialog${wide ? ' rounds-dialog--wide' : ''}`}
+      className={`rounds-dialog${wide ? ' rounds-dialog--wide' : ''}${
+        fullscreen ? ' rounds-dialog--fullscreen' : ''
+      }`}
       aria-labelledby={titleId}
       {...closedByProps}
     >

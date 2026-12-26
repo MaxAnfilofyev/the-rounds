@@ -16,6 +16,7 @@ interface DebriefDeepDiveProps {
   scaffolding: ScaffoldingProfile;
   defaultOpen?: boolean;
   focusConceptId?: string | null;
+  hideTutor?: boolean;
   onExploreConcepts: (conceptIds: string[], depth?: ConceptDepth) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
@@ -26,6 +27,7 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
   scaffolding,
   defaultOpen = false,
   focusConceptId = null,
+  hideTutor = false,
   onExploreConcepts,
   onSelectTerm,
 }) => {
@@ -818,35 +820,37 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
       )}
 
       {/* Lab 3: Socratic Science Tutor (Dr. Noor Al-Mansoor, PhD) */}
-      <details
-        className="deep-dive-details"
-        open={defaultOpen || Boolean(focusConceptId)}
-      >
-        <summary className="deep-dive-summary">
-          <span className="deep-dive-summary-label">
-            <MessageCircleQuestion
-              size={15}
-              aria-hidden="true"
-              style={{ color: 'var(--jade)', flexShrink: 0 }}
-            />
-            <span>Dig Deeper · Socratic Science Tutor (Dr. Noor)</span>
-          </span>
-          <span className="deep-dive-badge">No Time Cost</span>
-        </summary>
+      {!hideTutor && (
+        <details
+          className="deep-dive-details"
+          open={defaultOpen || Boolean(focusConceptId)}
+        >
+          <summary className="deep-dive-summary">
+            <span className="deep-dive-summary-label">
+              <MessageCircleQuestion
+                size={15}
+                aria-hidden="true"
+                style={{ color: 'var(--jade)', flexShrink: 0 }}
+              />
+              <span>Dig Deeper · Socratic Science Tutor (Dr. Noor)</span>
+            </span>
+            <span className="deep-dive-badge">No Time Cost</span>
+          </summary>
 
-        <div className="deep-dive-body">
-          <SocraticScienceTutor
-            terms={caseFile.glossary_terms}
-            scaffolding={scaffolding}
-            focusConceptId={focusConceptId}
-            caseContext={`${caseFile.title}: ${caseFile.patient.age}-year-old${caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''}, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${caseFile.soap_ground_truth.diagnosis}. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`}
-            onSelectTerm={onSelectTerm}
-            onRecordScienceConcepts={(conceptIds, depth) =>
-              onExploreConcepts(conceptIds, depth)
-            }
-          />
-        </div>
-      </details>
+          <div className="deep-dive-body">
+            <SocraticScienceTutor
+              terms={caseFile.glossary_terms}
+              scaffolding={scaffolding}
+              focusConceptId={focusConceptId}
+              caseContext={`${caseFile.title}: ${caseFile.patient.age}-year-old${caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''}, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${caseFile.soap_ground_truth.diagnosis}. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`}
+              onSelectTerm={onSelectTerm}
+              onRecordScienceConcepts={(conceptIds, depth) =>
+                onExploreConcepts(conceptIds, depth)
+              }
+            />
+          </div>
+        </details>
+      )}
     </section>
   );
 };

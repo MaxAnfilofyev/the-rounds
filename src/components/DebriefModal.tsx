@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { AlertTriangle, CheckCircle2, Maximize2, RotateCcw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Maximize2, MessageCircleQuestion, RotateCcw } from 'lucide-react';
 import type {
   CaseFile,
   ChartFinding,
@@ -16,6 +16,7 @@ import { DebriefDeepDive } from './DebriefDeepDive';
 import { DebriefSvgSchematic } from './DebriefSvgSchematic';
 import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
+import { SocraticScienceTutor } from './SocraticScienceTutor';
 
 interface DebriefModalProps {
   open: boolean;
@@ -53,7 +54,16 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
   onSelectTerm,
 }) => {
   const [diagramMode, setDiagramMode] = useState<'plate' | 'schematic'>('plate');
+  const [mobileTab, setMobileTab] = useState<'debrief' | 'tutor'>(() =>
+    focusScienceConceptId ? 'tutor' : 'debrief',
+  );
   const plateSrc = resolveCaseMediaUrl(caseFile.svg_debrief.illustration_image);
+
+  useEffect(() => {
+    if (open && focusScienceConceptId) {
+      setMobileTab('tutor');
+    }
+  }, [open, focusScienceConceptId]);
 
   const leading = soapDraft.differentials.find((d) => d.status === 'active');
   const ruledOut = soapDraft.differentials.filter((d) => d.status === 'ruled_out');
@@ -64,12 +74,17 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
     soapDraft.selectedRxIds.includes(r.id),
   );
   const choseInappropriateRx = selectedRx.some((r) => !r.appropriate);
+  const caseContextSummary = `${caseFile.title}: ${caseFile.patient.age}-year-old${
+    caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''
+  }, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${
+    caseFile.soap_ground_truth.diagnosis
+  }. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`;
 
   return (
     <ModalDialog
       open={open}
       onClose={onClose}
-      wide
+      fullscreen
       title={`Case Debrief · ${caseFile.soap_ground_truth.diagnosis}`}
       subtitle={`${caseFile.title} · Completed in ${minutesUsed} / ${caseFile.budget.time_minutes} simulated min`}
       footer={
@@ -84,6 +99,52 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         </>
       }
     >
+      <div className="debrief-mobile-tabs" role="tablist" aria-label="Case debrief views">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'debrief'}
+          className={`btn btn--sm ${mobileTab === 'debrief' ? 'btn--primary' : ''}`}
+          onClick={() => setMobileTab('debrief')}
+        >
+          Debrief &amp; Science
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mobileTab === 'tutor'}
+          className={`btn btn--sm ${mobileTab === 'tutor' ? 'btn--primary' : ''}`}
+          onClick={() => setMobileTab('tutor')}
+        >
+          <MessageCircleQuestion size={13} aria-hidden="true" />
+          <span>Dr. Noor · Tutor</span>
+        </button>
+      </div>
+
+      <div className="debrief-split-workspace">
+        <aside
+          className={`debrief-tutor-pane${
+            mobileTab === 'tutor' ? '' : ' debrief-pane--mobile-hidden'
+          }`}
+          aria-label="Persistent science tutor conversation"
+        >
+          <SocraticScienceTutor
+            terms={caseFile.glossary_terms}
+            scaffolding={scaffolding}
+            focusConceptId={focusScienceConceptId}
+            caseContext={caseContextSummary}
+            onSelectTerm={onSelectTerm}
+            onRecordScienceConcepts={(conceptIds, depth) =>
+              onExploreConcepts(conceptIds, depth)
+            }
+          />
+        </aside>
+
+        <div
+          className={`debrief-content-pane${
+            mobileTab === 'debrief' ? '' : ' debrief-pane--mobile-hidden'
+          }`}
+        >
       {/* Top Clinical Verdict Banner */}
       <div
         className={`debrief-box ${
@@ -279,13 +340,14 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         </section>
       </div>
 
-      {/* Optional Zoom Deeper Interactive Science Labs + Socratic Science Tutor */}
+      {/* Optional Zoom Deeper Interactive Science Labs (Dr. Noor is docked persistently in left pane) */}
       <DebriefDeepDive
         caseFile={caseFile}
         playerState={playerState}
         scaffolding={scaffolding}
         defaultOpen={initialExpandDeepDive}
         focusConceptId={focusScienceConceptId}
+        hideTutor
         onExploreConcepts={onExploreConcepts}
         onSelectTerm={onSelectTerm}
       />
@@ -348,6 +410,8 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             ))}
         </ul>
       </section>
+        </div>
+      </div>
     </ModalDialog>
   );
 };
