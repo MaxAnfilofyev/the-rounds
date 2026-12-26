@@ -19,6 +19,8 @@
     "race_ethnicity": null,
     "status": "responsive",
     "chief_complaint": "My ear feels stuffed and hurts when I lie down.",
+    "pain_level": 6,
+    "pain_description": "Moderate-to-severe throbbing right earache (6/10) as morning ibuprofen wears off; visibly uncomfortable and tired, not smiling",
     "known_at_start": {
       "name": true,
       "age": true,

@@ -158,6 +158,8 @@ export interface CaseFile {
     race_ethnicity?: string | null;
     status: 'responsive' | 'unresponsive';
     chief_complaint: string;
+    pain_level?: number;
+    pain_description?: string;
     known_at_start?: {
       name: boolean;
       age: boolean;
