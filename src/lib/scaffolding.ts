@@ -1,10 +1,10 @@
 import type { PlayerState } from '../types/rounds';
 import type { UiStageTier } from '../components/TopLedgerStrip';
 
-export type TrainingWheelMode = 'guided' | 'fading' | 'freeform';
+export type GuidanceMode = 'guided' | 'fading' | 'freeform';
 
 export interface ScaffoldingProfile {
-  /** Max number of suggested question chips to display (0 = training wheels off) */
+  /** Max number of suggested question chips to display (0 = fully independent) */
   maxSuggestedQuestions: number;
   /** Whether to show explicit "-- (Check needed)" skeleton vital rows in Living Case Notes */
   vitalPromptMode: 'full' | 'minimal' | 'none';
@@ -14,19 +14,19 @@ export interface ScaffoldingProfile {
    * - 'fading': no inline passage highlights; clicking/highlighting captures raw text for player to edit
    * - 'freeform': no highlights and no auto-suggestions; player formulates notes in their own words
    */
-  noteTakingMode: TrainingWheelMode;
+  noteTakingMode: GuidanceMode;
   /**
    * How Competing Possibilities entry behaves:
    * - 'guided': free-form input + optional starter ideas list
    * - 'fading': free-form input only (with optional single-hint button)
    * - 'freeform': pure medical mystery — free-form hypothesis + test/rule-out strategy only
    */
-  possibilitiesMode: TrainingWheelMode;
+  possibilitiesMode: GuidanceMode;
   tierLabel: string;
 }
 
 /**
- * Unified training-wheels fade across all four learning scaffolds:
+ * Unified clinical guidance fade across all four learning scaffolds:
  * 1. Suggested chat questions
  * 2. Vital-sign "Check needed" prompts
  * 3. Conversation passage highlights & auto-suggested case notes
@@ -44,7 +44,7 @@ export function computeScaffoldingProfile(
       vitalPromptMode: 'full',
       noteTakingMode: 'guided',
       possibilitiesMode: 'guided',
-      tierLabel: 'Guided Scaffolding (Pinned)',
+      tierLabel: 'Guided Support',
     };
   }
 
@@ -54,7 +54,7 @@ export function computeScaffoldingProfile(
       vitalPromptMode: 'none',
       noteTakingMode: 'freeform',
       possibilitiesMode: 'freeform',
-      tierLabel: 'No Training Wheels (Mystery)',
+      tierLabel: 'Independent (Full Mystery)',
     };
   }
 
@@ -89,16 +89,16 @@ export function computeScaffoldingProfile(
     vitalPromptMode = needsGentleConsolidation ? 'full' : 'minimal';
   }
 
-  // 3. Conversation note-taking training wheels fade (guided -> fading -> freeform)
-  let noteTakingMode: TrainingWheelMode = 'guided';
+  // 3. Conversation note-taking guidance fade (guided -> fading -> freeform)
+  let noteTakingMode: GuidanceMode = 'guided';
   if (uiStage === 3 || interviewLevel >= 3) {
     noteTakingMode = 'freeform';
   } else if (uiStage === 2 || interviewLevel === 2) {
     noteTakingMode = needsGentleConsolidation ? 'guided' : 'fading';
   }
 
-  // 4. Competing Possibilities training wheels fade (guided -> fading -> freeform)
-  let possibilitiesMode: TrainingWheelMode = 'guided';
+  // 4. Competing Possibilities guidance fade (guided -> fading -> freeform)
+  let possibilitiesMode: GuidanceMode = 'guided';
   if (uiStage === 3 || diffLevel >= 3) {
     possibilitiesMode = 'freeform';
   } else if (uiStage === 2 || diffLevel === 2) {
@@ -107,10 +107,10 @@ export function computeScaffoldingProfile(
 
   const tierLabel =
     noteTakingMode === 'freeform' && possibilitiesMode === 'freeform'
-      ? 'Autonomous (Auto-Faded)'
+      ? 'Independent (Adaptive)'
       : uiStage === 1 && noteTakingMode === 'guided'
-        ? 'Guided Scaffolding (Auto)'
-        : 'Fading Scaffolding (Auto)';
+        ? 'Guided (Adaptive)'
+        : 'Light Guidance (Adaptive)';
 
   return {
     maxSuggestedQuestions,

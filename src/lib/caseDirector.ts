@@ -227,7 +227,7 @@ export function evaluateCaseDirector(
       priority: 'consolidate',
       headline: 'Consolidate Room 2 Before Adding Complexity',
       rationale:
-        'Your last sign-off missed a key check or target call. Auto-Fade is keeping training wheels gently supportive so you can lock in a clean bedside sequence first.',
+        'Your last sign-off missed a key check or target call. Adaptive guidance is keeping attending prompts supportive so you can lock in a clean bedside sequence first.',
       oneNewDimension: 'Same familiar room — focus on complete baseline-vs-abnormal comparison',
       suggestedActionLabel: 'Replay Case #1 Cleanly',
       suggestedActionType: 'replay_consolidate',
@@ -259,9 +259,9 @@ export function evaluateCaseDirector(
   if (hasCleanWin && masteredCount >= 2) {
     return {
       priority: 'advance_spiral',
-      headline: 'Ready for Stage 3–4 Preview: Unknown Intake & Mystery Mode',
+      headline: 'Ready for Stage 3–4 Preview: Unknown Intake & Independent Mode',
       rationale:
-        'Your core skills and science intuition are steady. Try stepping into Stage 3–4 preview where patient identity starts blank and training wheels step completely aside.',
+        'Your core skills and science intuition are steady. Try stepping into Stage 3–4 preview where patient identity starts blank and you work fully independently.',
       oneNewDimension: 'One new dimension: unidentified intake + pure free-form differentials',
       suggestedActionLabel: 'Try Stage 3–4 Unknown Intake',
       suggestedActionType: 'preview_stage_3',
@@ -275,7 +275,7 @@ export function evaluateCaseDirector(
   if (hasCleanWin || practicedCount >= 3) {
     return {
       priority: 'advance_spiral',
-      headline: 'Next Spiral Step: Stage 2 Urgent Care (Fading Wheels + Delegation)',
+      headline: 'Next Spiral Step: Stage 2 Urgent Care (Light Guidance + Delegation)',
       rationale:
         'You have the hang of solo bedside checks. Step into Stage 2 preview to unlock the unfiltered All Tests & Labs catalog, custom hotbar, and parallel MA delegation.',
       oneNewDimension: 'One new dimension: choosing from the full catalog + delegating mastered checks',
@@ -292,7 +292,7 @@ export function evaluateCaseDirector(
     priority: 'advance_spiral',
     headline: 'Start in Room 2: Observe, Listen & Compare Both Ears',
     rationale:
-      'Begin at Stage 1 with full training wheels. Gather Leo’s story from Mom and Leo, measure blank vitals, and contrast his healthy left eardrum with his sore right eardrum.',
+      'Begin at Stage 1 with full attending guidance. Gather Leo’s story from Mom and Leo, measure blank vitals, and contrast his healthy left eardrum with his sore right eardrum.',
     oneNewDimension: 'Baseline craft: hands-on tools & Living Case Notes',
     suggestedActionLabel: 'Continue Room 2',
     suggestedActionType: 'resume_refresher',

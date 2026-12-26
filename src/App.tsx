@@ -209,7 +209,7 @@ export function App() {
     };
   }, []);
 
-  // Compute training-wheels scaffolding profile (fades with stage & earned mastery)
+  // Compute adaptive clinical guidance profile (fades with stage & earned mastery)
   const scaffolding = computeScaffoldingProfile(uiStage, playerState);
 
   // Compute variable case-start patient identity (supports unknown name/age/sex/complaint per case difficulty)

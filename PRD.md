@@ -154,6 +154,6 @@ Marina starts in a tactile, play-like bedside room without heavy science prerequ
 
 ### 9.2 State & Player Agency (`player_state.json`)
 - **`concepts`:** Tracks Anatomy, Physics, Biology, and Chemistry roots across four non-punitive depth stages (`unseen` → `intuition` → `deep_dive` → `applied`) with `last_seen_at` and `stability_days`.
-- **`scaffolding_override`:** Persisted player pacing toggle (`auto` | `guided` | `freeform`) in the Rounds Map so Marina can let Flow auto-fade training wheels, keep hints on, or play full mystery mode at any time.
+- **`scaffolding_override`:** Persisted **Guidance Level** toggle (`auto` | `guided` | `freeform`) in the Rounds Map so Marina can choose **Adaptive (Flow)**, **Guided**, or **Independent** clinical mode at any time.
 - **Flow-Aware Case Director (`src/lib/caseDirector.ts`):** Recommends the next step using strict priority — (1) calm single-skill refresher if decayed/missed, (2) consolidation after a bumpy round, (3) optional Debrief Science Lab invitation after a clean win, (4) advancing along the 5-case Spiral introducing **at most one new cognitive dimension per rotation**.
 

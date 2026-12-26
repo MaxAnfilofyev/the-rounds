@@ -66,7 +66,7 @@ Replace internal medical acronyms in the visible UI with intuitive layperson lab
 
 ## 5. Key Interaction & State Rules
 - **Compact Progressive-Disclosure Cast Bar:** The Left Panel keeps only the active contact expanded (`avatar + name + status`) while other contacts collapse into compact circular avatar chips (and Stage 2–4 off-room team members tuck behind a `+N Team` disclosure pill), preserving vertical space for conversation.
-- **Training-Wheels Fade Across All Four Scaffolds:**
+- **Adaptive Clinical Guidance Fade Across All Four Scaffolds:**
   1. *Suggested questions:* Full starter chips in Stage 1 / novice → reduced in Stage 2 → zero in Stage 3–4 / mastered.
   2. *Conversation → Case Notes capture:* Players click any chat bubble or highlight any passage to add to `Living Case Notes`. Stage 1 softly highlights key passages and offers an editable auto-suggested summary; Stage 2 removes highlights so the player selects & edits raw text; Stage 3–4 removes auto-suggestions completely so the player formulates notes in their own words.
   3. *Living Case Notes vital prompts:* `"-- (Check needed)"` placeholders fade from full → minimal → blank clinician sheet.

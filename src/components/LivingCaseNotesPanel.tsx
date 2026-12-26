@@ -33,7 +33,7 @@ interface LivingCaseNotesPanelProps {
 }
 
 /**
- * Starter ideas shown ONLY as fading training wheels in Stage 1 ('guided')
+ * Starter ideas shown ONLY in Guided mode (Stage 1)
  * or on-demand single hint in Stage 2 ('fading') — completely absent in Stage 3-4 ('freeform').
  */
 const STARTER_POSSIBILITY_IDEAS = [
@@ -314,7 +314,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           )}
         </section>
 
-        {/* 2. CHECKS & FINDINGS (Fading "Check needed" training wheels) */}
+        {/* 2. CHECKS & FINDINGS (Adaptive "Check needed" prompts) */}
         <section className="notes-section" aria-labelledby="notes-checks-title">
           <div className="notes-section-head">
             <h3 id="notes-checks-title" className="notes-section-title">

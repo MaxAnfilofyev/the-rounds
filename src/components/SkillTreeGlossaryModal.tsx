@@ -216,21 +216,21 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
             </div>
           </section>
 
-          {/* Training-Wheels Pacing Override */}
-          <section className="debrief-box pacing-control-box" aria-label="Training wheels pacing control">
+          {/* Clinical Guidance Level Override */}
+          <section className="debrief-box pacing-control-box" aria-label="Clinical guidance level">
             <p className="section-kicker" style={{ margin: '0 0 0.2rem' }}>
               <Sliders size={12} aria-hidden="true" style={{ verticalAlign: '-1px', marginInlineEnd: '0.28rem' }} />
-              Training-Wheels Pacing
+              Guidance Level
             </p>
             <p style={{ margin: '0 0 0.5rem', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-              Controls chat prompts, highlight hints, vital check rows, and starter differential ideas.
+              Adjusts attending prompts, highlighted clues, vital check reminders, and differential starters.
             </p>
-            <div className="pacing-segmented" role="group" aria-label="Scaffolding pacing preference">
+            <div className="pacing-segmented" role="group" aria-label="Clinical guidance preference">
               {(
                 [
-                  { id: 'auto', label: 'Auto-Fade (Flow)' },
-                  { id: 'guided', label: 'Keep Hints' },
-                  { id: 'freeform', label: 'No Wheels' },
+                  { id: 'auto', label: 'Adaptive (Flow)' },
+                  { id: 'guided', label: 'Guided' },
+                  { id: 'freeform', label: 'Independent' },
                 ] as const
               ).map((option) => {
                 const active = (playerState.scaffolding_override ?? 'auto') === option.id;

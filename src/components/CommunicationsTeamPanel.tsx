@@ -63,7 +63,7 @@ export interface ActiveDelegationJob {
 
 /**
  * Key clinical passages softly highlighted ONLY in Tier 1 ('guided')
- * as training wheels for learning what belongs in Living Case Notes.
+ * as guided clinical support for learning what belongs in Living Case Notes.
  */
 const GUIDED_HIGHLIGHT_PHRASES = [
   'waking up crying at 2 a.m. holding his ear',
@@ -339,7 +339,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     activeJobs.some((j) => j.memberId === m.id),
   );
 
-  // Suggested questions training-wheels fade (4 -> 2 -> 0)
+  // Suggested questions guidance fade (4 -> 2 -> 0)
   const rawPrompts = activeMember.quickPrompts ?? [];
   const visiblePrompts =
     activeMember.id === 'attending_chen'
@@ -360,7 +360,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
       // User explicitly highlighted text — always populate their selected snippet!
       initialDraft = rawText;
     } else if (scaffolding.noteTakingMode === 'guided') {
-      // Tier 1 training wheels: pre-fill auto-suggested concise note (editable)
+      // Guided mode: pre-fill auto-suggested concise note (editable)
       initialDraft = suggestedSummary ?? rawText;
     } else if (scaffolding.noteTakingMode === 'fading') {
       // Tier 2 fading: pre-fill raw quote without auto-summarization so player distills it
@@ -902,7 +902,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
             )}
           </div>
 
-          {/* Reusable Channel Composer + Fading Training-Wheels Prompt Chips */}
+          {/* Reusable Channel Composer + Adaptive Prompt Chips */}
           <div className="thread-composer">
             {scaffolding.noteTakingMode !== 'freeform' && activeMember.id !== 'attending_chen' && (
               <div className="composer-hint-line">
