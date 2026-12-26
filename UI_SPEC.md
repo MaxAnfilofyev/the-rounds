@@ -65,6 +65,10 @@ Replace internal medical acronyms in the visible UI with intuitive layperson lab
 | **Bottom Dock** | 3–5 pre-selected Starter Tools | Full Pinned Hotbar (`[1]–[6]`) + `All Tests & Labs` + `Routine Test Bundles` | Full catalog + pharmacy formulary |
 
 ## 5. Key Interaction & State Rules
+- **Compact Progressive-Disclosure Cast Bar:** The Left Panel keeps only the active contact expanded (`avatar + name + status`) while other contacts collapse into compact circular avatar chips (and Stage 2–4 off-room team members tuck behind a `+N Team` disclosure pill), preserving vertical space for conversation.
+- **Training-Wheels Fade (Suggested Questions & Check Prompts):** Both suggested chat questions and `"-- (Check needed)"` vital placeholders in Living Case Notes act as progressive training wheels—full in Stage 1 / novice, reduced in Stage 2 / growing mastery, and completely removed in Stage 3–4 / mastered autonomy.
+- **Fitted Active View + Fullscreen Lightbox:** The Center Panel scales the bedside scene and circular zoom lens to fit the viewport with no scrollbar on desktop; clicking any patient or exam image opens a full-screen zoomable Lightbox (`<dialog>`).
+- **Variable Case-Start Patient Identity (`known_at_start`):** Each case declares which demographics (`name`, `age`, `sex_gender`, `race_ethnicity`, `chief_complaint`) are known at arrival vs. unknown (e.g., an unresponsive ED trauma arrival starts as `Unidentified Patient · Age Unknown · Sex Unknown` until discovered).
 - **Single-click logging:** Clicking `[+ Add Clue]` in a conversation or `[✓ Record to Case Notes]` in the Center Panel appends directly to the Right Panel without switching views.
 - **Channel flexibility:** The Left Panel message container is designed as a single reusable shell so future `voice` or `video` modes can swap into the header/input area without restructuring the page.
 - **SVG Debriefs:** Upon case completion, display the deterministic two-panel SVG comparison (*Left:* Baseline / Normal / Initial Hunch vs. *Right:* Mechanism / Confirmed Cause) alongside the **Known vs. Untested** split.

@@ -121,8 +121,23 @@ export interface CaseFile {
     name: string;
     age: number;
     pronouns: string;
+    sex_gender?: string;
+    race_ethnicity?: string | null;
     status: 'responsive' | 'unresponsive';
     chief_complaint: string;
+    known_at_start?: {
+      name: boolean;
+      age: boolean;
+      sex_gender: boolean;
+      race_ethnicity?: boolean;
+      chief_complaint: boolean;
+    };
+    unknown_placeholders?: {
+      name?: string;
+      age?: string;
+      sex_gender?: string;
+      chief_complaint?: string;
+    };
     interview_behavior: InterviewBehavior[];
     vitals: Record<string, string>;
   };

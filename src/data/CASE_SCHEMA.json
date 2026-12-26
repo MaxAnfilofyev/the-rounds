@@ -47,8 +47,31 @@
       "properties": {
         "name": { "type": "string" },
         "age": { "type": "integer" },
+        "sex_gender": { "type": "string" },
+        "race_ethnicity": { "type": ["string", "null"] },
         "status": { "type": "string", "enum": ["responsive", "unresponsive"] },
         "chief_complaint": { "type": "string" },
+        "known_at_start": {
+          "type": "object",
+          "description": "Controls which patient demographics & complaint fields are visible before the clinician uncovers them.",
+          "properties": {
+            "name": { "type": "boolean", "default": true },
+            "age": { "type": "boolean", "default": true },
+            "sex_gender": { "type": "boolean", "default": true },
+            "race_ethnicity": { "type": "boolean", "default": false },
+            "chief_complaint": { "type": "boolean", "default": true }
+          }
+        },
+        "unknown_placeholders": {
+          "type": "object",
+          "description": "Optional realistic clinical fallback labels when known_at_start fields are false (e.g., Unidentified Patient, Est. adult, Unresponsive arrival).",
+          "properties": {
+            "name": { "type": "string" },
+            "age": { "type": "string" },
+            "sex_gender": { "type": "string" },
+            "chief_complaint": { "type": "string" }
+          }
+        },
         "interview_behavior": {
           "type": "array",
           "items": {

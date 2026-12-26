@@ -1,6 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Lock,
   Mic,
   Plus,
@@ -13,6 +15,7 @@ import type {
   PlayerState,
   ToolMasteryGate,
 } from '../types/rounds';
+import type { ScaffoldingProfile } from '../lib/scaffolding';
 import {
   CharacterPortrait,
   LeafSprig,
@@ -61,12 +64,12 @@ export const CASE_CAST: CastMember[] = [
   {
     id: 'attending_chen',
     shortName: 'Dr. Chen',
-    roleLine: 'Attending Coach',
+    roleLine: 'Attending · Free',
     availability: 'attending',
     statusLine: 'No Time Cost',
     canDelegate: false,
     minStage: 1,
-    threadTitle: 'Attending Coach · Dr. Chen (No Time Cost)',
+    threadTitle: 'Attending Coach · Dr. Chen',
     quickPrompts: [
       { label: 'Give me a nudge', question: 'What should I check next?' },
       { label: 'Meds or watch & wait?', question: 'Should I prescribe antibiotics or ear drops?' },
@@ -77,10 +80,10 @@ export const CASE_CAST: CastMember[] = [
     shortName: 'Leo & Mom',
     roleLine: 'In Room · Live',
     availability: 'in_person',
-    statusLine: 'Active',
+    statusLine: 'Live',
     canDelegate: false,
     minStage: 1,
-    threadTitle: 'Bedside Conversation (Leo & Mom Elena)',
+    threadTitle: 'Bedside Conversation (Leo & Mom)',
     quickPrompts: [
       { label: 'When did fever start?', question: 'When did the cold and fever start, and which ear hurts?' },
       { label: 'Any home medicine?', question: 'Did you give any ibuprofen, pain medicine, or ear drops at home?' },
@@ -96,9 +99,9 @@ export const CASE_CAST: CastMember[] = [
     statusLine: 'Available',
     canDelegate: true,
     minStage: 2,
-    threadTitle: 'Medical Assistant · Jordan (Inline Delegation)',
+    threadTitle: 'Medical Assistant · Jordan',
     quickPrompts: [
-      { label: 'Check room intake status', question: 'Did you notice anything else when rooming Leo?' },
+      { label: 'Room intake check?', question: 'Did you notice anything else when rooming Leo?' },
     ],
     delegateTasks: [
       { id: 'del_vitals', skillId: 'vitals_bp', label: 'Measure Vital Signs & Weight', durationMin: 2 },
@@ -109,22 +112,22 @@ export const CASE_CAST: CastMember[] = [
   {
     id: 'rn_chloe',
     shortName: 'Chloe RN',
-    roleLine: 'Off Shift',
+    roleLine: 'Off Shift · Notes',
     availability: 'notes_only',
     statusLine: 'Notes Only',
     canDelegate: false,
     minStage: 1,
-    threadTitle: 'Off-Shift Triage Note · Chloe Vance, RN',
+    threadTitle: 'Off-Shift Note · Chloe Vance, RN',
   },
   {
     id: 'pharm_samir',
     shortName: 'Pharmacy',
-    roleLine: 'On Call · Paged',
+    roleLine: 'On Call · 2m',
     availability: 'text_page',
     statusLine: '2 min',
     canDelegate: true,
     minStage: 1,
-    threadTitle: 'Clinic Pharmacist · Samir Patel, PharmD',
+    threadTitle: 'Pharmacist · Samir Patel, PharmD',
     quickPrompts: [
       { label: 'Amoxicillin dose (24 kg)', question: 'For a 7yo (24 kg, NKDA) with ear infection, what is first-line amoxicillin dosing?' },
       { label: 'Watch & wait rules?', question: 'When is watchful waiting appropriate for a 7-year-old with one-sided ear pain?' },
@@ -136,14 +139,14 @@ export const CASE_CAST: CastMember[] = [
   {
     id: 'icu_priya',
     shortName: 'Priya RN',
-    roleLine: 'ER/ICU Nurse',
+    roleLine: 'ER/ICU · Parallel',
     availability: 'in_person',
     statusLine: 'Parallel',
     canDelegate: true,
     minStage: 3,
-    threadTitle: 'ER / ICU Nurse · Priya (Parallel Workflows)',
+    threadTitle: 'ER / ICU Nurse · Priya',
     quickPrompts: [
-      { label: 'Any vital trend shifts?', question: 'How do Leo’s vital trends compare to his 5 a.m. fever spike?' },
+      { label: 'Vital trend shifts?', question: 'How do Leo’s vital trends compare to his 5 a.m. fever spike?' },
     ],
     delegateTasks: [
       { id: 'del_parallel_vitals', skillId: 'vitals_bp', label: 'Run Parallel Vital Signs + Trend', durationMin: 1 },
@@ -156,6 +159,7 @@ interface CommunicationsTeamPanelProps {
   caseFile: CaseFile;
   uiStage: UiStageTier;
   playerState: PlayerState;
+  scaffolding: ScaffoldingProfile;
   activeCastId: PortraitId;
   onSelectCast: (id: PortraitId) => void;
   threads: Record<string, UnifiedThreadMessage[]>;
@@ -170,7 +174,10 @@ interface CommunicationsTeamPanelProps {
   onSecondOpinionAction: (action: 'back' | 'proceed') => void;
   onSendMessage: (member: CastMember, text: string) => void;
   onLogClue: (clue: string) => void;
-  onRunDelegation: (member: CastMember, task: NonNullable<CastMember['delegateTasks']>[number]) => void;
+  onRunDelegation: (
+    member: CastMember,
+    task: NonNullable<CastMember['delegateTasks']>[number],
+  ) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
 
@@ -178,6 +185,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   caseFile,
   uiStage,
   playerState,
+  scaffolding,
   activeCastId,
   onSelectCast,
   threads,
@@ -198,18 +206,17 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   const [draft, setDraft] = useState('');
   const [rationaleDraft, setRationaleDraft] = useState('');
   const [voiceNotice, setVoiceNotice] = useState(false);
-  const threadScrollRef = React.useRef<HTMLDivElement>(null);
+  const [teamShelfOpen, setTeamShelfOpen] = useState(false);
+  const threadScrollRef = useRef<HTMLDivElement>(null);
 
   const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage);
   const activeMember =
     visibleCast.find((c) => c.id === activeCastId) ?? visibleCast[0];
   const messages = threads[activeMember.id] ?? [];
 
-  React.useEffect(() => {
+  useEffect(() => {
     const el = threadScrollRef.current;
-    if (el) {
-      el.scrollTop = el.scrollHeight;
-    }
+    if (el) el.scrollTop = el.scrollHeight;
   }, [activeMember.id, messages.length, isPaging]);
 
   const activeRefresherCount = Object.values(playerState.skills).filter((s) =>
@@ -219,6 +226,26 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     activeRefresherCount > 0 ||
     Boolean(pendingRationaleGate) ||
     Boolean(pendingSecondOpinionTools);
+
+  // Progressive disclosure in the compact cast bar:
+  // Active person is expanded pill; up to 3 other contacts appear as 34px circular avatar chips;
+  // any remaining contacts tuck cleanly behind "+N Team" disclosure pill!
+  const otherContacts = visibleCast.filter((m) => m.id !== activeMember.id);
+  const inlineAvatars = otherContacts.slice(0, 3);
+  const overflowContacts = otherContacts.slice(3);
+  const overflowHasJob = overflowContacts.some((m) =>
+    activeJobs.some((j) => j.memberId === m.id),
+  );
+
+  // Training-wheels fade for suggested prompts!
+  // Dr. Chen always keeps up to 1-2 coach nudges if desired, while patient/contact prompts fade 4 -> 2 -> 0
+  const rawPrompts = activeMember.quickPrompts ?? [];
+  const visiblePrompts =
+    activeMember.id === 'attending_chen'
+      ? rawPrompts.slice(0, Math.max(1, scaffolding.maxSuggestedQuestions))
+      : rawPrompts.slice(0, scaffolding.maxSuggestedQuestions);
+
+  const activeJob = activeJobs.find((j) => j.memberId === activeMember.id);
 
   const handleSubmitChat = (e: React.FormEvent) => {
     e.preventDefault();
@@ -236,6 +263,19 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 
   const triageContact = caseFile.contacts.find((c) => c.availability === 'notes_only');
 
+  const getStatusDotClass = (member: CastMember) => {
+    if (member.id === 'attending_chen' && attendingNeedsAttention) {
+      return 'portrait-status-dot portrait-status-dot--amber';
+    }
+    if (member.availability === 'text_page') {
+      return 'portrait-status-dot portrait-status-dot--amber';
+    }
+    if (member.availability === 'notes_only') {
+      return 'portrait-status-dot portrait-status-dot--muted';
+    }
+    return 'portrait-status-dot';
+  };
+
   return (
     <section className="journal-panel" aria-label="Communications and Team">
       <div className="panel-ornate-header">
@@ -244,83 +284,106 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
         <LeafSprig flip className="leaf-sprig--right" />
       </div>
 
-      {/* Single-Row Unified Character Portrait Strip (including Dr. Chen Attending) */}
-      <div className="portrait-strip" role="group" aria-label="Case team and contacts">
-        {visibleCast.map((member) => {
-          const isSelected = member.id === activeMember.id;
-          const job = activeJobs.find((j) => j.memberId === member.id);
-          const isAttendingAlert =
-            member.id === 'attending_chen' && attendingNeedsAttention;
+      {/* Compact Single-Row Progressive-Disclosure Cast Bar (~44px tall!) */}
+      <div className="compact-cast-bar" role="group" aria-label="Switch conversation contact">
+        {/* Expanded Active Contact Pill */}
+        <button
+          type="button"
+          className="cast-pill-active"
+          aria-pressed={true}
+          onClick={() => setTeamShelfOpen((prev) => !prev)}
+          title="Active conversation — tap other avatars or +Team to switch"
+        >
+          <CharacterPortrait id={activeMember.id} size={28} />
+          <span className="cast-pill-text">
+            <span className="cast-pill-name">{activeMember.shortName}</span>
+            <span className="cast-pill-sub">
+              {activeJob
+                ? `Working • ${activeJob.remainingMin}m`
+                : activeMember.id === 'attending_chen'
+                  ? attendingNeedsAttention
+                    ? 'Needs attention · Free'
+                    : 'No Time Cost'
+                  : activeMember.roleLine}
+            </span>
+          </span>
+        </button>
 
+        {/* Compact Circular Avatar Chips for Other Contacts */}
+        {inlineAvatars.map((member) => {
+          const isAlert =
+            (member.id === 'attending_chen' && attendingNeedsAttention) ||
+            activeJobs.some((j) => j.memberId === member.id);
           return (
             <button
               key={member.id}
               type="button"
-              className="portrait-card"
-              aria-pressed={isSelected}
+              className={`cast-avatar-chip ${isAlert ? 'cast-avatar-chip--alert' : ''}`}
+              aria-label={`Switch to ${member.shortName} (${member.roleLine})`}
+              title={`${member.shortName} · ${member.roleLine}`}
               onClick={() => {
                 setVoiceNotice(false);
+                setTeamShelfOpen(false);
                 onSelectCast(member.id);
               }}
             >
-              <span
-                className={`portrait-status-dot ${
-                  isAttendingAlert || member.availability === 'text_page'
-                    ? 'portrait-status-dot--amber'
-                    : member.availability === 'notes_only'
-                      ? 'portrait-status-dot--muted'
-                      : ''
-                }`}
-                aria-hidden="true"
-              />
-              <CharacterPortrait id={member.id} size={40} />
-              <span className="portrait-name">{member.shortName}</span>
-              <span className="portrait-meta">{member.roleLine}</span>
-              {job ? (
-                <span className="portrait-badge-mini portrait-badge-mini--jade">
-                  Working • {job.remainingMin}m
-                </span>
-              ) : isAttendingAlert ? (
-                <span className="portrait-badge-mini">
-                  {pendingRationaleGate
-                    ? 'Explain'
-                    : pendingSecondOpinionTools
-                      ? 'Check'
-                      : 'Refresher'}
-                </span>
-              ) : member.id === 'attending_chen' ? (
-                <span className="portrait-badge-mini portrait-badge-mini--jade">
-                  No Time Cost
-                </span>
-              ) : null}
+              <CharacterPortrait id={member.id} size={28} />
+              <span className={getStatusDotClass(member)} aria-hidden="true" />
             </button>
           );
         })}
+
+        {/* Progressive-Disclosure Overflow Pill when 5+ Contacts exist (Stage 2-4) */}
+        {overflowContacts.length > 0 && (
+          <button
+            type="button"
+            className="cast-more-btn"
+            aria-expanded={teamShelfOpen}
+            onClick={() => setTeamShelfOpen((prev) => !prev)}
+            title="Show more team members"
+          >
+            <span>+{overflowContacts.length}</span>
+            {teamShelfOpen ? (
+              <ChevronUp size={12} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={12} aria-hidden="true" />
+            )}
+            {overflowHasJob && (
+              <span className="portrait-status-dot" aria-hidden="true" />
+            )}
+          </button>
+        )}
       </div>
 
-      {/* Active Character Thread Subheader */}
-      <div className="thread-subheader">
-        <span className="thread-title">{activeMember.threadTitle}</span>
-        <span
-          className={`channel-pill ${
-            activeMember.availability === 'text_page'
-              ? 'channel-pill--amber'
-              : activeMember.availability === 'notes_only'
-                ? 'channel-pill--muted'
-                : ''
-          }`}
-        >
-          {activeMember.id === 'attending_chen'
-            ? 'No Time Cost'
-            : activeMember.availability === 'in_person'
-              ? 'In Room · Live'
-              : activeMember.availability === 'text_page'
-                ? 'On Call · 2 min'
-                : 'Off Shift · Read Only'}
-        </span>
-      </div>
+      {/* Expandable Team Roster Shelf (Only opens on demand) */}
+      {teamShelfOpen && visibleCast.length > 1 && (
+        <div className="cast-overflow-shelf" role="group" aria-label="All case contacts">
+          {visibleCast.map((member) => {
+            const job = activeJobs.find((j) => j.memberId === member.id);
+            return (
+              <button
+                key={member.id}
+                type="button"
+                className="cast-shelf-btn"
+                aria-pressed={member.id === activeMember.id}
+                onClick={() => {
+                  setVoiceNotice(false);
+                  setTeamShelfOpen(false);
+                  onSelectCast(member.id);
+                }}
+              >
+                <CharacterPortrait id={member.id} size={22} />
+                <span>{member.shortName}</span>
+                <span style={{ fontSize: '0.67rem', color: 'var(--ink-subtle)' }}>
+                  {job ? `Working • ${job.remainingMin}m` : member.statusLine}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-      {/* Inline Delegation Capabilities inside Delegate Contact's own panel */}
+      {/* Inline Delegation Capabilities inside Delegate Contact's Own Panel */}
       {activeMember.canDelegate &&
         activeMember.delegateTasks &&
         (uiStage >= 2 || activeMember.id === 'pharm_samir') && (
@@ -347,7 +410,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                     title={
                       unlocked
                         ? `Delegate ${task.label} (${task.durationMin} sim min)`
-                        : `Locked — complete ${task.skillId} once manually to unlock delegation`
+                        : `Locked — perform ${task.skillId} once manually to unlock delegation`
                     }
                     onClick={() => onRunDelegation(activeMember, task)}
                   >
@@ -361,7 +424,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                         ? `Working: ${task.label}`
                         : unlocked
                           ? `Delegate: ${task.label}`
-                          : `${task.label} (Master first)`}
+                          : `${task.label} (Locked)`}
                     </span>
                   </button>
                 );
@@ -382,7 +445,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               display: 'block',
               fontFamily: 'var(--font-serif)',
               fontWeight: 700,
-              fontSize: '0.9rem',
+              fontSize: '0.88rem',
               margin: '0.2rem 0 0.35rem',
             }}
           >
@@ -391,7 +454,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           <textarea
             id="inline-rationale-input"
             className="text-area"
-            style={{ minBlockSize: '52px' }}
+            style={{ minBlockSize: '50px' }}
             placeholder="Plain English passes! Link this check to Leo right now…"
             value={rationaleDraft}
             onChange={(e) => setRationaleDraft(e.target.value)}
@@ -401,8 +464,8 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
             <p
               role="alert"
               style={{
-                margin: '0.3rem 0 0',
-                fontSize: '0.76rem',
+                margin: '0.28rem 0 0',
+                fontSize: '0.75rem',
                 color: 'var(--ochre)',
                 fontWeight: 700,
               }}
@@ -410,7 +473,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               {rationaleError}
             </p>
           )}
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem', marginBlockStart: '0.45rem' }}>
+          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem', marginBlockStart: '0.4rem' }}>
             <button type="button" className="btn btn--sm" onClick={onCancelRationale}>
               Later
             </button>
@@ -421,13 +484,13 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
         </form>
       )}
 
-      {/* Non-Modal Inline Second-Opinion Nudge inside Dr. Chen's panel */}
+      {/* Non-Modal Inline Second-Opinion Pause inside Dr. Chen's panel */}
       {activeMember.id === 'attending_chen' && pendingSecondOpinionTools && (
         <div className="inline-gate-card">
           <div className="section-kicker" style={{ color: 'var(--ochre)', margin: 0 }}>
             Second-Opinion Pause · Optional
           </div>
-          <p style={{ margin: '0.25rem 0 0.5rem', fontSize: '0.82rem' }}>
+          <p style={{ margin: '0.25rem 0 0.48rem', fontSize: '0.81rem' }}>
             {caseFile.second_opinion_nudge.nudge_message}{' '}
             (Unchecked: <code>{pendingSecondOpinionTools.join(', ')}</code>)
           </p>
@@ -466,7 +529,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 />
               </p>
               <div className="msg-clue-bar">
-                <span style={{ fontSize: '0.74rem', color: 'var(--ochre)', fontWeight: 600 }}>
+                <span style={{ fontSize: '0.73rem', color: 'var(--ochre)', fontWeight: 600 }}>
                   Missing context: which ear, temperature, and home meds.
                 </span>
                 <button
@@ -517,7 +580,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                   {!isPlayer && (
                     <CharacterPortrait
                       id={msg.speakerPortrait ?? activeMember.id}
-                      size={30}
+                      size={28}
                     />
                   )}
                   <div
@@ -527,7 +590,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                   >
                     <div className="msg-meta">
                       <span className="msg-author">{msg.authorName}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.66rem' }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem' }}>
                         {msg.timestamp}
                       </span>
                     </div>
@@ -574,7 +637,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
             )}
           </div>
 
-          {/* Reusable Channel Composer with Optional Voice Button Slot */}
+          {/* Reusable Channel Composer + Fading Training-Wheels Prompt Chips */}
           <div className="thread-composer">
             <form className="composer-input-row" onSubmit={handleSubmitChat}>
               <label htmlFor="unified-chat-input" className="visually-hidden">
@@ -588,8 +651,8 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                   activeMember.id === 'attending_chen'
                     ? 'Ask Dr. Chen (no time cost)…'
                     : activeMember.availability === 'text_page'
-                      ? `Page ${activeMember.shortName} (2 sim min)…`
-                      : `Ask ${activeMember.shortName} a question…`
+                      ? `Page ${activeMember.shortName} (2 min)…`
+                      : `Ask ${activeMember.shortName}…`
                 }
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -619,13 +682,14 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 
             {voiceNotice && (
               <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                Voice mode slot ready for live audio integration—use text or quick prompts for now.
+                Voice mode slot ready for live audio integration—use text for now.
               </div>
             )}
 
-            {activeMember.quickPrompts && activeMember.quickPrompts.length > 0 && (
-              <div className="quick-prompts-row">
-                {activeMember.quickPrompts.map((qp) => (
+            {/* Suggested Questions Fade Out as Marina Advances (4 -> 2 -> 0) */}
+            {visiblePrompts.length > 0 && (
+              <div className="quick-prompts-row" aria-label="Suggested starter questions">
+                {visiblePrompts.map((qp) => (
                   <button
                     key={qp.label}
                     type="button"

@@ -4,10 +4,22 @@ import type { CaseFile } from '../types/rounds';
 
 export type UiStageTier = 1 | 2 | 3;
 
+export interface VisiblePatientIdentity {
+  nameKnown: boolean;
+  ageKnown: boolean;
+  sexKnown: boolean;
+  complaintKnown: boolean;
+  nameDisplay: string;
+  ageDisplay: string;
+  sexDisplay: string;
+  complaintDisplay: string;
+}
+
 interface TopLedgerStripProps {
   caseFile: CaseFile;
   uiStage: UiStageTier;
   onChangeUiStage: (stage: UiStageTier) => void;
+  patientIdentity: VisiblePatientIdentity;
   minutesUsed: number;
   glossaryCount: number;
   activeRefresherCount: number;
@@ -21,6 +33,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   caseFile,
   uiStage,
   onChangeUiStage,
+  patientIdentity,
   minutesUsed,
   glossaryCount,
   activeRefresherCount,
@@ -36,7 +49,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
 
   return (
     <header className="top-strip">
-      {/* Left: Game Title + Stage Selector + Patient & Chief Complaint */}
+      {/* Left: Game Title + Stage Selector + Variable Case-Start Patient Identity */}
       <div className="top-strip-left">
         <h1 className="brand-headline">The Rounds • Clinical Rotations</h1>
         <div className="top-subline">
@@ -51,14 +64,18 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
           >
             <option value={1}>Stage 1: Primary Care (Solo)</option>
             <option value={2}>Stage 2: Urgent Care • Junior Clinician</option>
-            <option value={3}>Stage 3–4: ER / ICU Shift</option>
+            <option value={3}>Stage 3–4: ER / ICU (Unknown Intake)</option>
           </select>
           <span aria-hidden="true">•</span>
-          <strong>{caseFile.patient.name}</strong>
+          <strong style={!patientIdentity.nameKnown ? { color: 'var(--ochre)' } : undefined}>
+            {patientIdentity.nameDisplay}
+          </strong>
           <span aria-hidden="true">•</span>
-          <span>Age {caseFile.patient.age}</span>
+          <span style={!patientIdentity.ageKnown ? { color: 'var(--ochre)', fontWeight: 600 } : undefined}>
+            {patientIdentity.ageDisplay}
+          </span>
           <span aria-hidden="true">•</span>
-          <span>Ear Pain &amp; Fever</span>
+          <span>{patientIdentity.complaintDisplay}</span>
         </div>
       </div>
 
@@ -78,9 +95,18 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
         >
           <div className="visit-meter-head">
             <span>
-              Visit Time: <strong>{String(minutesUsed).padStart(2, '0')} / {budgetMax} min</strong>
+              Visit Time:{' '}
+              <strong>
+                {String(minutesUsed).padStart(2, '0')} / {budgetMax} min
+              </strong>
             </span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: overBudget ? 'var(--ochre)' : 'var(--ink-subtle)' }}>
+            <span
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '0.68rem',
+                color: overBudget ? 'var(--ochre)' : 'var(--ink-subtle)',
+              }}
+            >
               {pct}%
             </span>
           </div>
@@ -116,7 +142,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
           type="button"
           className="btn btn--sm"
           onClick={onSaveAndReset}
-          title="Progress auto-saves to localStorage; click to save snapshot & restart fresh"
+          title="Progress auto-saves to localStorage"
         >
           <Save size={13} aria-hidden="true" />
           <span>{saveStatusText ?? 'Save & Exit'}</span>

@@ -21,13 +21,18 @@ import {
   resetPlayerState,
   togglePinnedQuickTool,
 } from './lib/playerState';
+import { computeScaffoldingProfile } from './lib/scaffolding';
 import {
   evaluateToolRationale,
   generateSocraticReply,
   resolveContactReply,
 } from './lib/clinicalEngine';
 import { auscultationSynth } from './lib/auscultationAudio';
-import { TopLedgerStrip, type UiStageTier } from './components/TopLedgerStrip';
+import {
+  TopLedgerStrip,
+  type UiStageTier,
+  type VisiblePatientIdentity,
+} from './components/TopLedgerStrip';
 import {
   CASE_CAST,
   CommunicationsTeamPanel,
@@ -42,6 +47,10 @@ import {
 import { LivingCaseNotesPanel } from './components/LivingCaseNotesPanel';
 import { HybridBottomDock } from './components/HybridBottomDock';
 import { CatalogChestModal } from './components/CatalogChestModal';
+import {
+  ImageLightbox,
+  type LightboxImagePayload,
+} from './components/ImageLightbox';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
 import type { PortraitId } from './components/BotanicalVisuals';
@@ -106,7 +115,7 @@ function buildInitialThreads(): Record<string, UnifiedThreadMessage[]> {
         authorName: 'Priya, RN',
         speakerPortrait: 'icu_priya',
         timestamp: '09:00',
-        text: 'Standing by for parallel vital trends and repeat checks. Tap a delegation chip above to keep me working while you examine Leo.',
+        text: 'Standing by for parallel vital trends and repeat checks. Tap a delegation chip above to keep me working while you examine the patient.',
       },
     ],
   };
@@ -138,6 +147,14 @@ export function App() {
   // Progressive disclosure tier (defaults to Stage 1 PCP Solo)
   const [uiStage, setUiStage] = useState<UiStageTier>(1);
 
+  // Discovered patient demographics (for cases / difficulties where info starts unknown)
+  const [discoveredIdentity, setDiscoveredIdentity] = useState({
+    name: false,
+    age: false,
+    sex_gender: false,
+    chief_complaint: false,
+  });
+
   // Left Panel (Unified Communications & Team)
   const [activeCastId, setActiveCastId] = useState<PortraitId>('family_leo_mom');
   const [threads, setThreads] = useState<Record<string, UnifiedThreadMessage[]>>(() =>
@@ -146,9 +163,10 @@ export function App() {
   const [isPaging, setIsPaging] = useState(false);
   const [activeJobs, setActiveJobs] = useState<ActiveDelegationJob[]>([]);
 
-  // Center Panel (Competing Lenses + Equipped Bottom Dock Tool)
+  // Center Panel (Competing Lenses + Equipped Bottom Dock Tool + Lightbox)
   const [activeLens, setActiveLens] = useState<ActiveLensId>('bedside');
   const [equippedToolId, setEquippedToolId] = useState<string>('otoscope');
+  const [lightboxImage, setLightboxImage] = useState<LightboxImagePayload | null>(null);
 
   // Fresh Intake Blank Case State
   const [minutesUsed, setMinutesUsed] = useState(0);
@@ -184,6 +202,50 @@ export function App() {
       auscultationSynth.stop();
     };
   }, []);
+
+  // Compute training-wheels scaffolding profile (fades with stage & earned mastery)
+  const scaffolding = computeScaffoldingProfile(uiStage, playerState);
+
+  // Compute variable case-start patient identity (supports unknown name/age/sex/complaint per case difficulty)
+  const baseKnown = CASE_FILE.patient.known_at_start ?? {
+    name: true,
+    age: true,
+    sex_gender: true,
+    chief_complaint: true,
+  };
+  const stageOverrides =
+    uiStage === 1
+      ? baseKnown
+      : uiStage === 2
+        ? { ...baseKnown, age: false, chief_complaint: false }
+        : { name: false, age: false, sex_gender: false, chief_complaint: false };
+
+  const nameKnown = stageOverrides.name || discoveredIdentity.name;
+  const ageKnown = stageOverrides.age || discoveredIdentity.age;
+  const sexKnown = stageOverrides.sex_gender || discoveredIdentity.sex_gender;
+  const complaintKnown =
+    stageOverrides.chief_complaint || discoveredIdentity.chief_complaint;
+
+  const patientIdentity: VisiblePatientIdentity = {
+    nameKnown,
+    ageKnown,
+    sexKnown,
+    complaintKnown,
+    nameDisplay: nameKnown
+      ? CASE_FILE.patient.name
+      : CASE_FILE.patient.unknown_placeholders?.name ?? 'Unidentified Patient',
+    ageDisplay: ageKnown
+      ? `Age ${CASE_FILE.patient.age}`
+      : CASE_FILE.patient.unknown_placeholders?.age ?? 'Age Unknown',
+    sexDisplay: sexKnown
+      ? CASE_FILE.patient.sex_gender ?? CASE_FILE.patient.pronouns
+      : CASE_FILE.patient.unknown_placeholders?.sex_gender ?? 'Sex Unknown',
+    complaintDisplay: complaintKnown
+      ? 'Ear Pain & Fever'
+      : uiStage === 3
+        ? 'Unresponsive / Unknown Arrival'
+        : 'Unspecified ("Ear trouble")',
+  };
 
   const appendToThread = useCallback(
     (
@@ -244,10 +306,11 @@ export function App() {
     const selected = CASE_FILE.sensory_media.bedside_cues.filter((c) =>
       spottedCues.includes(c.id),
     );
-    selected.forEach((c) => handleLogStoryClue(`Bedside observation: ${c.label} — ${c.clinical_note}`));
+    selected.forEach((c) =>
+      handleLogStoryClue(`Bedside observation: ${c.label} — ${c.clinical_note}`),
+    );
   };
 
-  // Records a bedside tool directly into Right Panel (Living Case Notes)
   const commitToolFinding = useCallback(
     (
       gate: ToolMasteryGate,
@@ -315,7 +378,6 @@ export function App() {
       ((skill?.effective_level ?? 1) === 2 || Boolean(skill?.refresher_reason));
 
     if (needsRationale) {
-      // Non-modal inline Explain-to-Unlock directly inside Dr. Chen's Left Panel thread!
       setPendingRationaleGate(gate);
       setRationaleError(null);
       setActiveCastId('attending_chen');
@@ -354,10 +416,8 @@ export function App() {
     });
   };
 
-  // Equipping/running any item from Bottom Dock Hotbar or Catalog Chest
   const handleEquipOrRunItem = useCallback(
     (item: CatalogItem) => {
-      // 1. Bedside exam tool -> equip into Center Panel's Focused Exam lens (no modal!)
       const gate = CASE_FILE.tool_mastery_gates.find((g) => g.tool_id === item.id);
       if (gate) {
         setEquippedToolId(gate.tool_id);
@@ -365,7 +425,6 @@ export function App() {
         return;
       }
 
-      // 2. Medication / Care option -> queue straight into Right Panel Action Plan
       if (item.category === 'rx' && item.rxId) {
         setSoapDraft((prev) => {
           const exists = prev.selectedRxIds.includes(item.rxId!);
@@ -383,12 +442,11 @@ export function App() {
           sender: 'contact',
           authorName: 'Dr. Chen',
           speakerPortrait: 'attending_chen',
-          text: `Added ${item.shortLabel} to your Action Plan. Double-check drug allergies and Leo's 24.0 kg weight before finishing.`,
+          text: `Added ${item.shortLabel} to your Action Plan. Double-check drug allergies and weight (24.0 kg) before finishing.`,
         });
         return;
       }
 
-      // 3. Lab or Scan -> result in Center Panel's Lab & Test Results lens
       if (item.orderResult) {
         const alreadyOrdered = findings.some((f) => f.toolId === item.id);
         const nextMin = alreadyOrdered ? minutesUsed : minutesUsed + item.timeCostMinutes;
@@ -481,7 +539,6 @@ export function App() {
     );
   };
 
-  // Inline delegation executed inside a teammate's conversation panel with parallel badge on portrait
   const handleRunDelegation = (
     member: CastMember,
     task: NonNullable<CastMember['delegateTasks']>[number],
@@ -499,7 +556,7 @@ export function App() {
     appendToThread(member.id, {
       sender: 'player',
       authorName: 'Marina',
-      text: `Could you handle "${task.label}" for Leo while I continue my exam?`,
+      text: `Could you handle "${task.label}" while I continue my exam?`,
     });
 
     window.setTimeout(() => {
@@ -548,13 +605,21 @@ export function App() {
             sender: 'contact',
             authorName: member.shortName,
             speakerPortrait: member.id,
-            text: 'Verified: Leo has NKDA and weighs 24.0 kg — safe for weight-based ibuprofen/acetaminophen and high-dose amoxicillin (80–90 mg/kg/day BID).',
+            text: 'Verified: NKDA and 24.0 kg — safe for weight-based ibuprofen/acetaminophen and high-dose amoxicillin (80–90 mg/kg/day BID).',
             clueTag: 'Pharmacy verified: 24.0 kg weight + NKDA confirmed safe for first-line amoxicillin',
           },
           nextMin,
         );
       }
     }, 950);
+  };
+
+  const handleSelectCast = (id: PortraitId) => {
+    setActiveCastId(id);
+    // Reading Chloe's triage note uncovers patient name & age if unknown
+    if (id === 'rn_chloe') {
+      setDiscoveredIdentity((prev) => ({ ...prev, name: true, age: true }));
+    }
   };
 
   const handleSendCastMessage = (member: CastMember, text: string) => {
@@ -564,7 +629,6 @@ export function App() {
       text,
     });
 
-    // Dr. Chen (Attending Coach — No Time Cost)
     if (member.id === 'attending_chen') {
       const talkedToFamily = (threads.family_leo_mom ?? []).some(
         (m) => m.sender === 'player',
@@ -589,8 +653,15 @@ export function App() {
       return;
     }
 
-    // Unified Family Bedside Chat (routes intelligently between Leo & Mom Elena!)
     if (member.id === 'family_leo_mom') {
+      // Speaking directly with family uncovers unknown identity & complaint details
+      setDiscoveredIdentity({
+        name: true,
+        age: true,
+        sex_gender: true,
+        chief_complaint: true,
+      });
+
       const low = text.toLowerCase();
       const momContact = CASE_FILE.contacts.find((c) => c.id === 'mom_elena')!;
       const leoContact = CASE_FILE.contacts.find((c) => c.id === 'patient_leo')!;
@@ -602,7 +673,9 @@ export function App() {
         low.includes('timeline') ||
         low.includes('fever') ||
         low.includes('home') ||
-        low.includes('past');
+        low.includes('past') ||
+        low.includes('age') ||
+        low.includes('name');
       const speaker = askMom ? momContact : leoContact;
       const resolved = resolveContactReply(speaker, text);
       const nextMin = minutesUsed + resolved.timeCost;
@@ -629,7 +702,6 @@ export function App() {
       return;
     }
 
-    // Clinic Pharmacist (Async Page · 2 min)
     if (member.id === 'pharm_samir') {
       const pharmContact = CASE_FILE.contacts.find((c) => c.id === 'pharm_samir')!;
       const resolved = resolveContactReply(pharmContact, text);
@@ -653,7 +725,6 @@ export function App() {
       return;
     }
 
-    // Nurse Jordan (MA) / Priya (ICU RN)
     const nextMin = minutesUsed + 1;
     setMinutesUsed(nextMin);
     appendToThread(
@@ -664,8 +735,8 @@ export function App() {
         speakerPortrait: member.id,
         text:
           member.id === 'ma_jordan'
-            ? 'Leo was quiet and leaning toward his right side when I brought them back. Let me know if you want me to run any unlocked basic checks via the chips above.'
-            : 'Leo’s fever is breaking back through four hours after his 5 a.m. ibuprofen, while his pulse and breathing stay stable. Ready to run parallel checks whenever you tap a task above.',
+            ? 'The child was quiet and leaning toward his right side when I brought them back. Tap any unlocked delegation chip above if you want me to run basic checks.'
+            : 'Fever is breaking back through four hours after 5 a.m. ibuprofen while pulse and breathing stay stable. Ready to run parallel checks.',
       },
       nextMin,
     );
@@ -747,7 +818,6 @@ export function App() {
     if (!doneIds.has('vitals_temp')) missing.push('vitals_temp');
 
     if (missing.length > 0) {
-      // Non-modal Second-Opinion Pause surfaced directly in Dr. Chen's panel!
       setPendingSecondOpinionTools(missing);
       setActiveCastId('attending_chen');
     } else {
@@ -762,6 +832,12 @@ export function App() {
     setFindings([]);
     setRecordedNoteIds(new Set());
     setSpottedCues([]);
+    setDiscoveredIdentity({
+      name: false,
+      age: false,
+      sex_gender: false,
+      chief_complaint: false,
+    });
     setThreads(buildInitialThreads());
     setSoapDraft(buildInitialSoap());
     setActiveCastId('family_leo_mom');
@@ -784,7 +860,7 @@ export function App() {
       flagSkillForRefresher(
         prev,
         skillId,
-        `Refresher queued on ${skillId}: explain why this check matters for Leo once to restore autonomy.`,
+        `Refresher queued on ${skillId}: explain why this check matters once to restore autonomy.`,
       ),
     );
     appendToThread('attending_chen', {
@@ -819,6 +895,7 @@ export function App() {
         caseFile={CASE_FILE}
         uiStage={uiStage}
         onChangeUiStage={handleChangeUiStage}
+        patientIdentity={patientIdentity}
         minutesUsed={minutesUsed}
         glossaryCount={playerState.pocket_glossary.length}
         activeRefresherCount={activeRefresherCount}
@@ -828,14 +905,15 @@ export function App() {
         onSaveAndReset={handleSaveAndExit}
       />
 
-      {/* NON-MODAL 3-PANEL WORKSPACE: Left (Comms & Team) | Center (Active View) | Right (Living Case Notes) */}
+      {/* NON-MODAL 3-PANEL WORKSPACE */}
       <div className="three-panel-grid">
         <CommunicationsTeamPanel
           caseFile={CASE_FILE}
           uiStage={uiStage}
           playerState={playerState}
+          scaffolding={scaffolding}
           activeCastId={activeCastId}
-          onSelectCast={setActiveCastId}
+          onSelectCast={handleSelectCast}
           threads={threads}
           loggedStoryClues={soapDraft.subjectivePinned}
           isPaging={isPaging}
@@ -884,11 +962,14 @@ export function App() {
           }}
           onRunWildGoose={handleRunWildGoose}
           onOpenCatalog={() => setCatalogOpen(true)}
+          onOpenLightbox={setLightboxImage}
           onSelectTerm={handleSelectGlossaryTerm}
         />
 
         <LivingCaseNotesPanel
           caseFile={CASE_FILE}
+          patientIdentity={patientIdentity}
+          scaffolding={scaffolding}
           measuredVitals={measuredVitals}
           findings={findings}
           soapDraft={soapDraft}
@@ -914,6 +995,9 @@ export function App() {
           setPlayerState((prev) => addCustomOrderSet(prev, setDef))
         }
       />
+
+      {/* Full-Screen Click-to-Inspect Image Lightbox */}
+      <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
 
       {/* 1-Click Root-Word Medical Term Tooltip Popover */}
       {activeGlossaryTerm && (
@@ -996,7 +1080,6 @@ export function App() {
   );
 }
 
-// Keep CASE_CAST referenced cleanly for future multi-case hooks
 void CASE_CAST;
 
 export default App;

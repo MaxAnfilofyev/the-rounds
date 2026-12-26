@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import {
   Check,
+  ChevronDown,
+  ChevronUp,
   Eye,
   FlaskConical,
+  Maximize2,
   Search,
   Stethoscope,
   TrendingUp,
@@ -21,6 +24,7 @@ import { auscultationSynth } from '../lib/auscultationAudio';
 import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
 import { LeafSprig } from './BotanicalVisuals';
 import { GlossaryText } from './GlossaryText';
+import type { LightboxImagePayload } from './ImageLightbox';
 import type { UiStageTier } from './TopLedgerStrip';
 
 export type ActiveLensId = 'bedside' | 'focused' | 'labs';
@@ -43,11 +47,12 @@ interface ActiveViewPanelProps {
   onRecordLabToNotes: (finding: ChartFinding) => void;
   onRunWildGoose: (label: string, finding: string, minutes: number) => void;
   onOpenCatalog: () => void;
+  onOpenLightbox: (payload: LightboxImagePayload) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
 
 const PLAIN_TOOL_TITLES: Record<string, { title: string; subtitle: string }> = {
-  otoscope: { title: 'Ear Exam (Ear Scope)', subtitle: 'Zoomed Tympanic Membrane Lens' },
+  otoscope: { title: 'Ear Exam (Ear Scope)', subtitle: 'Click image to inspect full screen' },
   stethoscope: { title: 'Listen with Stethoscope', subtitle: 'Lungs & Heart Sound Comparison' },
   vitals_temp: { title: 'Oral Thermometer', subtitle: 'Basic Check · Body Temperature' },
   vitals_bp: { title: 'Vital Signs & Scale Weight', subtitle: 'Blood Pressure, Pulse, Breathing & Weight' },
@@ -72,10 +77,12 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   onRecordLabToNotes,
   onRunWildGoose,
   onOpenCatalog,
+  onOpenLightbox,
   onSelectTerm,
 }) => {
   const [earSide, setEarSide] = useState<'right' | 'left'>('right');
   const [showLensHint, setShowLensHint] = useState(false);
+  const [extraCheckOpen, setExtraCheckOpen] = useState(false);
   const [activeAudio, setActiveAudio] = useState<string | null>(null);
   const [wildGooseInput, setWildGooseInput] = useState('');
 
@@ -112,11 +119,12 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
       1,
     );
     setWildGooseInput('');
+    setExtraCheckOpen(false);
   };
 
   const lensSubtitle =
     activeLens === 'bedside'
-      ? 'Room 2 · Unlabelled Patient Observation'
+      ? 'Room 2 · Click scene to inspect full screen'
       : activeLens === 'focused'
         ? PLAIN_TOOL_TITLES[equippedGate.tool_id]?.subtitle ?? 'Focused Examination / Zoom Lens'
         : uiStage >= 3
@@ -125,6 +133,16 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
 
   const equippedPlainName =
     PLAIN_TOOL_TITLES[equippedGate.tool_id]?.title ?? equippedGate.label;
+
+  const bedsideSrc = resolveCaseMediaUrl(caseFile.sensory_media.patient_visual);
+  const otoscopeSrc = resolveCaseMediaUrl(
+    earSide === 'right'
+      ? caseFile.sensory_media.exam_overlays.otoscope_right
+      : caseFile.sensory_media.exam_overlays.otoscope_left,
+  );
+
+  // Only allow scrolling on Lab & Test Results when list grows long; Bedside & Focused fit to viewport!
+  const allowScroll = activeLens === 'labs' || (activeLens === 'focused' && equippedGate.tool_id === 'stethoscope');
 
   return (
     <main id="ehr-main" className="journal-panel" tabIndex={-1} aria-label="Active View">
@@ -182,28 +200,35 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
         )}
       </div>
 
-      <div className="active-lens-body">
-        {/* LENS 1: Bedside Room (No duplicate vitals readout — vitals flow to Right Panel) */}
+      <div className={`active-lens-body ${allowScroll ? 'active-lens-body--scroll' : ''}`}>
+        {/* LENS 1: Bedside Room — Fitted to frame with ZERO scrollbar + click-to-zoom full screen */}
         {activeLens === 'bedside' && (
-          <>
-            <figure className="bedside-hero-frame">
-              {caseFile.sensory_media.patient_visual && (
-                <img
-                  src={resolveCaseMediaUrl(caseFile.sensory_media.patient_visual)}
-                  alt={caseFile.sensory_media.patient_visual_alt}
-                />
-              )}
-              <figcaption>
-                <span>Look closely at Leo&apos;s posture &amp; cheeks before picking a tool below.</span>
-                <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem' }}>
-                  {spottedCues.length}/{caseFile.sensory_media.bedside_cues.length} spotted
+          <div className="bedside-fit-layout">
+            {bedsideSrc && (
+              <button
+                type="button"
+                className="clickable-media-btn"
+                aria-label="Inspect bedside patient scene full screen"
+                onClick={() =>
+                  onOpenLightbox({
+                    src: bedsideSrc,
+                    alt: caseFile.sensory_media.patient_visual_alt,
+                    title: 'Bedside Observation — Room 2',
+                    caption: 'Unlabelled patient scene — click image to toggle 1.6× zoom.',
+                  })
+                }
+              >
+                <img src={bedsideSrc} alt={caseFile.sensory_media.patient_visual_alt} />
+                <span className="media-zoom-badge">
+                  <Maximize2 size={11} aria-hidden="true" />
+                  <span>Full screen</span>
                 </span>
-              </figcaption>
-            </figure>
+              </button>
+            )}
 
-            <div className="box">
-              <p className="section-kicker">Visual Clues Spotted at Bedside</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.38rem', marginBlock: '0.35rem 0.55rem' }}>
+            <div className="bedside-controls-strip">
+              {/* Compact Visual Clue Chips + Single-Click Record */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem', alignItems: 'center' }}>
                 {caseFile.sensory_media.bedside_cues.map((cue) => {
                   const active = spottedCues.includes(cue.id);
                   return (
@@ -214,65 +239,85 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       aria-pressed={active}
                       onClick={() => onToggleCue(cue.id)}
                     >
-                      {active && <Check size={12} aria-hidden="true" />}
+                      {active && <Check size={11} aria-hidden="true" />}
                       <span>{cue.label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              <button
-                type="button"
-                className="record-action-btn"
-                disabled={spottedCues.length === 0}
-                onClick={onRecordBedsideCues}
-              >
-                <Check size={15} aria-hidden="true" />
-                <span>
-                  {spottedCues.length === 0
-                    ? 'Tap visual clues above to record them to Case Notes'
-                    : `Record ${spottedCues.length} Bedside Clue${spottedCues.length > 1 ? 's' : ''} to Case Notes`}
-                </span>
-              </button>
-            </div>
-
-            {/* Open-Ended Wild Goose Checks */}
-            <div className="box" style={{ borderStyle: 'dashed' }}>
-              <p className="section-kicker">Inspect Any Other Area (Wild Goose Check)</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem', marginBlock: '0.35rem 0.45rem' }}>
-                {caseFile.wild_goose_options.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className="btn btn--sm"
-                    onClick={() => onRunWildGoose(opt.label, opt.finding, opt.time_cost_minutes)}
-                  >
-                    {opt.label} ({opt.time_cost_minutes}m)
-                  </button>
-                ))}
-              </div>
-              <form style={{ display: 'flex', gap: '0.4rem' }} onSubmit={handleWildGooseSubmit}>
-                <label htmlFor="bedside-extra-check" className="visually-hidden">
-                  Inspect another body system
-                </label>
-                <input
-                  id="bedside-extra-check"
-                  type="text"
-                  className="text-input"
-                  placeholder="Check anything else (e.g., skin on back, lymph nodes)…"
-                  value={wildGooseInput}
-                  onChange={(e) => setWildGooseInput(e.target.value)}
-                />
-                <button type="submit" className="btn btn--sm">
-                  <Search size={13} aria-hidden="true" />
-                  <span>Check (1m)</span>
+              <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  type="button"
+                  className="record-action-btn"
+                  style={{ flex: '1 1 200px', minBlockSize: '33px' }}
+                  disabled={spottedCues.length === 0}
+                  onClick={onRecordBedsideCues}
+                >
+                  <Check size={14} aria-hidden="true" />
+                  <span>
+                    {spottedCues.length === 0
+                      ? 'Tap visual clues to log to Case Notes'
+                      : `Record ${spottedCues.length} Clue${spottedCues.length > 1 ? 's' : ''} to Case Notes`}
+                  </span>
                 </button>
-              </form>
+
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  aria-expanded={extraCheckOpen}
+                  onClick={() => setExtraCheckOpen((prev) => !prev)}
+                >
+                  <span>Check other area</span>
+                  {extraCheckOpen ? (
+                    <ChevronUp size={12} aria-hidden="true" />
+                  ) : (
+                    <ChevronDown size={12} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+
+              {extraCheckOpen && (
+                <div className="box" style={{ padding: '0.52rem 0.65rem', borderStyle: 'dashed' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginBlockEnd: '0.38rem' }}>
+                    {caseFile.wild_goose_options.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        className="btn btn--sm"
+                        onClick={() => {
+                          onRunWildGoose(opt.label, opt.finding, opt.time_cost_minutes);
+                          setExtraCheckOpen(false);
+                        }}
+                      >
+                        {opt.label} ({opt.time_cost_minutes}m)
+                      </button>
+                    ))}
+                  </div>
+                  <form style={{ display: 'flex', gap: '0.35rem' }} onSubmit={handleWildGooseSubmit}>
+                    <label htmlFor="bedside-extra-check" className="visually-hidden">
+                      Inspect another area
+                    </label>
+                    <input
+                      id="bedside-extra-check"
+                      type="text"
+                      className="text-input"
+                      placeholder="Custom check (e.g., skin rash, neck nodes)…"
+                      value={wildGooseInput}
+                      onChange={(e) => setWildGooseInput(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn--sm">
+                      <Search size={12} aria-hidden="true" />
+                      <span>1m</span>
+                    </button>
+                  </form>
+                </div>
+              )}
             </div>
-          </>
+          </div>
         )}
 
-        {/* LENS 2: Focused Exam (Zoomed Lens for Equipped Hotbar Tool) */}
+        {/* LENS 2: Focused Exam — Fitted to frame with ZERO scrollbar + click lens for full-screen zoom */}
         {activeLens === 'focused' && (
           <div className="focused-lens-stage">
             {equippedGate.tool_id === 'otoscope' ? (
@@ -284,7 +329,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     aria-pressed={earSide === 'right'}
                     onClick={() => setEarSide('right')}
                   >
-                    Right Ear (Sore Side)
+                    Right Ear (Sore)
                   </button>
                   <button
                     type="button"
@@ -292,24 +337,47 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     aria-pressed={earSide === 'left'}
                     onClick={() => setEarSide('left')}
                   >
-                    Left Ear (Healthy Baseline)
+                    Left Ear (Baseline)
                   </button>
                 </div>
 
                 <div className="zoom-circle-wrap">
-                  <img
-                    className="zoom-circle-img"
-                    src={resolveCaseMediaUrl(
-                      earSide === 'right'
-                        ? caseFile.sensory_media.exam_overlays.otoscope_right
-                        : caseFile.sensory_media.exam_overlays.otoscope_left,
-                    )}
-                    alt={
-                      earSide === 'right'
-                        ? "Unlabelled circular Ear Scope view of Leo's right ear canal and eardrum"
-                        : "Unlabelled circular Ear Scope view of Leo's left ear canal and eardrum"
-                    }
-                  />
+                  {otoscopeSrc && (
+                    <button
+                      type="button"
+                      className="zoom-circle-trigger"
+                      aria-label={`Inspect ${earSide} ear exam full screen`}
+                      onClick={() =>
+                        onOpenLightbox({
+                          src: otoscopeSrc,
+                          alt:
+                            earSide === 'right'
+                              ? 'Unlabelled Ear Scope view of right tympanic membrane'
+                              : 'Unlabelled Ear Scope view of left tympanic membrane',
+                          title:
+                            earSide === 'right'
+                              ? 'Right Ear Canal & Drum (Ear Scope)'
+                              : 'Left Ear Canal & Drum (Healthy Baseline)',
+                          caption: 'Unlabelled close-up — click image to toggle 1.6× zoom.',
+                        })
+                      }
+                    >
+                      <img
+                        className="zoom-circle-img"
+                        src={otoscopeSrc}
+                        alt={
+                          earSide === 'right'
+                            ? "Unlabelled circular Ear Scope view of right ear canal and eardrum"
+                            : "Unlabelled circular Ear Scope view of left ear canal and eardrum"
+                        }
+                      />
+                      <span className="media-zoom-badge" style={{ insetBlockEnd: '12px', insetInlineEnd: '12px' }}>
+                        <Maximize2 size={11} aria-hidden="true" />
+                        <span>Zoom</span>
+                      </span>
+                    </button>
+                  )}
+
                   <div className="lens-caption-plaque">
                     <div className="lens-caption-title">
                       {earSide === 'right' ? 'Right Ear Canal & Drum' : 'Left Ear Canal & Drum'}
@@ -319,24 +387,16 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                         ? earSide === 'right'
                           ? 'Bulging, red eardrum with amber fluid behind it'
                           : 'Pearly-gray clear eardrum with sharp cone of light'
-                        : 'Ear Exam (Otoscopy lens — unlabelled)'}
+                        : 'Ear Exam (click lens to inspect full screen)'}
                     </div>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  className="btn btn--sm btn--ghost"
-                  onClick={() => setShowLensHint((prev) => !prev)}
-                >
-                  {showLensHint ? 'Hide Visual Hint' : 'Compare Visual Details'}
-                </button>
               </>
             ) : equippedGate.tool_id === 'stethoscope' ? (
-              <div style={{ inlineSize: '100%', textAlign: 'start', display: 'grid', gap: '0.7rem' }}>
-                <div className="box">
-                  <p className="section-kicker">How to Place Stethoscope</p>
-                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem' }}>
+              <div style={{ inlineSize: '100%', textAlign: 'start', display: 'grid', gap: '0.55rem' }}>
+                <div className="box" style={{ padding: '0.6rem 0.72rem' }}>
+                  <p className="section-kicker">Stethoscope Placement</p>
+                  <p style={{ margin: '0.15rem 0 0', fontSize: '0.8rem' }}>
                     <GlossaryText
                       text={equippedGate.placement_micro_step}
                       terms={caseFile.glossary_terms}
@@ -350,20 +410,20 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     const isPatient = activeAudio === zone.file;
                     const isBase = activeAudio === zone.baseline_comparison;
                     return (
-                      <div key={zoneKey} className="box box--jade">
-                        <strong style={{ fontSize: '0.86rem' }}>{zone.label}</strong>
-                        <p style={{ margin: '0.2rem 0 0.45rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                      <div key={zoneKey} className="box box--jade" style={{ padding: '0.6rem 0.72rem' }}>
+                        <strong style={{ fontSize: '0.83rem' }}>{zone.label}</strong>
+                        <p style={{ margin: '0.15rem 0 0.35rem', fontSize: '0.77rem', color: 'var(--ink-muted)' }}>
                           {isBase ? zone.baseline_description : zone.patient_description}
                         </p>
-                        <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                           <button
                             type="button"
                             className={`btn btn--sm ${isPatient ? 'btn--primary' : ''}`}
                             aria-pressed={isPatient}
                             onClick={() => handleToggleAudio(zone.file)}
                           >
-                            {isPatient ? <VolumeX size={13} aria-hidden="true" /> : <Volume2 size={13} aria-hidden="true" />}
-                            <span>{isPatient ? 'Stop Patient' : 'Listen to Leo'}</span>
+                            {isPatient ? <VolumeX size={12} aria-hidden="true" /> : <Volume2 size={12} aria-hidden="true" />}
+                            <span>{isPatient ? 'Stop Patient' : 'Listen to Patient'}</span>
                           </button>
                           <button
                             type="button"
@@ -371,7 +431,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                             aria-pressed={isBase}
                             onClick={() => handleToggleAudio(zone.baseline_comparison)}
                           >
-                            {isBase ? <VolumeX size={13} aria-hidden="true" /> : <Volume2 size={13} aria-hidden="true" />}
+                            {isBase ? <VolumeX size={12} aria-hidden="true" /> : <Volume2 size={12} aria-hidden="true" />}
                             <span>{isBase ? 'Stop Baseline' : 'Normal Baseline'}</span>
                           </button>
                         </div>
@@ -381,11 +441,11 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                 )}
               </div>
             ) : (
-              <div style={{ inlineSize: '100%', textAlign: 'start', display: 'grid', gap: '0.7rem' }}>
+              <div style={{ inlineSize: '100%', textAlign: 'start', display: 'grid', gap: '0.55rem' }}>
                 <div className="box">
                   <p className="section-kicker">Bedside Placement Step</p>
                   <h3 className="section-heading">{equippedPlainName}</h3>
-                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.86rem' }}>
+                  <p style={{ margin: '0.15rem 0 0', fontSize: '0.84rem' }}>
                     <GlossaryText
                       text={equippedGate.placement_micro_step}
                       terms={caseFile.glossary_terms}
@@ -396,9 +456,9 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
 
                 <div className="box box--jade">
                   <p className="section-kicker" style={{ color: 'var(--jade)' }}>
-                    Why This Matters for Leo
+                    Why This Matters Now
                   </p>
-                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.84rem' }}>
+                  <p style={{ margin: '0.15rem 0 0', fontSize: '0.82rem' }}>
                     <GlossaryText
                       text={equippedGate.patient_specific_rationale}
                       terms={caseFile.glossary_terms}
@@ -414,51 +474,58 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     }`}
                   >
                     <p className="section-kicker">Measured Result</p>
-                    <strong style={{ fontSize: '0.88rem' }}>{equippedGate.finding_summary}</strong>
-                    <p style={{ margin: '0.2rem 0 0', fontSize: '0.82rem' }}>
-                      <GlossaryText
-                        text={equippedGate.finding_detail}
-                        terms={caseFile.glossary_terms}
-                        onSelectTerm={onSelectTerm}
-                      />
-                    </p>
+                    <strong style={{ fontSize: '0.85rem' }}>{equippedGate.finding_summary}</strong>
                   </div>
                 )}
               </div>
             )}
 
-            {/* Direct Single-Click Record to Case Notes Button (Non-Modal!) */}
-            <button
-              type="button"
-              className={`record-action-btn ${toolDone ? 'record-action-btn--done' : ''}`}
-              onClick={() => onPerformAndRecordTool(equippedGate)}
-            >
-              <Check size={15} aria-hidden="true" />
-              <span>
-                {toolDone
-                  ? `Recorded in Case Notes: ${equippedGate.finding_summary}`
-                  : needsRationale
-                    ? `Explain to Dr. Chen & Record (${equippedGate.time_cost_minutes}m)`
-                    : `Record to Case Notes: ${equippedPlainName} (${equippedGate.time_cost_minutes}m)`}
-              </span>
-            </button>
+            {/* Direct Single-Click Record to Case Notes (Always visible above the fold!) */}
+            <div className="focused-bottom-actions">
+              <button
+                type="button"
+                className={`record-action-btn ${toolDone ? 'record-action-btn--done' : ''}`}
+                onClick={() => onPerformAndRecordTool(equippedGate)}
+              >
+                <Check size={14} aria-hidden="true" />
+                <span>
+                  {toolDone
+                    ? `Recorded in Case Notes: ${equippedGate.finding_summary}`
+                    : needsRationale
+                      ? `Explain to Dr. Chen & Record (${equippedGate.time_cost_minutes}m)`
+                      : `Record to Case Notes: ${equippedPlainName} (${equippedGate.time_cost_minutes}m)`}
+                </span>
+              </button>
 
-            <div className="equipped-footer-note">
-              Current tool equipped: <strong>{equippedPlainName}</strong>
-              {equippedSlotNumber ? ` (Hotbar [${equippedSlotNumber}])` : ''}
+              <div className="equipped-footer-note">
+                Equipped: <strong>{equippedPlainName}</strong>
+                {equippedSlotNumber ? ` (Hotbar [${equippedSlotNumber}])` : ''}
+                {equippedGate.tool_id === 'otoscope' && (
+                  <>
+                    {' '}·{' '}
+                    <button
+                      type="button"
+                      className="btn btn--ghost btn--sm"
+                      style={{ minBlockSize: '20px', padding: '0 0.25rem', fontSize: '0.71rem' }}
+                      onClick={() => setShowLensHint((prev) => !prev)}
+                    >
+                      {showLensHint ? 'Hide visual hint' : 'Show visual hint'}
+                    </button>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         )}
 
         {/* LENS 3: Lab & Test Results (+ Stage 3-4 Prior Record Trends) */}
         {activeLens === 'labs' && uiStage >= 2 && (
-          <div style={{ display: 'grid', gap: '0.75rem' }}>
+          <div style={{ display: 'grid', gap: '0.7rem' }}>
             {labFindings.length === 0 ? (
-              <div className="catalog-locked-card" style={{ display: 'grid', gap: '0.5rem', justifyItems: 'start' }}>
+              <div className="catalog-locked-card" style={{ display: 'grid', gap: '0.45rem', justifyItems: 'start' }}>
                 <strong>No lab or imaging tests ordered yet.</strong>
                 <span>
-                  For a straightforward ear infection, the Ear Scope exam is often enough. Open{' '}
-                  <strong>All Tests &amp; Labs</strong> below if you want a tie-breaker test.
+                  Open <strong>All Tests &amp; Labs</strong> below only if you need a tie-breaker test.
                 </span>
                 <button type="button" className="btn btn--sm btn--primary" onClick={onOpenCatalog}>
                   Open All Tests &amp; Labs
@@ -473,12 +540,12 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     className={`box ${f.status === 'abnormal' ? 'box--ochre' : 'box--jade'}`}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.4rem' }}>
-                      <strong style={{ fontSize: '0.88rem' }}>{f.label}</strong>
+                      <strong style={{ fontSize: '0.86rem' }}>{f.label}</strong>
                       <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>
                         {f.measuredAtMin}m
                       </span>
                     </div>
-                    <p style={{ margin: '0.22rem 0 0.5rem', fontSize: '0.82rem' }}>
+                    <p style={{ margin: '0.2rem 0 0.45rem', fontSize: '0.8rem' }}>
                       <GlossaryText
                         text={f.detail}
                         terms={caseFile.glossary_terms}
@@ -499,7 +566,6 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
               })
             )}
 
-            {/* Stage 3-4 Prior Record Trends & Prior Treatments Tried */}
             {uiStage >= 3 && (
               <>
                 <div className="box">
@@ -526,7 +592,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       <tr>
                         <td><strong>Now</strong></td>
                         <td style={{ color: measuredVitals.temp ? 'var(--ochre)' : 'var(--ink-subtle)', fontWeight: 700 }}>
-                          {measuredVitals.temp ?? '-- (Check needed)'}
+                          {measuredVitals.temp ?? 'Not measured'}
                         </td>
                         <td>Alert · guarding right ear</td>
                       </tr>
@@ -538,7 +604,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   <p className="section-kicker" style={{ color: 'var(--ochre)' }}>
                     What Has Already Been Tried
                   </p>
-                  <p style={{ margin: '0.2rem 0 0', fontSize: '0.81rem' }}>
+                  <p style={{ margin: '0.18rem 0 0', fontSize: '0.8rem' }}>
                     <strong>Children&apos;s Ibuprofen (05:00 a.m.):</strong> Helped briefly (~4 hrs); fever breaking back through. No ear drops attempted.
                   </p>
                 </div>

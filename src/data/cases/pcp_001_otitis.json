@@ -15,8 +15,23 @@
     "name": "Leo Alvarez",
     "age": 7,
     "pronouns": "he/him",
+    "sex_gender": "Male (he/him)",
+    "race_ethnicity": null,
     "status": "responsive",
     "chief_complaint": "My ear feels stuffed and hurts when I lie down.",
+    "known_at_start": {
+      "name": true,
+      "age": true,
+      "sex_gender": true,
+      "race_ethnicity": false,
+      "chief_complaint": true
+    },
+    "unknown_placeholders": {
+      "name": "Unidentified Patient",
+      "age": "Age Unknown",
+      "sex_gender": "Sex Unknown",
+      "chief_complaint": "Unspecified intake — gather history"
+    },
     "interview_behavior": [
       "vague_timeline",
       "lay_phrasing",

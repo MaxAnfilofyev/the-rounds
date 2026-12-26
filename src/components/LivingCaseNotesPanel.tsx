@@ -14,11 +14,15 @@ import type {
   PlanCategory,
   SoapDraft,
 } from '../types/rounds';
+import type { ScaffoldingProfile } from '../lib/scaffolding';
 import { LeafSprig } from './BotanicalVisuals';
 import { GlossaryText } from './GlossaryText';
+import type { VisiblePatientIdentity } from './TopLedgerStrip';
 
 interface LivingCaseNotesPanelProps {
   caseFile: CaseFile;
+  patientIdentity: VisiblePatientIdentity;
+  scaffolding: ScaffoldingProfile;
   measuredVitals: Record<string, string>;
   findings: ChartFinding[];
   soapDraft: SoapDraft;
@@ -52,6 +56,8 @@ const PLAIN_POSSIBILITIES = [
 
 export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
   caseFile,
+  patientIdentity,
+  scaffolding,
   measuredVitals,
   findings,
   soapDraft,
@@ -157,6 +163,20 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
   const displayName = (cond: string) =>
     PLAIN_POSSIBILITIES.find((p) => p.value === cond)?.label ?? cond;
 
+  const nonVitalFindings = findings.filter(
+    (f) => f.toolId !== 'vitals_temp' && f.toolId !== 'vitals_bp',
+  );
+  const hasAnyCheck =
+    Boolean(measuredVitals.temp) ||
+    Boolean(measuredVitals.hr) ||
+    Boolean(measuredVitals.bp) ||
+    nonVitalFindings.length > 0;
+  const hasUnknownDemographics =
+    !patientIdentity.nameKnown ||
+    !patientIdentity.ageKnown ||
+    !patientIdentity.sexKnown ||
+    !patientIdentity.complaintKnown;
+
   return (
     <aside className="journal-panel" aria-label="Living Case Notes">
       <div className="panel-ornate-header">
@@ -166,6 +186,38 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
       </div>
 
       <div className="notebook-body">
+        {/* Optional Patient Identity Block — appears whenever any arrival demographic starts unknown */}
+        {hasUnknownDemographics && (
+          <section className="notes-section" aria-labelledby="notes-id-title">
+            <div className="notes-section-head">
+              <h3 id="notes-id-title" className="notes-section-title">
+                Patient Identity
+              </h3>
+              <span className="notes-section-hint" style={{ color: 'var(--ochre)' }}>
+                Incomplete at arrival
+              </span>
+            </div>
+            <ul className="ruled-list">
+              <li>
+                <div className="vital-inline-row">
+                  <span>• Name</span>
+                  <span className={`vital-inline-val ${patientIdentity.nameKnown ? 'vital-inline-val--normal' : 'vital-inline-val--blank'}`}>
+                    {patientIdentity.nameDisplay}
+                  </span>
+                </div>
+              </li>
+              <li>
+                <div className="vital-inline-row">
+                  <span>• Age &amp; Sex</span>
+                  <span className={`vital-inline-val ${patientIdentity.ageKnown && patientIdentity.sexKnown ? 'vital-inline-val--normal' : 'vital-inline-val--blank'}`}>
+                    {patientIdentity.ageDisplay} · {patientIdentity.sexDisplay}
+                  </span>
+                </div>
+              </li>
+            </ul>
+          </section>
+        )}
+
         {/* 1. PATIENT'S STORY (Symptoms) */}
         <section className="notes-section" aria-labelledby="notes-story-title">
           <div className="notes-section-head">
@@ -178,7 +230,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           <ul className="ruled-list">
             {soapDraft.subjectivePinned.length === 0 ? (
               <li style={{ color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
-                Click [+ Add Clue] in chats or notes to log Leo&apos;s story here.
+                Click [+ Add Clue] in chats or notes to log the story here.
               </li>
             ) : (
               soapDraft.subjectivePinned.map((clue) => (
@@ -242,83 +294,114 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           )}
         </section>
 
-        {/* 2. CHECKS & FINDINGS (Single Source of Truth for Vital Signs, Exams & Labs) */}
+        {/* 2. CHECKS & FINDINGS — "Check needed" prompts are training wheels that fade out! */}
         <section className="notes-section" aria-labelledby="notes-checks-title">
           <div className="notes-section-head">
             <h3 id="notes-checks-title" className="notes-section-title">
               Checks &amp; Findings
             </h3>
-            <span className="notes-section-hint">(Vital Signs &amp; Exams)</span>
+            <span className="notes-section-hint">
+              {scaffolding.vitalPromptMode === 'none'
+                ? '(Autonomous)'
+                : '(Vital Signs & Exams)'}
+            </span>
           </div>
 
           <ul className="ruled-list">
-            <li>
-              <div className="vital-inline-row">
-                <span>• Temperature</span>
-                <span
-                  className={`vital-inline-val ${
-                    measuredVitals.temp
-                      ? 'vital-inline-val--abnormal'
-                      : 'vital-inline-val--blank'
-                  }`}
-                >
-                  {measuredVitals.temp ? `${measuredVitals.temp} · Fever` : '-- (Check needed)'}
-                </span>
-              </div>
-            </li>
-            <li>
-              <div className="vital-inline-row">
-                <span>• Heart Rate &amp; Breathing</span>
-                <span
-                  className={`vital-inline-val ${
-                    measuredVitals.hr
-                      ? 'vital-inline-val--normal'
-                      : 'vital-inline-val--blank'
-                  }`}
-                >
-                  {measuredVitals.hr
-                    ? `${measuredVitals.hr} · ${measuredVitals.rr}`
-                    : '-- (Check needed)'}
-                </span>
-              </div>
-            </li>
-            <li>
-              <div className="vital-inline-row">
-                <span>• Blood Pressure &amp; Weight</span>
-                <span
-                  className={`vital-inline-val ${
-                    measuredVitals.bp
-                      ? 'vital-inline-val--normal'
-                      : 'vital-inline-val--blank'
-                  }`}
-                >
-                  {measuredVitals.bp
-                    ? `${measuredVitals.bp} · ${measuredVitals.weight}`
-                    : '-- / -- (Check needed)'}
-                </span>
-              </div>
-            </li>
-            {findings
-              .filter((f) => f.toolId !== 'vitals_temp' && f.toolId !== 'vitals_bp')
-              .map((f) => (
-                <li key={`${f.toolId}-${f.measuredAtMin}`}>
-                  <span>
-                    • <strong>{f.label}:</strong>{' '}
-                    <span
-                      style={{
-                        color:
-                          f.status === 'abnormal' ? 'var(--ochre)' : 'var(--ink)',
-                      }}
-                    >
-                      <GlossaryText
-                        text={f.summary}
-                        terms={caseFile.glossary_terms}
-                        onSelectTerm={onSelectTerm}
-                      />
-                    </span>
+            {/* Temperature row: always show if measured; show prompt ONLY when full training wheels */}
+            {(measuredVitals.temp || scaffolding.vitalPromptMode === 'full') && (
+              <li>
+                <div className="vital-inline-row">
+                  <span>• Temperature</span>
+                  <span
+                    className={`vital-inline-val ${
+                      measuredVitals.temp
+                        ? 'vital-inline-val--abnormal'
+                        : 'vital-inline-val--blank'
+                    }`}
+                  >
+                    {measuredVitals.temp
+                      ? `${measuredVitals.temp} · Fever`
+                      : '-- (Check needed)'}
                   </span>
+                </div>
+              </li>
+            )}
+
+            {/* HR & RR row */}
+            {(measuredVitals.hr || scaffolding.vitalPromptMode === 'full') && (
+              <li>
+                <div className="vital-inline-row">
+                  <span>• Heart Rate &amp; Breathing</span>
+                  <span
+                    className={`vital-inline-val ${
+                      measuredVitals.hr
+                        ? 'vital-inline-val--normal'
+                        : 'vital-inline-val--blank'
+                    }`}
+                  >
+                    {measuredVitals.hr
+                      ? `${measuredVitals.hr} · ${measuredVitals.rr}`
+                      : '-- (Check needed)'}
+                  </span>
+                </div>
+              </li>
+            )}
+
+            {/* BP & Weight row */}
+            {(measuredVitals.bp || scaffolding.vitalPromptMode === 'full') && (
+              <li>
+                <div className="vital-inline-row">
+                  <span>• Blood Pressure &amp; Weight</span>
+                  <span
+                    className={`vital-inline-val ${
+                      measuredVitals.bp
+                        ? 'vital-inline-val--normal'
+                        : 'vital-inline-val--blank'
+                    }`}
+                  >
+                    {measuredVitals.bp
+                      ? `${measuredVitals.bp} · ${measuredVitals.weight}`
+                      : '-- / -- (Check needed)'}
+                  </span>
+                </div>
+              </li>
+            )}
+
+            {/* Stage 2 / Minimal training wheels: single subtle reminder only if nothing measured yet */}
+            {scaffolding.vitalPromptMode === 'minimal' &&
+              (!measuredVitals.temp || !measuredVitals.bp) && (
+                <li style={{ color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
+                  • Baseline vital signs still incomplete — choose which checks fit this visit.
                 </li>
-              ))}
+              )}
+
+            {/* Stage 3-4 / Zero training wheels: pure blank clinician sheet */}
+            {scaffolding.vitalPromptMode === 'none' && !hasAnyCheck && (
+              <li style={{ color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
+                No checks recorded yet — decide which vital signs, exams, or labs this patient needs.
+              </li>
+            )}
+
+            {nonVitalFindings.map((f) => (
+              <li key={`${f.toolId}-${f.measuredAtMin}`}>
+                <span>
+                  • <strong>{f.label}:</strong>{' '}
+                  <span
+                    style={{
+                      color:
+                        f.status === 'abnormal' ? 'var(--ochre)' : 'var(--ink)',
+                    }}
+                  >
+                    <GlossaryText
+                      text={f.summary}
+                      terms={caseFile.glossary_terms}
+                      onSelectTerm={onSelectTerm}
+                    />
+                  </span>
+                </span>
+              </li>
+            ))}
           </ul>
         </section>
 
