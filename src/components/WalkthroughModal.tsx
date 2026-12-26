@@ -62,7 +62,7 @@ interface SpotlightStep {
 
 const SPOTLIGHT_STEPS: SpotlightStep[] = [
   {
-    selector: '.pane-slot--talk',
+    selector: '.pane-slot--talk > .journal-panel',
     mobilePane: 'talk',
     kicker: 'Step 1 of 6 · Patient Chat',
     title: 'Say Hello to Your Patient',
@@ -84,7 +84,7 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
     accent: 'jade',
   },
   {
-    selector: '.pane-slot--room',
+    selector: '.pane-slot--room > .journal-panel, .pane-slot--science-workspace > .journal-panel',
     mobilePane: 'room',
     kicker: 'Step 3 of 6 · Bedside Room',
     title: 'Observe & Log What You Notice',
@@ -95,7 +95,7 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
     accent: 'jade',
   },
   {
-    selector: '.bottom-dock-stack',
+    selector: '.bottom-dock-stack > *',
     mobilePane: 'room',
     kicker: 'Step 4 of 6 · Bedside Tools',
     title: 'Try an Examination Tool',
@@ -106,7 +106,7 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
     accent: 'jade',
   },
   {
-    selector: '.pane-slot--notes',
+    selector: '.pane-slot--notes > .journal-panel',
     mobilePane: 'notes',
     kicker: 'Step 5 of 6 · Living Case Notes',
     title: 'Write Clues & Test Possibilities',
@@ -164,7 +164,10 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
       setRect(null);
       return;
     }
-    const r = el.getBoundingClientRect();
+    let r = el.getBoundingClientRect();
+    if ((r.width === 0 || r.height === 0) && el.firstElementChild instanceof HTMLElement) {
+      r = el.firstElementChild.getBoundingClientRect();
+    }
     if (r.width === 0 || r.height === 0) {
       setRect(null);
       return;
