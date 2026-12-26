@@ -674,7 +674,11 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               margin: '0.2rem 0 0.35rem',
             }}
           >
-            {pendingRationaleGate.level_2_prompt}
+            <GlossaryText
+              text={pendingRationaleGate.level_2_prompt}
+              terms={caseFile.glossary_terms}
+              onSelectTerm={onSelectTerm}
+            />
           </label>
           <textarea
             id="inline-rationale-input"
@@ -695,7 +699,11 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 fontWeight: 700,
               }}
             >
-              {rationaleError}
+              <GlossaryText
+                text={rationaleError}
+                terms={caseFile.glossary_terms}
+                onSelectTerm={onSelectTerm}
+              />
             </p>
           )}
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.4rem', marginBlockStart: '0.4rem' }}>
@@ -716,7 +724,11 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
             Second-Opinion Pause · Optional
           </div>
           <p style={{ margin: '0.25rem 0 0.48rem', fontSize: '0.81rem' }}>
-            {caseFile.second_opinion_nudge.nudge_message}{' '}
+            <GlossaryText
+              text={caseFile.second_opinion_nudge.nudge_message}
+              terms={caseFile.glossary_terms}
+              onSelectTerm={onSelectTerm}
+            />{' '}
             (Unchecked: <code>{pendingSecondOpinionTools.join(', ')}</code>)
           </p>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>

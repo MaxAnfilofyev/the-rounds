@@ -7,6 +7,7 @@ import type {
   PlayerState,
 } from '../types/rounds';
 import type { ScaffoldingProfile } from '../lib/scaffolding';
+import { GlossaryText } from './GlossaryText';
 import { SocraticScienceTutor } from './SocraticScienceTutor';
 
 interface DebriefDeepDiveProps {
@@ -474,7 +475,13 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
               </svg>
             </figure>
 
-            <p className="deep-dive-takeaway">{deepDive.physics_model.takeaway}</p>
+            <p className="deep-dive-takeaway">
+              <GlossaryText
+                text={deepDive.physics_model.takeaway}
+                terms={caseFile.glossary_terms}
+                onSelectTerm={onSelectTerm}
+              />
+            </p>
           </div>
         </details>
       )}
@@ -497,7 +504,11 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
 
           <div className="deep-dive-body">
             <p style={{ margin: '0 0 0.65rem', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
-              {deepDive.bio_chem_model.prompt}
+              <GlossaryText
+                text={deepDive.bio_chem_model.prompt}
+                terms={caseFile.glossary_terms}
+                onSelectTerm={onSelectTerm}
+              />
             </p>
 
             <div className="deep-dive-probe-bar">
@@ -795,7 +806,12 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
                   : 'deep-dive-verdict--ochre'
               }`}
             >
-              <strong>{bioChemOutcome.badge}:</strong> {bioChemOutcome.summary}
+              <strong>{bioChemOutcome.badge}:</strong>{' '}
+              <GlossaryText
+                text={bioChemOutcome.summary}
+                terms={caseFile.glossary_terms}
+                onSelectTerm={onSelectTerm}
+              />
             </div>
           </div>
         </details>

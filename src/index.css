@@ -1555,6 +1555,8 @@ dialog.lightbox-dialog::backdrop {
 
 .glossary-term-btn {
   display: inline;
+  min-block-size: auto !important;
+  min-inline-size: auto !important;
   padding: 0 0.08rem;
   border: none;
   background: transparent;
@@ -1573,15 +1575,56 @@ dialog.lightbox-dialog::backdrop {
 
 .term-popover-card {
   position: fixed;
-  inset-block-end: 5.2rem;
-  inset-inline-end: 1.15rem;
+  inset: auto 1.15rem 5.2rem auto;
+  margin: 0;
   z-index: 60;
-  inline-size: min(340px, calc(100vw - 2rem));
+  inline-size: min(360px, calc(100vw - 2rem));
   padding: 0.85rem 0.95rem;
   border-radius: var(--radius-md);
   border: 1.5px solid var(--jade);
   background: var(--paper-surface);
+  color: var(--ink);
   box-shadow: var(--shadow-popover);
+}
+
+.term-popover-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.term-popover-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+}
+
+.term-popover-title {
+  font-family: var(--font-serif);
+  font-size: 1.08rem;
+  text-transform: capitalize;
+  color: var(--ink);
+}
+
+.term-popover-plain {
+  margin: 0.32rem 0 0.38rem;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.term-popover-roots {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  color: var(--jade);
+  font-weight: 600;
+}
+
+.term-popover-foot {
+  margin-block-start: 0.34rem;
+  font-size: 0.71rem;
+  color: var(--ink-subtle);
 }
 
 /* Native Modal <dialog> (only for Skill Tree / Glossary / Catalog Chest / Final Debrief) */
@@ -3031,10 +3074,9 @@ body {
     white-space: nowrap;
   }
 
-  /* Floating Glossary Tooltip Clear of Thumb Dock */
+  /* Floating Glossary Tooltip Clear of Thumb Dock (Top-Layer) */
   .term-popover-card {
-    inset-block-end: calc(7.3rem + env(safe-area-inset-bottom, 0px));
-    inset-inline: 0.6rem;
+    inset: auto 0.6rem calc(7.3rem + env(safe-area-inset-bottom, 0px)) 0.6rem;
     inline-size: auto;
   }
 

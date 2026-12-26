@@ -109,9 +109,15 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
               <AlertTriangle size={20} color="#a04f24" aria-hidden="true" />
             )}
             <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.12rem' }}>
-              {diagnosisMatched
-                ? 'Diagnosis Aligned: Right Acute Otitis Media (AOM)'
-                : `Your Leading Call: ${leading?.condition ?? 'None'} · Confirmed: ${caseFile.soap_ground_truth.diagnosis}`}
+              <GlossaryText
+                text={
+                  diagnosisMatched
+                    ? 'Diagnosis Aligned: Right Acute Otitis Media (AOM)'
+                    : `Your Leading Call: ${leading?.condition ?? 'None'} · Confirmed: ${caseFile.soap_ground_truth.diagnosis}`
+                }
+                terms={caseFile.glossary_terms}
+                onSelectTerm={onSelectTerm}
+              />
             </strong>
           </div>
           <span className="meta-chip meta-chip--mono">
@@ -130,7 +136,11 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
 
         {choseInappropriateRx && (
           <p style={{ margin: '0.45rem 0 0', fontSize: '0.85rem', color: 'var(--ochre)', fontWeight: 600 }}>
-            Plan note: Topical antibiotic drops or emergent ENT transfer are not indicated for uncomplicated AOM with an intact tympanic membrane.
+            <GlossaryText
+              text="Plan note: Topical antibiotic drops or emergent ENT transfer are not indicated for uncomplicated AOM with an intact tympanic membrane."
+              terms={caseFile.glossary_terms}
+              onSelectTerm={onSelectTerm}
+            />
           </p>
         )}
       </div>
@@ -251,7 +261,11 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
                 <code>{missedCriticalTools[0]}</code>—passing it once refreshes the skill for future rounds.
               </p>
               <p style={{ margin: 0, fontSize: '0.86rem' }}>
-                {caseFile.debrief_known_vs_untested.untested_missing_check}
+                <GlossaryText
+                  text={caseFile.debrief_known_vs_untested.untested_missing_check}
+                  terms={caseFile.glossary_terms}
+                  onSelectTerm={onSelectTerm}
+                />
               </p>
             </>
           ) : (
@@ -291,8 +305,21 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             <ul className="soap-list">
               {ruledOut.map((item) => (
                 <li key={item.id}>
-                  <span className="tombstone-title">{item.condition}</span> —{' '}
-                  <span style={{ fontStyle: 'italic' }}>{item.ruleOutReason}</span>
+                  <span className="tombstone-title">
+                    <GlossaryText
+                      text={item.condition}
+                      terms={caseFile.glossary_terms}
+                      onSelectTerm={onSelectTerm}
+                    />
+                  </span>{' '}
+                  —{' '}
+                  <span style={{ fontStyle: 'italic' }}>
+                    <GlossaryText
+                      text={item.ruleOutReason ?? ''}
+                      terms={caseFile.glossary_terms}
+                      onSelectTerm={onSelectTerm}
+                    />
+                  </span>
                 </li>
               ))}
             </ul>
@@ -304,7 +331,14 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             .filter((d) => !d.is_primary)
             .map((diff) => (
               <li key={diff.condition}>
-                <strong>{diff.condition}:</strong>{' '}
+                <strong>
+                  <GlossaryText
+                    text={diff.condition}
+                    terms={caseFile.glossary_terms}
+                    onSelectTerm={onSelectTerm}
+                  />
+                  :
+                </strong>{' '}
                 <GlossaryText
                   text={diff.rule_out_reason}
                   terms={caseFile.glossary_terms}

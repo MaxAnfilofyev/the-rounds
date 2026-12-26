@@ -411,9 +411,19 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     const isBase = activeAudio === zone.baseline_comparison;
                     return (
                       <div key={zoneKey} className="box box--jade" style={{ padding: '0.6rem 0.72rem' }}>
-                        <strong style={{ fontSize: '0.83rem' }}>{zone.label}</strong>
+                        <strong style={{ fontSize: '0.83rem' }}>
+                          <GlossaryText
+                            text={zone.label}
+                            terms={caseFile.glossary_terms}
+                            onSelectTerm={onSelectTerm}
+                          />
+                        </strong>
                         <p style={{ margin: '0.15rem 0 0.35rem', fontSize: '0.77rem', color: 'var(--ink-muted)' }}>
-                          {isBase ? zone.baseline_description : zone.patient_description}
+                          <GlossaryText
+                            text={isBase ? zone.baseline_description : zone.patient_description}
+                            terms={caseFile.glossary_terms}
+                            onSelectTerm={onSelectTerm}
+                          />
                         </p>
                         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                           <button
@@ -474,7 +484,13 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     }`}
                   >
                     <p className="section-kicker">Measured Result</p>
-                    <strong style={{ fontSize: '0.85rem' }}>{equippedGate.finding_summary}</strong>
+                    <strong style={{ fontSize: '0.85rem' }}>
+                      <GlossaryText
+                        text={equippedGate.finding_summary}
+                        terms={caseFile.glossary_terms}
+                        onSelectTerm={onSelectTerm}
+                      />
+                    </strong>
                   </div>
                 )}
               </div>
@@ -540,7 +556,13 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     className={`box ${f.status === 'abnormal' ? 'box--ochre' : 'box--jade'}`}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: '0.4rem' }}>
-                      <strong style={{ fontSize: '0.86rem' }}>{f.label}</strong>
+                      <strong style={{ fontSize: '0.86rem' }}>
+                        <GlossaryText
+                          text={f.label}
+                          terms={caseFile.glossary_terms}
+                          onSelectTerm={onSelectTerm}
+                        />
+                      </strong>
                       <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.7rem' }}>
                         {f.measuredAtMin}m
                       </span>
@@ -582,7 +604,13 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       <tr>
                         <td>05:00 Home</td>
                         <td>~39.0°C est.</td>
-                        <td>Ibuprofen given</td>
+                        <td>
+                          <GlossaryText
+                            text="Ibuprofen given"
+                            terms={caseFile.glossary_terms}
+                            onSelectTerm={onSelectTerm}
+                          />
+                        </td>
                       </tr>
                       <tr>
                         <td>08:42 Triage</td>
@@ -605,7 +633,11 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     What Has Already Been Tried
                   </p>
                   <p style={{ margin: '0.18rem 0 0', fontSize: '0.8rem' }}>
-                    <strong>Children&apos;s Ibuprofen (05:00 a.m.):</strong> Helped briefly (~4 hrs); fever breaking back through. No ear drops attempted.
+                    <GlossaryText
+                      text="Children's Ibuprofen (05:00 a.m.): Helped briefly (~4 hrs); fever breaking back through. No ear drops attempted."
+                      terms={caseFile.glossary_terms}
+                      onSelectTerm={onSelectTerm}
+                    />
                   </p>
                 </div>
               </>

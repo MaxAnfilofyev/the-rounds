@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import { X } from 'lucide-react';
 import case001Data from './data/cases/pcp_001_otitis.json';
 import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
 import type {
@@ -59,6 +58,7 @@ import {
 } from './components/ImageLightbox';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
+import { GlossaryTooltipPopover } from './components/GlossaryTooltipPopover';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
 import type { PortraitId } from './components/BotanicalVisuals';
 
@@ -1117,6 +1117,7 @@ export function App() {
         <HybridBottomDock
           uiStage={uiStage}
           playerState={playerState}
+          glossaryTerms={CASE_FILE.glossary_terms}
           equippedToolId={equippedToolId}
           findings={findings}
           selectedRxIds={soapDraft.selectedRxIds}
@@ -1128,6 +1129,7 @@ export function App() {
           onCreateCustomBundle={(setDef: OrderSetDefinition) =>
             setPlayerState((prev) => addCustomOrderSet(prev, setDef))
           }
+          onSelectTerm={handleSelectGlossaryTerm}
         />
 
         <MobileNavBar
@@ -1141,49 +1143,11 @@ export function App() {
       {/* Full-Screen Click-to-Inspect Image Lightbox */}
       <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
 
-      {/* 1-Click Root-Word Medical Term Tooltip Popover */}
-      {activeGlossaryTerm && (
-        <div
-          className="term-popover-card"
-          role="region"
-          aria-label={`Root-word definition for ${activeGlossaryTerm.term}`}
-        >
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
-            <strong
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '1.08rem',
-                textTransform: 'capitalize',
-                color: 'var(--ink)',
-              }}
-            >
-              {activeGlossaryTerm.term}
-            </strong>
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              aria-label="Dismiss root-word tooltip"
-              onClick={() => setActiveGlossaryTerm(null)}
-            >
-              <X size={14} aria-hidden="true" />
-            </button>
-          </div>
-          <p style={{ margin: '0.28rem 0 0.35rem', fontSize: '0.83rem' }}>
-            {activeGlossaryTerm.plain_english}
-          </p>
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.73rem', color: 'var(--jade)', fontWeight: 600 }}>
-            {activeGlossaryTerm.roots}
-          </div>
-          <div style={{ marginBlockStart: '0.3rem', fontSize: '0.71rem', color: 'var(--ink-subtle)' }}>
-            Logged automatically to Pocket Glossary.
-          </div>
-        </div>
-      )}
-
       {/* Searchable All Tests & Labs / Hotbar Customization Dialog */}
       <CatalogChestModal
         open={catalogOpen}
         playerState={playerState}
+        glossaryTerms={CASE_FILE.glossary_terms}
         completedIds={completedIds}
         selectedRxIds={soapDraft.selectedRxIds}
         onClose={() => setCatalogOpen(false)}
@@ -1191,6 +1155,7 @@ export function App() {
           setPlayerState((prev) => togglePinnedQuickTool(prev, itemId))
         }
         onActivateItem={handleEquipOrRunItem}
+        onSelectTerm={handleSelectGlossaryTerm}
       />
 
       {/* Annotated Anatomical Plate + Optional Science Labs & Socratic Science Tutor Modal */}
@@ -1221,6 +1186,7 @@ export function App() {
         open={drawerState.open}
         initialTab={drawerState.tab}
         playerState={playerState}
+        glossaryTerms={CASE_FILE.glossary_terms}
         onClose={() => setDrawerState((prev) => ({ ...prev, open: false }))}
         onChangeScaffoldingOverride={handleChangeScaffoldingOverride}
         onDirectorAction={handleDirectorAction}
@@ -1230,6 +1196,13 @@ export function App() {
           setPlayerState(resetPlayerState());
           setActiveGlossaryTerm(null);
         }}
+        onSelectTerm={handleSelectGlossaryTerm}
+      />
+
+      {/* Top-Layer 1-Click Medical Hint Card (renders above both workspace AND open modals) */}
+      <GlossaryTooltipPopover
+        term={activeGlossaryTerm}
+        onDismiss={() => setActiveGlossaryTerm(null)}
       />
     </div>
   );

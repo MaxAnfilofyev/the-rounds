@@ -14,6 +14,7 @@ import {
 import type {
   ConceptDepth,
   ConceptDomain,
+  GlossaryTerm,
   PlayerState,
   ScaffoldingOverride,
 } from '../types/rounds';
@@ -26,18 +27,21 @@ import {
   ROTATION_SPIRAL_BLUEPRINTS,
   type CaseDirectorRecommendation,
 } from '../lib/caseDirector';
+import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
 
 interface SkillTreeGlossaryModalProps {
   open: boolean;
   initialTab: 'skills' | 'roots' | 'glossary';
   playerState: PlayerState;
+  glossaryTerms: GlossaryTerm[];
   onClose: () => void;
   onChangeScaffoldingOverride: (override: ScaffoldingOverride) => void;
   onDirectorAction: (action: CaseDirectorRecommendation['suggestedActionType']) => void;
   onOpenScienceLab: (conceptId?: string) => void;
   onSimulateDecay: (skillId: string) => void;
   onResetState: () => void;
+  onSelectTerm: (term: GlossaryTerm) => void;
 }
 
 const DOMAIN_META: Record<
@@ -79,12 +83,14 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
   open,
   initialTab,
   playerState,
+  glossaryTerms,
   onClose,
   onChangeScaffoldingOverride,
   onDirectorAction,
   onOpenScienceLab,
   onSimulateDecay,
   onResetState,
+  onSelectTerm,
 }) => {
   const [tab, setTab] = useState<'skills' | 'roots' | 'glossary'>(initialTab);
   const [showRawJson, setShowRawJson] = useState(false);
@@ -318,7 +324,13 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                         gap: '0.4rem',
                       }}
                     >
-                      <strong style={{ fontSize: '0.9rem' }}>{meta.label}</strong>
+                      <strong style={{ fontSize: '0.9rem' }}>
+                        <GlossaryText
+                          text={meta.label}
+                          terms={glossaryTerms}
+                          onSelectTerm={onSelectTerm}
+                        />
+                      </strong>
                       <span
                         className={`skill-level-pill ${
                           hasRefresher
@@ -332,7 +344,11 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                       </span>
                     </div>
                     <p style={{ margin: '0.3rem 0 0.45rem', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                      {meta.description}
+                      <GlossaryText
+                        text={meta.description}
+                        terms={glossaryTerms}
+                        onSelectTerm={onSelectTerm}
+                      />
                     </p>
                     <div
                       style={{
@@ -346,7 +362,12 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                     </div>
                     {hasRefresher && (
                       <p style={{ margin: '0.35rem 0 0', fontSize: '0.77rem', color: 'var(--ochre)', fontWeight: 600 }}>
-                        Refresher: {node?.refresher_reason}
+                        Refresher:{' '}
+                        <GlossaryText
+                          text={node?.refresher_reason ?? ''}
+                          terms={glossaryTerms}
+                          onSelectTerm={onSelectTerm}
+                        />
                       </p>
                     )}
                     {!hasRefresher && (meta.id === 'vitals_bp' || meta.id === 'otoscope' || meta.id === 'vitals_temp') && (
@@ -381,13 +402,23 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                         gap: '0.4rem',
                       }}
                     >
-                      <strong style={{ fontSize: '0.9rem' }}>{meta.label}</strong>
+                      <strong style={{ fontSize: '0.9rem' }}>
+                        <GlossaryText
+                          text={meta.label}
+                          terms={glossaryTerms}
+                          onSelectTerm={onSelectTerm}
+                        />
+                      </strong>
                       <span className="skill-level-pill">
                         L{node?.effective_level ?? 1}
                       </span>
                     </div>
                     <p style={{ margin: '0.3rem 0 0', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-                      {meta.description}
+                      <GlossaryText
+                        text={meta.description}
+                        terms={glossaryTerms}
+                        onSelectTerm={onSelectTerm}
+                      />
                     </p>
                   </div>
                 );
@@ -463,7 +494,11 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                           >
                             <div className="root-concept-head">
                               <strong style={{ fontSize: '0.85rem' }}>
-                                {concept.label}
+                                <GlossaryText
+                                  text={concept.label}
+                                  terms={glossaryTerms}
+                                  onSelectTerm={onSelectTerm}
+                                />
                               </strong>
                               <span
                                 className={`root-depth-pill root-depth-pill--${depth}`}
@@ -472,7 +507,11 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                               </span>
                             </div>
                             <p style={{ margin: '0.24rem 0 0.4rem', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                              {concept.plainHook}
+                              <GlossaryText
+                                text={concept.plainHook}
+                                terms={glossaryTerms}
+                                onSelectTerm={onSelectTerm}
+                              />
                             </p>
                             <div className="root-concept-footer">
                               <div
@@ -489,7 +528,11 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                                   />
                                 ))}
                                 <span className="root-question-hint">
-                                  {concept.deepQuestion}
+                                  <GlossaryText
+                                    text={concept.deepQuestion}
+                                    terms={glossaryTerms}
+                                    onSelectTerm={onSelectTerm}
+                                  />
                                 </span>
                               </div>
                               <button

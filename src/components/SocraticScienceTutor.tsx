@@ -166,7 +166,12 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
             </p>
             {msg.followUpQuestion && (
               <p className="science-msg-followup">
-                <strong>Next question:</strong> {msg.followUpQuestion}
+                <strong>Next question:</strong>{' '}
+                <GlossaryText
+                  text={msg.followUpQuestion}
+                  terms={terms}
+                  onSelectTerm={onSelectTerm}
+                />
               </p>
             )}
           </article>

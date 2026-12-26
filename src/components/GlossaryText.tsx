@@ -1,41 +1,39 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import type { GlossaryTerm } from '../types/rounds';
+import { buildUnifiedGlossary } from '../data/medicalGlossary';
 
 interface GlossaryTextProps {
   text: string;
-  terms: GlossaryTerm[];
+  terms?: GlossaryTerm[];
   onSelectTerm: (term: GlossaryTerm) => void;
 }
 
+const DEFAULT_GLOSSARY = buildUnifiedGlossary([]);
+
 /**
- * Lightly underlines matching clinical terms for 1-click root-word tooltips
- * and automatic logging into the player's passive Pocket Glossary.
+ * Lightly underlines matching clinical & scientific terms anywhere in the UI
+ * for 1-click plain-English + root-word hints and automatic Pocket Glossary logging.
  */
 export const GlossaryText: React.FC<GlossaryTextProps> = ({
   text,
   terms,
   onSelectTerm,
 }) => {
-  if (!terms.length || !text) {
+  const { lookupMap, matcherRegex } = useMemo(() => {
+    if (!terms || terms.length === 0) return DEFAULT_GLOSSARY;
+    return buildUnifiedGlossary(terms);
+  }, [terms]);
+
+  if (!text || !matcherRegex) {
     return <>{text}</>;
   }
 
-  const termMap = new Map<string, GlossaryTerm>();
-  for (const t of terms) {
-    termMap.set(t.term.toLowerCase(), t);
-  }
-
-  const escaped = terms
-    .map((t) => t.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-    .sort((a, b) => b.length - a.length);
-
-  const regex = new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi');
-  const parts = text.split(regex);
+  const parts = text.split(matcherRegex);
 
   return (
     <>
       {parts.map((part, idx) => {
-        const match = termMap.get(part.toLowerCase());
+        const match = lookupMap.get(part.toLowerCase());
         if (!match) {
           return <React.Fragment key={idx}>{part}</React.Fragment>;
         }
@@ -44,8 +42,12 @@ export const GlossaryText: React.FC<GlossaryTextProps> = ({
             key={idx}
             type="button"
             className="glossary-term-btn"
-            onClick={() => onSelectTerm(match)}
-            aria-label={`${part} — inspect medical root word`}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onSelectTerm(match);
+            }}
+            aria-label={`${part} — tap for plain-English meaning`}
           >
             {part}
           </button>

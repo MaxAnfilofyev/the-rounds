@@ -548,15 +548,31 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                     <div>
                       {diff.status === 'ruled_out' ? (
                         <>
-                          <span className="tombstone-title">{diff.condition}</span>
+                          <span className="tombstone-title">
+                            <GlossaryText
+                              text={diff.condition}
+                              terms={caseFile.glossary_terms}
+                              onSelectTerm={onSelectTerm}
+                            />
+                          </span>
                           <span className="tombstone-reason">
-                            Ruled out: {diff.ruleOutReason}
+                            Ruled out:{' '}
+                            <GlossaryText
+                              text={diff.ruleOutReason ?? ''}
+                              terms={caseFile.glossary_terms}
+                              onSelectTerm={onSelectTerm}
+                            />
                           </span>
                         </>
                       ) : (
                         <>
                           <div>
-                            <strong>{rank}.</strong> {diff.condition}{' '}
+                            <strong>{rank}.</strong>{' '}
+                            <GlossaryText
+                              text={diff.condition}
+                              terms={caseFile.glossary_terms}
+                              onSelectTerm={onSelectTerm}
+                            />{' '}
                             {rank === 1 && (
                               <span className="skill-level-pill skill-level-pill--mastered">
                                 {soapDraft.confidence === 'firm_call' ? 'Firm call' : 'Top hunch'}
@@ -565,7 +581,14 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                           </div>
                           {diff.howToTest && (
                             <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginBlockStart: '0.14rem' }}>
-                              Test / rule out: <em>{diff.howToTest}</em>
+                              Test / rule out:{' '}
+                              <em>
+                                <GlossaryText
+                                  text={diff.howToTest}
+                                  terms={caseFile.glossary_terms}
+                                  onSelectTerm={onSelectTerm}
+                                />
+                              </em>
                             </div>
                           )}
                         </>
@@ -708,7 +731,12 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                       style={{ marginBlockStart: '0.2rem' }}
                     />
                     <span>
-                      <span className="plan-tag">{tag}</span> {rx.name}
+                      <span className="plan-tag">{tag}</span>{' '}
+                      <GlossaryText
+                        text={rx.name}
+                        terms={caseFile.glossary_terms}
+                        onSelectTerm={onSelectTerm}
+                      />
                     </span>
                   </label>
                 </li>
@@ -727,7 +755,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               <CheckCircle2 size={15} aria-hidden="true" />
               <span>
                 {readyToFinish
-                  ? 'Finish Case & View SVG Debrief'
+                  ? 'Finish Case & View Debrief'
                   : 'Add a Possibility & Action Plan to Finish'}
               </span>
             </button>

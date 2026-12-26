@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type {
   ChartFinding,
+  GlossaryTerm,
   OrderSetDefinition,
   PlayerState,
 } from '../types/rounds';
@@ -24,11 +25,13 @@ import {
   UNIFIED_CATALOG,
   type CatalogItem,
 } from '../data/catalogItems';
+import { GlossaryText } from './GlossaryText';
 import type { UiStageTier } from './TopLedgerStrip';
 
 interface HybridBottomDockProps {
   uiStage: UiStageTier;
   playerState: PlayerState;
+  glossaryTerms: GlossaryTerm[];
   equippedToolId: string;
   findings: ChartFinding[];
   selectedRxIds: string[];
@@ -38,6 +41,7 @@ interface HybridBottomDockProps {
   onToggleBundles: () => void;
   onRunBundle: (name: string, itemIds: string[], timeCost: number) => void;
   onCreateCustomBundle: (setDef: OrderSetDefinition) => void;
+  onSelectTerm: (term: GlossaryTerm) => void;
 }
 
 const STAGE_1_ORDER = [
@@ -51,6 +55,7 @@ const STAGE_1_ORDER = [
 export const HybridBottomDock: React.FC<HybridBottomDockProps> = ({
   uiStage,
   playerState,
+  glossaryTerms,
   equippedToolId,
   findings,
   selectedRxIds,
@@ -60,6 +65,7 @@ export const HybridBottomDock: React.FC<HybridBottomDockProps> = ({
   onToggleBundles,
   onRunBundle,
   onCreateCustomBundle,
+  onSelectTerm,
 }) => {
   const toolbarRef = useRef<HTMLDivElement>(null);
   const completedMap = new Map(findings.map((f) => [f.toolId, f]));
@@ -200,9 +206,19 @@ export const HybridBottomDock: React.FC<HybridBottomDockProps> = ({
             {ROUTINE_TEST_BUNDLES.map((b) => (
               <div key={b.id} className="tool-row">
                 <div className="tool-meta">
-                  <span className="tool-name">{b.name}</span>
+                  <span className="tool-name">
+                    <GlossaryText
+                      text={b.name}
+                      terms={glossaryTerms}
+                      onSelectTerm={onSelectTerm}
+                    />
+                  </span>
                   <span className="tool-sub">
-                    {b.description} ({b.timeCostMinutes}m)
+                    <GlossaryText
+                      text={`${b.description} (${b.timeCostMinutes}m)`}
+                      terms={glossaryTerms}
+                      onSelectTerm={onSelectTerm}
+                    />
                   </span>
                 </div>
                 <button

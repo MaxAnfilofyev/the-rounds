@@ -1,21 +1,24 @@
 import React, { useState } from 'react';
 import { Pin, PinOff, Play, Search } from 'lucide-react';
-import type { PlayerState } from '../types/rounds';
+import type { GlossaryTerm, PlayerState } from '../types/rounds';
 import {
   UNIFIED_CATALOG,
   type CatalogCategory,
   type CatalogItem,
 } from '../data/catalogItems';
+import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
 
 interface CatalogChestModalProps {
   open: boolean;
   playerState: PlayerState;
+  glossaryTerms: GlossaryTerm[];
   completedIds: Set<string>;
   selectedRxIds: string[];
   onClose: () => void;
   onTogglePin: (itemId: string) => void;
   onActivateItem: (item: CatalogItem) => void;
+  onSelectTerm: (term: GlossaryTerm) => void;
 }
 
 const CATEGORIES: { id: 'all' | CatalogCategory; label: string }[] = [
@@ -29,11 +32,13 @@ const CATEGORIES: { id: 'all' | CatalogCategory; label: string }[] = [
 export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
   open,
   playerState,
+  glossaryTerms,
   completedIds,
   selectedRxIds,
   onClose,
   onTogglePin,
   onActivateItem,
+  onSelectTerm,
 }) => {
   const [category, setCategory] = useState<'all' | CatalogCategory>('all');
   const [query, setQuery] = useState('');
@@ -128,7 +133,13 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
                 <div key={item.id} className="tool-row">
                   <div className="tool-meta">
                     <div className="tool-title-line">
-                      <span className="tool-name">{item.label}</span>
+                      <span className="tool-name">
+                        <GlossaryText
+                          text={item.label}
+                          terms={glossaryTerms}
+                          onSelectTerm={onSelectTerm}
+                        />
+                      </span>
                       <span className="skill-level-pill">
                         {item.category === 'rx' ? 'Rx' : item.category}
                       </span>
@@ -146,7 +157,13 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
                         </span>
                       )}
                     </div>
-                    <span className="tool-sub">{item.description}</span>
+                    <span className="tool-sub">
+                      <GlossaryText
+                        text={item.description}
+                        terms={glossaryTerms}
+                        onSelectTerm={onSelectTerm}
+                      />
+                    </span>
                   </div>
 
                   <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
