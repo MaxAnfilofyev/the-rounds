@@ -59,6 +59,7 @@ import {
 } from './components/ImageLightbox';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
+import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
 import type { PortraitId } from './components/BotanicalVisuals';
 
 const CASE_FILE = case001Data as unknown as CaseFile;
@@ -204,6 +205,8 @@ export function App() {
   const [focusScienceConceptId, setFocusScienceConceptId] = useState<string | null>(null);
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
+  const [mobilePane, setMobilePane] = useState<MobilePaneId>('room');
+  const [mobileToast, setMobileToast] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -294,6 +297,13 @@ export function App() {
     setPlayerState((prev) => logGlossaryTerm(prev, term));
   };
 
+  const showMobileToast = useCallback((message: string) => {
+    setMobileToast(message);
+    window.setTimeout(() => {
+      setMobileToast((curr) => (curr === message ? null : curr));
+    }, 1800);
+  }, []);
+
   const handleLogStoryClue = (clue: string) => {
     setSoapDraft((prev) => {
       if (prev.subjectivePinned.includes(clue)) return prev;
@@ -302,6 +312,7 @@ export function App() {
         subjectivePinned: [...prev.subjectivePinned, clue],
       };
     });
+    showMobileToast('Saved to Case Notes ✓');
   };
 
   const handleToggleCue = (cueId: string) => {
@@ -353,6 +364,7 @@ export function App() {
           ...prev,
         ]);
         setRecordedNoteIds((prev) => new Set(prev).add(gate.tool_id));
+        showMobileToast(`Recorded ${gate.label} ✓`);
 
         setPlayerState((prev) => {
           let next = recordSkillPractice(prev, gate.tool_id, {
@@ -390,7 +402,7 @@ export function App() {
         nextMin,
       );
     },
-    [appendToThread, findings, minutesUsed],
+    [appendToThread, findings, minutesUsed, showMobileToast],
   );
 
   const handlePerformAndRecordTool = (gate: ToolMasteryGate) => {
@@ -404,6 +416,7 @@ export function App() {
       setPendingRationaleGate(gate);
       setRationaleError(null);
       setActiveCastId('attending_chen');
+      setMobilePane('talk');
       return;
     }
 
@@ -445,6 +458,7 @@ export function App() {
       if (gate) {
         setEquippedToolId(gate.tool_id);
         setActiveLens('focused');
+        setMobilePane('room');
         return;
       }
 
@@ -461,6 +475,7 @@ export function App() {
               : [...prev.selectedRxIds, item.rxId!],
           };
         });
+        showMobileToast(`Added ${item.shortLabel} to Plan ✓`);
         appendToThread('attending_chen', {
           sender: 'contact',
           authorName: 'Dr. Chen',
@@ -487,7 +502,11 @@ export function App() {
             ...prev,
           ]);
         }
-        if (uiStage >= 2) setActiveLens('labs');
+        if (uiStage >= 2) {
+          setActiveLens('labs');
+          setMobilePane('room');
+        }
+        showMobileToast(`${item.shortLabel} result ready ✓`);
         appendToThread(
           'attending_chen',
           {
@@ -500,7 +519,7 @@ export function App() {
         );
       }
     },
-    [appendToThread, findings, minutesUsed, uiStage],
+    [appendToThread, findings, minutesUsed, showMobileToast, uiStage],
   );
 
   const handleRunBundle = (name: string, itemIds: string[], timeCost: number) => {
@@ -898,6 +917,7 @@ export function App() {
       const [toolId] = activeRefresher;
       setEquippedToolId(toolId);
       setActiveLens('focused');
+      setMobilePane('room');
     }
   };
 
@@ -910,6 +930,7 @@ export function App() {
     if (missing.length > 0) {
       setPendingSecondOpinionTools(missing);
       setActiveCastId('attending_chen');
+      setMobilePane('talk');
     } else {
       finalizeAndOpenDebrief([]);
     }
@@ -933,6 +954,7 @@ export function App() {
     setActiveCastId('family_leo_mom');
     setActiveLens('bedside');
     setEquippedToolId('otoscope');
+    setMobilePane('room');
     setPendingRationaleGate(null);
     setPendingSecondOpinionTools(null);
     setMissedCriticalTools([]);
@@ -975,6 +997,12 @@ export function App() {
   const slotIdx = visibleHotbarIds.indexOf(equippedToolId);
   const equippedSlotNumber = slotIdx >= 0 ? slotIdx + 1 : null;
 
+  const hasAttendingAlert = Boolean(pendingRationaleGate || pendingSecondOpinionTools);
+  const mobileNotesCount =
+    soapDraft.subjectivePinned.length +
+    findings.length +
+    soapDraft.differentials.length;
+
   return (
     <div className="rounds-frame">
       <a href="#ehr-main" className="skip-link visually-hidden">
@@ -996,96 +1024,119 @@ export function App() {
         onSaveAndReset={handleSaveAndExit}
       />
 
-      {/* NON-MODAL 3-PANEL WORKSPACE */}
-      <div className="three-panel-grid">
-        <CommunicationsTeamPanel
-          caseFile={CASE_FILE}
-          uiStage={uiStage}
-          playerState={playerState}
-          scaffolding={scaffolding}
-          activeCastId={activeCastId}
-          onSelectCast={handleSelectCast}
-          threads={threads}
-          loggedStoryClues={soapDraft.subjectivePinned}
-          isPaging={isPaging}
-          activeJobs={activeJobs}
-          pendingRationaleGate={pendingRationaleGate}
-          rationaleError={rationaleError}
-          pendingSecondOpinionTools={pendingSecondOpinionTools}
-          onSubmitRationale={handleSubmitRationale}
-          onCancelRationale={() => {
-            setPendingRationaleGate(null);
-            setRationaleError(null);
-          }}
-          onSecondOpinionAction={(action) => {
-            if (action === 'back') {
-              setPendingSecondOpinionTools(null);
-              setEquippedToolId('otoscope');
-              setActiveLens('focused');
-            } else {
-              finalizeAndOpenDebrief(pendingSecondOpinionTools ?? []);
-            }
-          }}
-          onSendMessage={handleSendCastMessage}
-          onLogClue={handleLogStoryClue}
-          onRunDelegation={handleRunDelegation}
-          onSelectTerm={handleSelectGlossaryTerm}
-        />
+      {/* NON-MODAL 3-PANEL WORKSPACE (3 Columns on Desktop · Active Pane on Mobile) */}
+      <div className="three-panel-grid" data-mobile-pane={mobilePane}>
+        <div className="pane-slot pane-slot--talk">
+          <CommunicationsTeamPanel
+            caseFile={CASE_FILE}
+            uiStage={uiStage}
+            playerState={playerState}
+            scaffolding={scaffolding}
+            activeCastId={activeCastId}
+            onSelectCast={handleSelectCast}
+            threads={threads}
+            loggedStoryClues={soapDraft.subjectivePinned}
+            isPaging={isPaging}
+            activeJobs={activeJobs}
+            pendingRationaleGate={pendingRationaleGate}
+            rationaleError={rationaleError}
+            pendingSecondOpinionTools={pendingSecondOpinionTools}
+            onSubmitRationale={handleSubmitRationale}
+            onCancelRationale={() => {
+              setPendingRationaleGate(null);
+              setRationaleError(null);
+            }}
+            onSecondOpinionAction={(action) => {
+              if (action === 'back') {
+                setPendingSecondOpinionTools(null);
+                setEquippedToolId('otoscope');
+                setActiveLens('focused');
+                setMobilePane('room');
+              } else {
+                finalizeAndOpenDebrief(pendingSecondOpinionTools ?? []);
+              }
+            }}
+            onSendMessage={handleSendCastMessage}
+            onLogClue={handleLogStoryClue}
+            onRunDelegation={handleRunDelegation}
+            onSelectTerm={handleSelectGlossaryTerm}
+          />
+        </div>
 
-        <ActiveViewPanel
-          caseFile={CASE_FILE}
-          uiStage={uiStage}
-          playerState={playerState}
-          activeLens={activeLens}
-          onChangeLens={setActiveLens}
-          equippedToolId={equippedToolId}
-          equippedSlotNumber={equippedSlotNumber}
-          measuredVitals={measuredVitals}
-          findings={findings}
-          recordedNoteIds={recordedNoteIds}
-          spottedCues={spottedCues}
-          onToggleCue={handleToggleCue}
-          onRecordBedsideCues={handleRecordBedsideCues}
-          onPerformAndRecordTool={handlePerformAndRecordTool}
-          onRecordLabToNotes={(f) => {
-            setRecordedNoteIds((prev) => new Set(prev).add(f.toolId));
-            handleLogStoryClue(`${f.label}: ${f.summary}`);
-          }}
-          onRunWildGoose={handleRunWildGoose}
-          onOpenCatalog={() => setCatalogOpen(true)}
-          onOpenLightbox={setLightboxImage}
-          onSelectTerm={handleSelectGlossaryTerm}
-        />
+        <div className="pane-slot pane-slot--room">
+          <ActiveViewPanel
+            caseFile={CASE_FILE}
+            uiStage={uiStage}
+            playerState={playerState}
+            activeLens={activeLens}
+            onChangeLens={setActiveLens}
+            equippedToolId={equippedToolId}
+            equippedSlotNumber={equippedSlotNumber}
+            measuredVitals={measuredVitals}
+            findings={findings}
+            recordedNoteIds={recordedNoteIds}
+            spottedCues={spottedCues}
+            onToggleCue={handleToggleCue}
+            onRecordBedsideCues={handleRecordBedsideCues}
+            onPerformAndRecordTool={handlePerformAndRecordTool}
+            onRecordLabToNotes={(f) => {
+              setRecordedNoteIds((prev) => new Set(prev).add(f.toolId));
+              handleLogStoryClue(`${f.label}: ${f.summary}`);
+            }}
+            onRunWildGoose={handleRunWildGoose}
+            onOpenCatalog={() => setCatalogOpen(true)}
+            onOpenLightbox={setLightboxImage}
+            onSelectTerm={handleSelectGlossaryTerm}
+          />
+        </div>
 
-        <LivingCaseNotesPanel
-          caseFile={CASE_FILE}
-          patientIdentity={patientIdentity}
-          scaffolding={scaffolding}
-          measuredVitals={measuredVitals}
-          findings={findings}
-          soapDraft={soapDraft}
-          onChangeSoap={setSoapDraft}
-          onAttemptFinalize={handleAttemptFinalize}
-          onSelectTerm={handleSelectGlossaryTerm}
-        />
+        <div className="pane-slot pane-slot--notes">
+          <LivingCaseNotesPanel
+            caseFile={CASE_FILE}
+            patientIdentity={patientIdentity}
+            scaffolding={scaffolding}
+            measuredVitals={measuredVitals}
+            findings={findings}
+            soapDraft={soapDraft}
+            onChangeSoap={setSoapDraft}
+            onAttemptFinalize={handleAttemptFinalize}
+            onSelectTerm={handleSelectGlossaryTerm}
+          />
+        </div>
       </div>
 
-      {/* ZONE 5: Balanced Full-Width Wooden-Parchment Tool & Catalog Bottom Dock */}
-      <HybridBottomDock
-        uiStage={uiStage}
-        playerState={playerState}
-        equippedToolId={equippedToolId}
-        findings={findings}
-        selectedRxIds={soapDraft.selectedRxIds}
-        bundlesOpen={bundlesOpen}
-        onEquipOrRunItem={handleEquipOrRunItem}
-        onOpenCatalog={() => setCatalogOpen(true)}
-        onToggleBundles={() => setBundlesOpen((prev) => !prev)}
-        onRunBundle={handleRunBundle}
-        onCreateCustomBundle={(setDef: OrderSetDefinition) =>
-          setPlayerState((prev) => addCustomOrderSet(prev, setDef))
-        }
-      />
+      {/* Quiet Non-Blocking Mobile Confirmation Toast */}
+      {mobileToast && (
+        <div className="mobile-toast" role="status" aria-live="polite">
+          {mobileToast}
+        </div>
+      )}
+
+      {/* ZONE 5: Bottom Thumb Dock (Wooden Tool Bar + Mobile 3-Tab Switcher) */}
+      <div className="bottom-dock-stack">
+        <HybridBottomDock
+          uiStage={uiStage}
+          playerState={playerState}
+          equippedToolId={equippedToolId}
+          findings={findings}
+          selectedRxIds={soapDraft.selectedRxIds}
+          bundlesOpen={bundlesOpen}
+          onEquipOrRunItem={handleEquipOrRunItem}
+          onOpenCatalog={() => setCatalogOpen(true)}
+          onToggleBundles={() => setBundlesOpen((prev) => !prev)}
+          onRunBundle={handleRunBundle}
+          onCreateCustomBundle={(setDef: OrderSetDefinition) =>
+            setPlayerState((prev) => addCustomOrderSet(prev, setDef))
+          }
+        />
+
+        <MobileNavBar
+          activePane={mobilePane}
+          onSelectPane={setMobilePane}
+          hasAttendingAlert={hasAttendingAlert}
+          notesCount={mobileNotesCount}
+        />
+      </div>
 
       {/* Full-Screen Click-to-Inspect Image Lightbox */}
       <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
