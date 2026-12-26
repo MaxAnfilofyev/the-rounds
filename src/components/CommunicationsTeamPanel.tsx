@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type {
   CaseFile,
+  ConceptDepth,
   GlossaryTerm,
   PlayerState,
   ToolMasteryGate,
@@ -26,10 +27,12 @@ import {
 } from './BotanicalVisuals';
 import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
+import { SocraticScienceTutor } from './SocraticScienceTutor';
 import type { UiStageTier } from './TopLedgerStrip';
 
 export interface CastMember {
   id: PortraitId;
+  group: 'patient_family' | 'care_team';
   shortName: string;
   roleLine: string;
   availability: 'attending' | 'in_person' | 'text_page' | 'notes_only';
@@ -94,21 +97,8 @@ const GUIDED_HIGHLIGHT_PHRASES = [
 
 export const CASE_CAST: CastMember[] = [
   {
-    id: 'attending_chen',
-    shortName: 'Dr. Chen',
-    roleLine: 'Attending · Free',
-    availability: 'attending',
-    statusLine: 'No Time Cost',
-    canDelegate: false,
-    minStage: 1,
-    threadTitle: 'Attending Coach · Dr. Chen',
-    quickPrompts: [
-      { label: 'Give me a nudge', question: 'What should I check next?' },
-      { label: 'Meds or watch & wait?', question: 'Should I prescribe antibiotics or ear drops?' },
-    ],
-  },
-  {
     id: 'patient_leo',
+    group: 'patient_family',
     shortName: 'Leo (7)',
     roleLine: 'Patient · In Room',
     availability: 'in_person',
@@ -124,6 +114,7 @@ export const CASE_CAST: CastMember[] = [
   },
   {
     id: 'mom_elena',
+    group: 'patient_family',
     shortName: 'Mom (Elena)',
     roleLine: 'Caregiver · In Room',
     availability: 'in_person',
@@ -138,7 +129,35 @@ export const CASE_CAST: CastMember[] = [
     ],
   },
   {
+    id: 'attending_chen',
+    group: 'care_team',
+    shortName: 'Dr. Chen',
+    roleLine: 'Attending · Free',
+    availability: 'attending',
+    statusLine: 'No Time Cost',
+    canDelegate: false,
+    minStage: 1,
+    threadTitle: 'Attending Coach · Dr. Chen',
+    quickPrompts: [
+      { label: 'Give me a nudge', question: 'What should I check next?' },
+      { label: 'Meds or watch & wait?', question: 'Should I prescribe antibiotics or ear drops?' },
+    ],
+  },
+  {
+    id: 'science_noor',
+    group: 'care_team',
+    shortName: 'Dr. Noor',
+    roleLine: 'Science Advisor · Free',
+    availability: 'attending',
+    statusLine: 'No Time Cost',
+    canDelegate: false,
+    minStage: 1,
+    threadTitle: 'Science Advisor · Dr. Noor Al-Mansoor, PhD',
+    quickPrompts: [],
+  },
+  {
     id: 'ma_jordan',
+    group: 'care_team',
     shortName: 'Nurse Jordan',
     roleLine: 'MA · Available',
     availability: 'in_person',
@@ -157,6 +176,7 @@ export const CASE_CAST: CastMember[] = [
   },
   {
     id: 'rn_chloe',
+    group: 'care_team',
     shortName: 'Chloe RN',
     roleLine: 'Off Shift · Notes',
     availability: 'notes_only',
@@ -167,6 +187,7 @@ export const CASE_CAST: CastMember[] = [
   },
   {
     id: 'pharm_samir',
+    group: 'care_team',
     shortName: 'Pharmacy',
     roleLine: 'On Call · 2m',
     availability: 'text_page',
@@ -184,6 +205,7 @@ export const CASE_CAST: CastMember[] = [
   },
   {
     id: 'icu_priya',
+    group: 'care_team',
     shortName: 'Priya RN',
     roleLine: 'ER/ICU · Parallel',
     availability: 'in_person',
@@ -232,6 +254,8 @@ interface CommunicationsTeamPanelProps {
     task: NonNullable<CastMember['delegateTasks']>[number],
   ) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
+  focusScienceConceptId?: string | null;
+  onExploreConcepts?: (conceptIds: string[], depth?: ConceptDepth) => void;
 }
 
 /**
@@ -317,6 +341,8 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   onLogClue,
   onRunDelegation,
   onSelectTerm,
+  focusScienceConceptId = null,
+  onExploreConcepts,
 }) => {
   const [draft, setDraft] = useState('');
   const [rationaleDraft, setRationaleDraft] = useState('');
@@ -550,7 +576,11 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
       <div className="compact-cast-bar" role="group" aria-label="Switch conversation contact">
         <button
           type="button"
-          className="cast-pill-active"
+          className={`cast-pill-active ${
+            activeMember.group === 'patient_family'
+              ? 'cast-pill-active--family'
+              : 'cast-pill-active--team'
+          }`}
           aria-pressed={true}
           onClick={() => setTeamShelfOpen((prev) => !prev)}
           title="Active conversation — tap other avatars or +Team to switch"
@@ -574,11 +604,17 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           const isAlert =
             (member.id === 'attending_chen' && attendingNeedsAttention) ||
             activeJobs.some((j) => j.memberId === member.id);
+          const groupClass =
+            member.group === 'patient_family'
+              ? 'cast-avatar-chip--family'
+              : 'cast-avatar-chip--team';
           return (
             <button
               key={member.id}
               type="button"
-              className={`cast-avatar-chip ${isAlert ? 'cast-avatar-chip--alert' : ''}`}
+              className={`cast-avatar-chip ${groupClass} ${
+                isAlert ? 'cast-avatar-chip--alert' : ''
+              }`}
               aria-label={`Switch to ${member.shortName} (${member.roleLine})`}
               title={`${member.shortName} · ${member.roleLine}`}
               onClick={() => {
@@ -615,27 +651,64 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 
       {teamShelfOpen && visibleCast.length > 1 && (
         <div className="cast-overflow-shelf" role="group" aria-label="All case contacts">
-          {visibleCast.map((member) => {
-            const job = activeJobs.find((j) => j.memberId === member.id);
-            return (
-              <button
-                key={member.id}
-                type="button"
-                className="cast-shelf-btn"
-                aria-pressed={member.id === activeMember.id}
-                onClick={() => {
-                  setTeamShelfOpen(false);
-                  onSelectCast(member.id);
-                }}
-              >
-                <CharacterPortrait id={member.id} size={22} />
-                <span>{member.shortName}</span>
-                <span style={{ fontSize: '0.67rem', color: 'var(--ink-subtle)' }}>
-                  {job ? `Working • ${job.remainingMin}m` : member.statusLine}
-                </span>
-              </button>
-            );
-          })}
+          <div className="cast-shelf-section">
+            <span className="cast-shelf-section-label cast-shelf-section-label--family">
+              Patient &amp; Family (In Room)
+            </span>
+            <div className="cast-shelf-grid">
+              {visibleCast
+                .filter((m) => m.group === 'patient_family')
+                .map((member) => (
+                  <button
+                    key={member.id}
+                    type="button"
+                    className="cast-shelf-btn cast-shelf-btn--family"
+                    aria-pressed={member.id === activeMember.id}
+                    onClick={() => {
+                      setTeamShelfOpen(false);
+                      onSelectCast(member.id);
+                    }}
+                  >
+                    <CharacterPortrait id={member.id} size={22} />
+                    <span>{member.shortName}</span>
+                    <span style={{ fontSize: '0.67rem', color: 'var(--ochre)' }}>
+                      {member.statusLine}
+                    </span>
+                  </button>
+                ))}
+            </div>
+          </div>
+
+          <div className="cast-shelf-section">
+            <span className="cast-shelf-section-label cast-shelf-section-label--team">
+              Care Team &amp; Advisors
+            </span>
+            <div className="cast-shelf-grid">
+              {visibleCast
+                .filter((m) => m.group === 'care_team')
+                .map((member) => {
+                  const job = activeJobs.find((j) => j.memberId === member.id);
+                  return (
+                    <button
+                      key={member.id}
+                      type="button"
+                      className="cast-shelf-btn cast-shelf-btn--team"
+                      aria-pressed={member.id === activeMember.id}
+                      onClick={() => {
+                        setTeamShelfOpen(false);
+                        onSelectCast(member.id);
+                      }}
+                    >
+                      <CharacterPortrait id={member.id} size={22} />
+                      <span>{member.shortName}</span>
+                      <span style={{ fontSize: '0.67rem', color: 'var(--ink-subtle)' }}>
+                        {job ? `Working • ${job.remainingMin}m` : member.statusLine}
+                      </span>
+                    </button>
+                  );
+                })}
+            </div>
+          </div>
         </div>
       )}
 
@@ -789,8 +862,25 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
         </div>
       )}
 
-      {/* Main Message Thread or Off-Shift Read-Only Note */}
-      {activeMember.availability === 'notes_only' ? (
+      {/* Main Message Thread, Docked Science Tutor (Dr. Noor), or Off-Shift Read-Only Note */}
+      {activeMember.id === 'science_noor' ? (
+        <div className="science-tutor-docked">
+          <SocraticScienceTutor
+            terms={caseFile.glossary_terms}
+            scaffolding={scaffolding}
+            focusConceptId={focusScienceConceptId}
+            caseContext={`${caseFile.title}: ${caseFile.patient.age}-year-old${
+              caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''
+            }, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${
+              caseFile.soap_ground_truth.diagnosis
+            }. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`}
+            onSelectTerm={onSelectTerm}
+            onRecordScienceConcepts={(conceptIds, depth) =>
+              onExploreConcepts?.(conceptIds, depth)
+            }
+          />
+        </div>
+      ) : activeMember.availability === 'notes_only' ? (
         <>
           <div className="thread-scroll">
             <div

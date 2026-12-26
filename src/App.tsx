@@ -83,13 +83,17 @@ import {
   ImageLightbox,
   type LightboxImagePayload,
 } from './components/ImageLightbox';
+import { resolveCaseMediaUrl } from './lib/mediaRegistry';
+import { ArrowLeft, Maximize2 } from 'lucide-react';
+import { DebriefDeepDive } from './components/DebriefDeepDive';
+import { DebriefSvgSchematic } from './components/DebriefSvgSchematic';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
 import { AdminAiSettingsModal } from './components/AdminAiSettingsModal';
 import { GlossaryTooltipPopover } from './components/GlossaryTooltipPopover';
 import { SelectionExplainPill } from './components/SelectionExplainPill';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
-import type { PortraitId } from './components/BotanicalVisuals';
+import { LeafSprig, type PortraitId } from './components/BotanicalVisuals';
 
 const CASE_FILE = case001Data as unknown as CaseFile;
 
@@ -252,6 +256,7 @@ export function App() {
   const [debriefOpen, setDebriefOpen] = useState(false);
   const [expandDeepDiveOnOpen, setExpandDeepDiveOnOpen] = useState(false);
   const [focusScienceConceptId, setFocusScienceConceptId] = useState<string | null>(null);
+  const [scienceDiagramMode, setScienceDiagramMode] = useState<'plate' | 'schematic'>('plate');
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePaneId>('room');
@@ -1279,8 +1284,8 @@ export function App() {
   const handleOpenScienceLab = (conceptId?: string) => {
     setDrawerState((prev) => ({ ...prev, open: false }));
     setFocusScienceConceptId(conceptId ?? null);
-    setExpandDeepDiveOnOpen(true);
-    setDebriefOpen(true);
+    setActiveCastId('science_noor');
+    setMobilePane('room');
   };
 
   const handleDirectorAction = (
@@ -1470,52 +1475,203 @@ export function App() {
             onLogClue={handleLogStoryClue}
             onRunDelegation={handleRunDelegation}
             onSelectTerm={handleSelectGlossaryTerm}
+            focusScienceConceptId={focusScienceConceptId}
+            onExploreConcepts={handleExploreConcepts}
           />
         </div>
 
-        <div className="pane-slot pane-slot--room">
-          <ActiveViewPanel
-            caseFile={CASE_FILE}
-            uiStage={uiStage}
-            playerState={playerState}
-            activeLens={activeLens}
-            onChangeLens={setActiveLens}
-            equippedToolId={equippedToolId}
-            equippedSlotNumber={equippedSlotNumber}
-            measuredVitals={measuredVitals}
-            findings={findings}
-            recordedNoteIds={recordedNoteIds}
-            spottedCues={spottedCues}
-            revealedInterpretations={revealedInterpretations}
-            onToggleCue={handleToggleCue}
-            onRecordBedsideCues={handleRecordBedsideCues}
-            onLogFreeBedsideObservation={handleLogFreeBedsideObservation}
-            onPerformAndRecordTool={handlePerformAndRecordTool}
-            onRequestInterpretation={handleRequestInterpretation}
-            onRecordLabToNotes={(f) => {
-              setRecordedNoteIds((prev) => new Set(prev).add(f.toolId));
-              handleLogStoryClue(`${f.label}: ${f.summary}`);
-            }}
-            onRunWildGoose={handleRunWildGoose}
-            onOpenCatalog={() => setCatalogOpen(true)}
-            onOpenLightbox={setLightboxImage}
-            onSelectTerm={handleSelectGlossaryTerm}
-          />
-        </div>
+        {activeCastId === 'science_noor' ? (
+          <div className="pane-slot pane-slot--science-workspace">
+            <section
+              className="journal-panel"
+              aria-label="Science Deep-Dive — Visual Models and Labs"
+            >
+              <div className="panel-ornate-header">
+                <LeafSprig className="leaf-sprig--left" />
+                <h2 className="panel-ornate-title">
+                  Science Deep-Dive · Visual Models &amp; Labs
+                </h2>
+                <LeafSprig flip className="leaf-sprig--right" />
+              </div>
 
-        <div className="pane-slot pane-slot--notes">
-          <LivingCaseNotesPanel
-            caseFile={CASE_FILE}
-            patientIdentity={patientIdentity}
-            scaffolding={scaffolding}
-            measuredVitals={measuredVitals}
-            findings={findings}
-            soapDraft={soapDraft}
-            onChangeSoap={setSoapDraft}
-            onAttemptFinalize={handleAttemptFinalize}
-            onSelectTerm={handleSelectGlossaryTerm}
-          />
-        </div>
+              <div
+                style={{
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '0.5rem',
+                  padding: '0.55rem 0.9rem',
+                  borderBlockEnd: '1px solid var(--paper-rule)',
+                  background: 'var(--paper)',
+                  flexShrink: 0,
+                }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
+                  Explore diagrams &amp; interactive labs while talking with Dr. Noor on the left. No time cost.
+                </span>
+                <button
+                  type="button"
+                  className="btn btn--sm"
+                  onClick={() => {
+                    setActiveCastId('patient_leo');
+                    setMobilePane('room');
+                  }}
+                >
+                  <ArrowLeft size={13} aria-hidden="true" />
+                  <span>Return to Patient Room</span>
+                </button>
+              </div>
+
+              <div className="science-workspace-scroll">
+                {(() => {
+                  const plateSrc = resolveCaseMediaUrl(
+                    CASE_FILE.svg_debrief.illustration_image,
+                  );
+                  return (
+                    <>
+                      <div className="debrief-visual-header">
+                        <div>
+                          <p className="section-kicker" style={{ margin: 0 }}>
+                            Comparative Anatomical Cutaway Plate
+                          </p>
+                          <h3 className="section-heading" style={{ margin: '0.1rem 0 0' }}>
+                            {CASE_FILE.svg_debrief.title}
+                          </h3>
+                        </div>
+
+                        {plateSrc && (
+                          <div
+                            className="deep-dive-toggle-group"
+                            role="group"
+                            aria-label="Anatomy visual format"
+                          >
+                            <button
+                              type="button"
+                              className={`btn btn--sm ${scienceDiagramMode === 'plate' ? 'btn--primary' : ''}`}
+                              aria-pressed={scienceDiagramMode === 'plate'}
+                              onClick={() => setScienceDiagramMode('plate')}
+                            >
+                              Anatomical Plate
+                            </button>
+                            <button
+                              type="button"
+                              className={`btn btn--sm ${scienceDiagramMode === 'schematic' ? 'btn--primary' : ''}`}
+                              aria-pressed={scienceDiagramMode === 'schematic'}
+                              onClick={() => setScienceDiagramMode('schematic')}
+                            >
+                              Flow Schematic
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {plateSrc && scienceDiagramMode === 'plate' ? (
+                        <figure className="debrief-plate-figure">
+                          <button
+                            type="button"
+                            className="debrief-plate-zoom-btn"
+                            onClick={() =>
+                              setLightboxImage({
+                                src: plateSrc,
+                                alt:
+                                  CASE_FILE.svg_debrief.illustration_alt ??
+                                  CASE_FILE.svg_debrief.title,
+                                title: CASE_FILE.svg_debrief.title,
+                                caption: CASE_FILE.svg_debrief.caption,
+                              })
+                            }
+                            aria-label={`Inspect ${CASE_FILE.svg_debrief.title} anatomical plate full screen`}
+                          >
+                            <img
+                              src={plateSrc}
+                              alt={
+                                CASE_FILE.svg_debrief.illustration_alt ??
+                                CASE_FILE.svg_debrief.title
+                              }
+                              className="debrief-plate-img"
+                            />
+                            <span className="debrief-plate-zoom-pill">
+                              <Maximize2 size={12} aria-hidden="true" />
+                              <span>Click to Zoom Plate</span>
+                            </span>
+                          </button>
+                          <figcaption className="debrief-plate-caption">
+                            {CASE_FILE.svg_debrief.caption}
+                          </figcaption>
+                        </figure>
+                      ) : (
+                        <DebriefSvgSchematic debrief={CASE_FILE.svg_debrief} />
+                      )}
+                    </>
+                  );
+                })()}
+
+                <DebriefDeepDive
+                  caseFile={CASE_FILE}
+                  playerState={playerState}
+                  scaffolding={scaffolding}
+                  defaultOpen
+                  focusConceptId={focusScienceConceptId}
+                  hideTutor
+                  onExploreConcepts={handleExploreConcepts}
+                  onSelectTerm={handleSelectGlossaryTerm}
+                />
+              </div>
+            </section>
+          </div>
+        ) : (
+          <>
+            <div className="pane-slot pane-slot--room">
+              <ActiveViewPanel
+                caseFile={CASE_FILE}
+                uiStage={uiStage}
+                playerState={playerState}
+                activeLens={activeLens}
+                activeCastId={activeCastId}
+                onSelectRoomPerson={(personId) => {
+                  setActiveCastId(personId);
+                  setMobilePane('talk');
+                }}
+                onChangeLens={setActiveLens}
+                equippedToolId={equippedToolId}
+                equippedSlotNumber={equippedSlotNumber}
+                measuredVitals={measuredVitals}
+                findings={findings}
+                recordedNoteIds={recordedNoteIds}
+                spottedCues={spottedCues}
+                revealedInterpretations={revealedInterpretations}
+                onToggleCue={handleToggleCue}
+                onRecordBedsideCues={handleRecordBedsideCues}
+                onLogFreeBedsideObservation={handleLogFreeBedsideObservation}
+                onPerformAndRecordTool={handlePerformAndRecordTool}
+                onRequestInterpretation={handleRequestInterpretation}
+                onRecordLabToNotes={(f) => {
+                  setRecordedNoteIds((prev) => new Set(prev).add(f.toolId));
+                  handleLogStoryClue(`${f.label}: ${f.summary}`);
+                }}
+                onRunWildGoose={handleRunWildGoose}
+                onOpenCatalog={() => setCatalogOpen(true)}
+                onOpenLightbox={setLightboxImage}
+                onSelectTerm={handleSelectGlossaryTerm}
+              />
+            </div>
+
+            <div className="pane-slot pane-slot--notes">
+              <LivingCaseNotesPanel
+                caseFile={CASE_FILE}
+                patientIdentity={patientIdentity}
+                scaffolding={scaffolding}
+                measuredVitals={measuredVitals}
+                findings={findings}
+                soapDraft={soapDraft}
+                onChangeSoap={setSoapDraft}
+                onAttemptFinalize={handleAttemptFinalize}
+                onSelectTerm={handleSelectGlossaryTerm}
+              />
+            </div>
+          </>
+        )}
       </div>
 
       {/* Quiet Non-Blocking Mobile Confirmation Toast */}

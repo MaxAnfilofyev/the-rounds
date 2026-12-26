@@ -23,7 +23,7 @@ import type {
 import { UNIFIED_CATALOG } from '../data/catalogItems';
 import { auscultationSynth } from '../lib/auscultationAudio';
 import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
-import { LeafSprig } from './BotanicalVisuals';
+import { CharacterPortrait, LeafSprig } from './BotanicalVisuals';
 import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 import type { LightboxImagePayload } from './ImageLightbox';
@@ -36,6 +36,8 @@ interface ActiveViewPanelProps {
   uiStage: UiStageTier;
   playerState: PlayerState;
   activeLens: ActiveLensId;
+  activeCastId?: string;
+  onSelectRoomPerson?: (castId: 'patient_leo' | 'mom_elena') => void;
   onChangeLens: (lens: ActiveLensId) => void;
   equippedToolId: string;
   equippedSlotNumber: number | null;
@@ -74,6 +76,8 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   uiStage,
   playerState,
   activeLens,
+  activeCastId,
+  onSelectRoomPerson,
   onChangeLens,
   equippedToolId,
   equippedSlotNumber,
@@ -225,6 +229,32 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
         {/* LENS 1: Bedside Room — Fitted to frame with ZERO scrollbar + click-to-zoom full screen */}
         {activeLens === 'bedside' && (
           <div className="bedside-fit-layout">
+            <div className="room-presence-strip" role="group" aria-label="People in Room 2">
+              <span className="room-presence-label">In Room 2</span>
+              <button
+                type="button"
+                className={`room-person-pill${
+                  activeCastId === 'patient_leo' ? ' room-person-pill--active' : ''
+                }`}
+                aria-pressed={activeCastId === 'patient_leo'}
+                onClick={() => onSelectRoomPerson?.('patient_leo')}
+              >
+                <CharacterPortrait id="patient_leo" size={20} />
+                <span>Leo Alvarez (7 · Patient)</span>
+              </button>
+              <button
+                type="button"
+                className={`room-person-pill${
+                  activeCastId === 'mom_elena' ? ' room-person-pill--active' : ''
+                }`}
+                aria-pressed={activeCastId === 'mom_elena'}
+                onClick={() => onSelectRoomPerson?.('mom_elena')}
+              >
+                <CharacterPortrait id="mom_elena" size={20} />
+                <span>Elena Alvarez (Mom)</span>
+              </button>
+            </div>
+
             {bedsideSrc && (
               <button
                 type="button"

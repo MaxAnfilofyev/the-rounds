@@ -3607,3 +3607,186 @@ dialog.rounds-dialog--fullscreen .dialog-body {
     display: none;
   }
 }
+
+/* =====================================================
+   Patient/Family vs Care Team Visual Distinction
+   ===================================================== */
+.cast-pill-active--family {
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+}
+
+.cast-pill-active--family .cast-pill-sub {
+  color: var(--ochre);
+}
+
+.cast-pill-active--team {
+  border-color: var(--jade);
+  background: var(--jade-soft);
+}
+
+.cast-avatar-chip--family {
+  border-color: rgba(160, 79, 36, 0.55);
+  background: var(--ochre-soft);
+}
+
+.cast-avatar-chip--team {
+  border-color: rgba(5, 104, 84, 0.42);
+  background: var(--paper-surface);
+}
+
+@media (hover: hover) {
+  .cast-avatar-chip--family:hover {
+    border-color: var(--ochre);
+  }
+}
+
+.cast-shelf-section {
+  display: grid;
+  gap: 0.28rem;
+  inline-size: 100%;
+}
+
+.cast-shelf-section-label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding-inline: 0.15rem;
+}
+
+.cast-shelf-section-label--family {
+  color: var(--ochre);
+}
+
+.cast-shelf-section-label--team {
+  color: var(--jade);
+}
+
+.cast-shelf-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.cast-shelf-btn--family {
+  border-color: rgba(160, 79, 36, 0.45);
+  background: var(--ochre-soft);
+}
+
+.cast-shelf-btn--team {
+  border-color: rgba(5, 104, 84, 0.3);
+}
+
+/* =====================================================
+   Docked Dr. Noor Inside Communications & Team
+   ===================================================== */
+.science-tutor-docked {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-block-size: 0;
+  padding: 0.65rem 0.72rem;
+  overflow: hidden;
+  background: var(--paper-tinted);
+}
+
+.science-tutor-docked .science-tutor-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-block-size: 0;
+  block-size: 100%;
+  gap: 0.55rem;
+}
+
+.science-tutor-docked .science-tutor-thread {
+  flex: 1 1 0;
+  max-block-size: none;
+  min-block-size: 0;
+  overflow-y: auto;
+  align-content: start;
+}
+
+/* Spanning Science Workspace (Columns 2-3 when Dr. Noor is active) */
+.pane-slot--science-workspace {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+.science-workspace-scroll {
+  flex: 1 1 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: 0.9rem 1.05rem;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 900px) {
+  .pane-slot--science-workspace {
+    grid-column: auto;
+    display: none;
+  }
+
+  .three-panel-grid[data-mobile-pane='room'] .pane-slot--science-workspace {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .science-workspace-scroll {
+    padding: 0.75rem 0.85rem;
+  }
+}
+
+/* =====================================================
+   In-Room Presence Strip (Bedside Room)
+   ===================================================== */
+.room-presence-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.42rem 0.58rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(160, 79, 36, 0.35);
+  background: var(--ochre-soft);
+}
+
+.room-presence-label {
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ochre);
+  margin-inline-end: 0.12rem;
+}
+
+.room-person-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.2rem 0.52rem 0.2rem 0.22rem;
+  border-radius: 999px;
+  border: 1px solid rgba(160, 79, 36, 0.45);
+  background: var(--paper-surface);
+  color: var(--ink);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.room-person-pill:hover {
+  border-color: var(--ochre);
+}
+
+.room-person-pill--active {
+  border: 1.5px solid var(--ochre);
+  background: #fff7ed;
+  color: var(--ochre);
+}
+
