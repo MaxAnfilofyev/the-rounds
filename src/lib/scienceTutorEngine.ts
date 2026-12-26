@@ -135,7 +135,7 @@ export function buildConceptStarterMessage(conceptId?: string): ScienceTutorMess
   return {
     id: `sci-init-general-${Date.now()}`,
     sender: 'tutor',
-    text: 'Hi Marina—I’m Dr. Noor. Whenever a clinical case sparks a "Wait, why does the body actually do that?" question, we can peel back the physics, biology, or chemistry together. What caught your curiosity in Leo’s ear exam?',
+    text: 'Hi—I’m Dr. Noor. Whenever a clinical case sparks a "Wait, why does the body actually do that?" question, we can peel back the physics, biology, or chemistry together. What caught your curiosity in Leo’s ear exam?',
     domain: 'physics',
     depthBadge: 'Intuition',
     followUpQuestion: 'Ask anything freely, or pick a curiosity prompt below to start.',

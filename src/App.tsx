@@ -92,7 +92,12 @@ import type { PortraitId } from './components/BotanicalVisuals';
 
 const CASE_FILE = case001Data as unknown as CaseFile;
 
-function buildInitialThreads(): Record<string, UnifiedThreadMessage[]> {
+function formatAttendingWelcome(clinicianName?: string | null): string {
+  const greeting = clinicianName ? `Good morning, ${clinicianName}.` : 'Good morning.';
+  return `${greeting} Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with Leo or Mom (Elena), or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.`;
+}
+
+function buildInitialThreads(clinicianName?: string | null): Record<string, UnifiedThreadMessage[]> {
   return {
     attending_chen: [
       {
@@ -101,7 +106,7 @@ function buildInitialThreads(): Record<string, UnifiedThreadMessage[]> {
         authorName: 'Dr. Chen',
         speakerPortrait: 'attending_chen',
         timestamp: '09:00',
-        text: "Good morning, Marina. Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with Leo & Mom or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.",
+        text: formatAttendingWelcome(clinicianName),
       },
     ],
     patient_leo: [
@@ -253,10 +258,23 @@ export function App() {
     };
   }, []);
 
+  const clinicianName = user?.displayName?.trim().split(/\s+/)[0] || null;
+  const playerAuthorName = clinicianName ?? 'You';
+
   // Firebase Auth listener: only read Firestore progress & AI settings after sign-in
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
+      const nextFirstName = nextUser?.displayName?.trim().split(/\s+/)[0] || null;
+      setThreads((prev) => {
+        const list = prev.attending_chen;
+        if (!list || list.length === 0) return prev;
+        const idx = list.findIndex((m) => m.id === 'att-welcome');
+        if (idx < 0) return prev;
+        const updated = [...list];
+        updated[idx] = { ...updated[idx], text: formatAttendingWelcome(nextFirstName) };
+        return { ...prev, attending_chen: updated };
+      });
       if (!nextUser) {
         firestoreLoadedRef.current = false;
         setAiConfig(DEFAULT_AI_CONFIG);
@@ -666,7 +684,7 @@ export function App() {
 
     appendToThread('attending_chen', {
       sender: 'player',
-      authorName: 'Marina',
+      authorName: playerAuthorName,
       text: answer.trim(),
     });
     commitToolFinding(gate, {
@@ -821,7 +839,7 @@ export function App() {
 
     appendToThread(member.id, {
       sender: 'player',
-      authorName: 'Marina',
+      authorName: playerAuthorName,
       text: `Could you handle "${task.label}" while I continue my exam?`,
     });
 
@@ -937,6 +955,7 @@ export function App() {
             },
         uiStage,
         guidanceMode: scaffolding.noteTakingMode,
+        clinicianName: clinicianName ?? undefined,
         chartSummary: buildChartSummary(),
         history: historySource.slice(-8).map((m) => ({
           sender: m.sender,
@@ -960,7 +979,7 @@ export function App() {
     const priorHistory = threads[member.id] ?? [];
     appendToThread(member.id, {
       sender: 'player',
-      authorName: 'Marina',
+      authorName: playerAuthorName,
       text,
     });
 
@@ -986,7 +1005,7 @@ export function App() {
           member,
           text,
           priorHistory,
-          'Warm, calm Socratic attending physician Dr. Chen. Never spoil the diagnosis before Marina examines the patient. Keep guidance concise and grounded in what is actually recorded in the chart.',
+          'Warm, calm Socratic attending physician Dr. Chen. Never spoil the diagnosis before the clinician examines the patient. Keep guidance concise and grounded in what is actually recorded in the chart.',
         );
         appendToThread('attending_chen', {
           sender: 'contact',
@@ -1091,7 +1110,7 @@ export function App() {
         priorHistory,
         member.id === 'ma_jordan'
           ? 'Helpful Medical Assistant Jordan. Can observe posture and run delegated basic vitals. Cannot diagnose or prescribe.'
-          : 'Experienced ICU/ER nurse Priya. Concise, clinical, tracks trends and executes delegated checks. Cannot diagnose for Marina.',
+          : 'Experienced ICU/ER nurse Priya. Concise, clinical, tracks trends and executes delegated checks. Cannot diagnose for the clinician.',
       );
       appendToThread(
         member.id,
@@ -1271,7 +1290,7 @@ export function App() {
       sex_gender: false,
       chief_complaint: false,
     });
-    setThreads(buildInitialThreads());
+    setThreads(buildInitialThreads(clinicianName));
     setSoapDraft(buildInitialSoap());
     setActiveCastId('patient_leo');
     setActiveLens('bedside');

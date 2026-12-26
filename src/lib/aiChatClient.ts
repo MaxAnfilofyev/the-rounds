@@ -75,6 +75,7 @@ export interface AiChatRequestParams {
   >;
   uiStage: 1 | 2 | 3;
   guidanceMode: string;
+  clinicianName?: string;
   chartSummary: string;
   history: { sender: 'player' | 'contact' | 'system'; text: string }[];
   userMessage: string;
@@ -107,6 +108,7 @@ export async function requestAiContactReply(
         guardrails: params.guardrails ?? {},
         uiStage: params.uiStage,
         guidanceMode: params.guidanceMode,
+        clinicianName: params.clinicianName,
         chartSummary: params.chartSummary,
         history: params.history,
         userMessage: params.userMessage,

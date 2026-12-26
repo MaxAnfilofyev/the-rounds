@@ -153,7 +153,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
             }`}
           >
             <div className="science-msg-meta">
-              <strong>{msg.sender === 'player' ? 'Marina' : 'Dr. Noor'}</strong>
+              <strong>{msg.sender === 'player' ? 'You' : 'Dr. Noor'}</strong>
               {msg.depthBadge && msg.sender === 'tutor' && (
                 <span className="science-msg-badge">
                   {msg.domain ? `${msg.domain} · ` : ''}

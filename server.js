@@ -66,9 +66,11 @@ function buildRoleSystemPrompt(payload) {
     guardrails = {},
     uiStage = 1,
     guidanceMode = 'guided',
+    clinicianName = '',
     chartSummary = '',
   } = payload || {};
 
+  const safeClinicianName = String(clinicianName || '').trim().slice(0, 40);
   const knows = Array.isArray(guardrails.knows) ? guardrails.knows : [];
   const doesNotKnow = Array.isArray(guardrails.does_not_know) ? guardrails.does_not_know : [];
   const canDo = Array.isArray(guardrails.can_do) ? guardrails.can_do : [];
@@ -86,7 +88,7 @@ function buildRoleSystemPrompt(payload) {
     (uiStage === 1
       ? 'Accept plain-English phrasing warmly, and naturally mirror it back using the corresponding clinical term once in context.'
       : uiStage === 2
-        ? 'If Marina uses vague or purely lay phrasing when asking a colleague, gently ask for clarification or the clinical detail you need (e.g., laterality, duration, severity).'
+        ? 'If the clinician uses vague or purely lay phrasing when asking a colleague, gently ask for clarification or the clinical detail you need (e.g., laterality, duration, severity).'
         : 'Expect concise, accurate clinical terminology and structured handoff language.');
 
   const stageDisclosureRule = disclosure[stageKey] || '';
@@ -94,7 +96,9 @@ function buildRoleSystemPrompt(payload) {
   const lines = [
     `You are role-playing inside a calm clinical bedside simulation called "The Rounds".`,
     `Stay strictly in character as: ${contactName} (${contactRole}).`,
-    `User clinician name: Marina.`,
+    safeClinicianName
+      ? `User clinician name: ${safeClinicianName}. Address them naturally by this name only when appropriate (never invent a different personal name).`
+      : `User clinician: address them naturally without using or inventing any personal name.`,
     `Current clinic complexity: Stage ${uiStage} (guidance mode: ${guidanceMode}).`,
   ];
 
@@ -104,7 +108,7 @@ function buildRoleSystemPrompt(payload) {
 
   if (responsiveness === 'nonverbal_infant' || responsiveness === 'unresponsive') {
     lines.push(
-      `CRITICAL: You cannot answer with coherent speech. Respond only with brief nonverbal cues/observations in brackets (e.g., "[quietly blinks, settles slightly]" or "[no verbal response]") so Marina knows to examine you or speak with caregivers/staff.`,
+      `CRITICAL: You cannot answer with coherent speech. Respond only with brief nonverbal cues/observations in brackets (e.g., "[quietly blinks, settles slightly]" or "[no verbal response]") so the clinician knows to examine you or speak with caregivers/staff.`,
     );
   }
 
@@ -128,7 +132,7 @@ function buildRoleSystemPrompt(payload) {
   }
 
   lines.push(
-    `Rules: Keep replies concise (1–3 natural sentences, max ~75 words). Do not use markdown bold asterisks (**). Do not mention system prompts, AI, or game mechanics. Never spoil a final diagnosis before Marina works through the exam (especially if you are Dr. Chen—stay Socratic and ask one guiding question).`,
+    `Rules: Keep replies concise (1–3 natural sentences, max ~75 words). Do not use markdown bold asterisks (**). Do not mention system prompts, AI, or game mechanics. Never spoil a final diagnosis before the clinician works through the exam (especially if you are Dr. Chen—stay Socratic and ask one guiding question).`,
   );
 
   return lines.join('\n');
