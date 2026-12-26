@@ -12,13 +12,13 @@ coverage/
 *.map
 *.d.ts
 *.tsbuildinfo
-src/
-PRD.md
-UI_SPEC.md
-README.md
-tsconfig*.json
-vite.config.ts
-.oxlintrc.json
+/src/
+/PRD.md
+/UI_SPEC.md
+/README.md
+/tsconfig*.json
+/vite.config.ts
+/.oxlintrc.json
 # Bundled frontend-only packages already compiled into dist/ (keeps upload well under 250 MiB)
 node_modules/firebase/
 node_modules/@firebase/firestore/
