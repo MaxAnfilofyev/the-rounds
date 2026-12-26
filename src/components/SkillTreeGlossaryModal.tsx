@@ -109,7 +109,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
       ? 'Passive Pocket Glossary'
       : tab === 'roots'
         ? 'Rounds Map · Deeper Science Roots'
-        : 'Rounds Map · Canopy & Spiral Progression';
+        : 'Rounds Map · Rotations & Skills';
 
   return (
     <ModalDialog
@@ -117,7 +117,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
       onClose={onClose}
       wide
       title={modalTitle}
-      subtitle="Depth-Peeling Spiral persisted in localStorage — zero streaks, hearts, or rank demotions."
+      subtitle="Your clinical rotations, bedside skills, and science notes—saved automatically on this device."
       footer={
         <>
           <button
@@ -125,7 +125,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
             className="btn btn--sm"
             onClick={() => setShowRawJson((prev) => !prev)}
           >
-            {showRawJson ? 'Hide player_state JSON' : 'Inspect player_state JSON'}
+            {showRawJson ? 'Hide Saved Data' : 'View Saved Data'}
           </button>
           <button type="button" className="btn btn--sm" onClick={onResetState}>
             <Trash2 size={14} aria-hidden="true" />
@@ -182,13 +182,13 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                 ? 'debrief-box--ochre'
                 : 'debrief-box--jade'
             }`}
-            aria-label="Case Director recommendation"
+            aria-label="Recommended next step"
           >
             <div className="director-head-row">
               <div>
                 <p className="section-kicker" style={{ margin: 0, color: 'var(--jade)' }}>
                   <Compass size={12} aria-hidden="true" style={{ verticalAlign: '-1px', marginInlineEnd: '0.28rem' }} />
-                  Case Director · {director.flowChannelLabel}
+                  Next Step · {director.flowChannelLabel}
                 </p>
                 <strong className="director-headline">{director.headline}</strong>
               </div>
@@ -203,7 +203,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
 
             <div className="director-footer-row">
               <span className="director-dimension-pill">
-                <strong>One New Dimension:</strong> {director.oneNewDimension}
+                <strong>Focus:</strong> {director.oneNewDimension}
               </span>
               <button
                 type="button"
@@ -228,7 +228,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
             <div className="pacing-segmented" role="group" aria-label="Clinical guidance preference">
               {(
                 [
-                  { id: 'auto', label: 'Adaptive (Flow)' },
+                  { id: 'auto', label: 'Adaptive' },
                   { id: 'guided', label: 'Guided' },
                   { id: 'freeform', label: 'Independent' },
                 ] as const
@@ -251,12 +251,12 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
         </div>
       )}
 
-      {/* TAB 1: CANOPY (Clinical Skills + 5-Case Spiral Roadmap) */}
+      {/* TAB 1: CANOPY (Clinical Skills + 5-Case Rotation Roadmap) */}
       {tab === 'skills' && (
         <div style={{ display: 'grid', gap: '1.1rem' }}>
-          {/* Spiral Progression Roadmap */}
+          {/* Clinical Rotations Roadmap */}
           <div>
-            <p className="section-kicker">Depth-Peeling Spiral · One New Dimension Per Rotation</p>
+            <p className="section-kicker">Clinical Rotations · Step-by-Step Progression</p>
             <div className="spiral-roadmap-grid">
               {ROTATION_SPIRAL_BLUEPRINTS.map((bp) => {
                 const completed = playerState.completed_cases.some(
@@ -284,7 +284,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                       {bp.specialtyLabel} · {bp.entryModeLabel}
                     </span>
                     <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
-                      <strong>+1 Dimension:</strong> {bp.newDimension}
+                      <strong>New focus:</strong> {bp.newDimension}
                     </p>
                   </article>
                 );
@@ -552,7 +552,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
       )}
 
       {showRawJson && (
-        <pre className="mono-code-block" aria-label="Stored player_state JSON">
+        <pre className="mono-code-block" aria-label="Saved progress data">
           {JSON.stringify(playerState, null, 2)}
         </pre>
       )}

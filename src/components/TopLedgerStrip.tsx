@@ -142,7 +142,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
           type="button"
           className="btn btn--sm"
           onClick={onSaveAndReset}
-          title="Progress auto-saves to localStorage"
+          title="Progress saves automatically on this device"
         >
           <Save size={13} aria-hidden="true" />
           <span>{saveStatusText ?? 'Save & Exit'}</span>

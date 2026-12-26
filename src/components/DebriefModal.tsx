@@ -248,7 +248,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             <>
               <p style={{ margin: '0.25rem 0 0.5rem', fontSize: '0.88rem', color: 'var(--ochre)', fontWeight: 600 }}>
                 Skipped before signing: {missedCriticalTools.join(', ')}. Dr. Chen added a gentle 1-question refresher flag on{' '}
-                <code>{missedCriticalTools[0]}</code>—passing it once restores full autonomy without losing your clinic rank.
+                <code>{missedCriticalTools[0]}</code>—passing it once refreshes the skill for future rounds.
               </p>
               <p style={{ margin: 0, fontSize: '0.86rem' }}>
                 {caseFile.debrief_known_vs_untested.untested_missing_check}
