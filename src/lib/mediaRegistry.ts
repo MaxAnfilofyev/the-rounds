@@ -1,0 +1,18 @@
+import bedsidePatientImg from '../assets/media/pcp-001-bedside-patient.jpg';
+import otoscopeLeftImg from '../assets/media/pcp-001-otoscope-left.jpg?inline';
+import otoscopeRightImg from '../assets/media/pcp-001-otoscope-right.jpg?inline';
+
+const MEDIA_ASSET_MAP: Record<string, string> = {
+  '/media/pcp-001-bedside-patient.jpg': bedsidePatientImg,
+  '/media/pcp-001-otoscope-left.jpg': otoscopeLeftImg,
+  '/media/pcp-001-otoscope-right.jpg': otoscopeRightImg,
+};
+
+/**
+ * Resolves case JSON media paths to Vite-bundled static assets,
+ * falling back to the raw URL for future external or custom case packs.
+ */
+export function resolveCaseMediaUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined;
+  return MEDIA_ASSET_MAP[path] ?? path;
+}

@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TheRoundsCaseFile",
+  "type": "object",
+  "required": [
+    "case_id",
+    "title",
+    "stage",
+    "specialty",
+    "assistant_tier",
+    "entry_mode",
+    "budget",
+    "patient",
+    "contacts",
+    "soap_ground_truth",
+    "svg_debrief",
+    "socratic_hints"
+  ],
+  "properties": {
+    "case_id": { "type": "string" },
+    "title": { "type": "string" },
+    "stage": { "type": "integer", "minimum": 1, "maximum": 4 },
+    "specialty": {
+      "type": "string",
+      "enum": ["primary_care", "urgent_care", "dental", "orthopedics", "neurology", "pathology", "er", "icu"]
+    },
+    "assistant_tier": {
+      "type": "string",
+      "enum": ["none_solo", "medical_assistant", "er_nurse", "icu_nurse"]
+    },
+    "entry_mode": {
+      "type": "string",
+      "enum": ["fresh_intake", "icu_handoff", "specialty_consult_history"],
+      "default": "fresh_intake"
+    },
+    "budget": {
+      "type": "object",
+      "properties": {
+        "time_minutes": { "type": "integer" },
+        "max_questions": { "type": ["integer", "null"] },
+        "test_cost_cap": { "type": ["integer", "null"] }
+      }
+    },
+    "patient": {
+      "type": "object",
+      "required": ["name", "age", "status", "chief_complaint", "vitals"],
+      "properties": {
+        "name": { "type": "string" },
+        "age": { "type": "integer" },
+        "status": { "type": "string", "enum": ["responsive", "unresponsive"] },
+        "chief_complaint": { "type": "string" },
+        "interview_behavior": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["vague_timeline", "lay_phrasing", "omits_until_asked", "unreliable_recall"]
+          }
+        },
+        "vitals": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
+      }
+    },
+    "contacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "role", "availability"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "role": { "type": "string" },
+          "availability": { "type": "string", "enum": ["in_person", "text_page", "notes_only"] },
+          "persona_prompt": { "type": ["string", "null"] },
+          "static_note": { "type": ["string", "null"] }
+        }
+      }
+    },
+    "prior_record": {
+      "type": "object",
+      "properties": {
+        "hospital_day": { "type": ["integer", "null"] },
+        "prior_treatments_tried": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "intervention": { "type": "string" },
+              "outcome": { "type": "string", "enum": ["helped_briefly", "no_relief", "worsened", "adverse_effect"] }
+            }
+          }
+        },
+        "historical_vitals_series": { "type": "array", "items": { "type": "object" } },
+        "prior_imaging_refs": { "type": "array", "items": { "type": "string" } },
+        "decompensation_trigger": { "type": ["string", "null"] }
+      }
+    },
+    "sensory_media": {
+      "type": "object",
+      "properties": {
+        "patient_visual": { "type": ["string", "null"] },
+        "exam_overlays": { "type": "object", "additionalProperties": { "type": "string" } },
+        "auscultation_audio": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "file": { "type": "string" },
+              "baseline_comparison": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "suggested_starter_tray": { "type": "array", "items": { "type": "string" } },
+    "catalog_available": { "type": "array", "items": { "type": "string" } },
+    "rx_options": { "type": "array", "items": { "type": "string" } },
+    "order_sets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "includes": { "type": "array", "items": { "type": "string" } },
+          "time_cost_minutes": { "type": "integer" }
+        }
+      }
+    },
+    "tool_mastery_gates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tool_id", "placement_micro_step", "patient_specific_rationale", "level_2_prompt", "required_terms"],
+        "properties": {
+          "tool_id": { "type": "string" },
+          "placement_micro_step": { "type": "string" },
+          "patient_specific_rationale": { "type": "string" },
+          "level_2_prompt": { "type": "string" },
+          "required_terms": { "type": "array", "items": { "type": "string" } },
+          "mastery_threshold_cases": { "type": "integer", "default": 2 }
+        }
+      }
+    },
+    "delegated_handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": { "type": "string" },
+          "summary_note": { "type": "string" },
+          "reliability": { "type": "string", "enum": ["clear_objective", "subjective_rushed"] },
+          "flaw_type": { "type": ["string", "null"], "enum": [null, "incomplete_scope", "ambiguous_handoff", "anchoring_trap"] },
+          "hidden_reality": { "type": "string" }
+        }
+      }
+    },
+    "wild_goose_chase_defaults": { "type": "string" },
+    "glossary_terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["term", "plain_english", "roots"],
+        "properties": {
+          "term": { "type": "string" },
+          "plain_english": { "type": "string" },
+          "roots": { "type": "string" }
+        }
+      }
+    },
+    "soap_ground_truth": {
+      "type": "object",
+      "required": ["subjective_key_clues", "objective_key_clues", "diagnosis", "differentials", "optimal_next_test", "plan"],
+      "properties": {
+        "subjective_key_clues": { "type": "array", "items": { "type": "string" } },
+        "objective_key_clues": { "type": "array", "items": { "type": "string" } },
+        "diagnosis": { "type": "string" },
+        "differentials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "condition": { "type": "string" },
+              "rule_out_reason": { "type": "string" }
+            }
+          }
+        },
+        "optimal_next_test": { "type": "string" },
+        "plan": {
+          "type": "object",
+          "properties": {
+            "category": { "type": "string", "enum": ["reassurance", "watchful_waiting", "medication", "follow_up", "referral", "stabilization"] },
+            "details": { "type": "string" }
+          }
+        }
+      }
+    },
+    "second_opinion_nudge": {
+      "type": "object",
+      "properties": {
+        "trigger_if_missed_tool": { "type": "string" },
+        "nudge_message": { "type": "string" }
+      }
+    },
+    "svg_debrief": {
+      "type": "object",
+      "required": ["left_panel", "right_panel"],
+      "properties": {
+        "left_panel": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string" },
+            "nodes": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "right_panel": {
+          "type": "object",
+          "properties": {
+            "label": { "type": "string" },
+            "nodes": { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+    "debrief_known_vs_untested": {
+      "type": "object",
+      "properties": {
+        "known_proved": { "type": "array", "items": { "type": "string" } },
+        "untested_missing_check": { "type": "string" }
+      }
+    },
+    "socratic_hints": { "type": "array", "items": { "type": "string" } }
+  }
+}

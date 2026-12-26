@@ -1,0 +1,181 @@
+import type {
+  CaseContact,
+  CaseFile,
+  ChartFinding,
+  ContactDialogPrompt,
+  ToolMasteryGate,
+} from '../types/rounds';
+
+/**
+ * Matches a free-text question against a contact's clinical prompt bank.
+ * Preserves realistic clinic interview behavior (lay phrasing, omits until asked).
+ */
+export function resolveContactReply(
+  contact: CaseContact,
+  question: string,
+): { reply: string; clueTag?: string; timeCost: number; matchedPrompt?: ContactDialogPrompt } {
+  const normalized = question.toLowerCase();
+  const prompts = contact.suggested_prompts ?? [];
+
+  let bestPrompt: ContactDialogPrompt | undefined;
+  let bestScore = 0;
+
+  for (const prompt of prompts) {
+    let score = 0;
+    for (const kw of prompt.keywords) {
+      if (normalized.includes(kw.toLowerCase())) {
+        score += kw.length > 4 ? 2 : 1;
+      }
+    }
+    if (score > bestScore) {
+      bestScore = score;
+      bestPrompt = prompt;
+    }
+  }
+
+  const defaultCost = contact.availability === 'text_page' ? (contact.page_cost_minutes ?? 2) : 1;
+
+  if (bestPrompt && bestScore > 0) {
+    return {
+      reply: bestPrompt.response,
+      clueTag: bestPrompt.clue_tag,
+      timeCost: bestPrompt.time_cost_minutes ?? defaultCost,
+      matchedPrompt: bestPrompt,
+    };
+  }
+
+  return {
+    reply:
+      contact.fallback_reply ??
+      "I'm not sure about that detail—feel free to ask me about the symptoms, timeline, or medicines.",
+    timeCost: defaultCost,
+  };
+}
+
+/**
+ * Evaluates Marina's Level 2 / Refresher clinical rationale.
+ * Plain English passes initially while surfacing matched clinical terms.
+ */
+export function evaluateToolRationale(
+  gate: ToolMasteryGate,
+  answerText: string,
+): {
+  passed: boolean;
+  matchedClinicalTerms: string[];
+  feedback: string;
+} {
+  const cleaned = answerText.trim().toLowerCase();
+  if (cleaned.length < 10) {
+    return {
+      passed: false,
+      matchedClinicalTerms: [],
+      feedback:
+        'Give me one concrete sentence linking this check to Leo right now—plain English is completely fine.',
+    };
+  }
+
+  const matchedClinicalTerms = gate.required_terms.filter((term) =>
+    cleaned.includes(term.toLowerCase()),
+  );
+  const matchedPlain = gate.accepted_plain_keywords.some((kw) =>
+    cleaned.includes(kw.toLowerCase()),
+  );
+
+  if (matchedClinicalTerms.length > 0 || matchedPlain) {
+    const suggestedTermNote =
+      matchedClinicalTerms.length > 0
+        ? `Nice clinical precision weaving in ${matchedClinicalTerms.join(', ')}.`
+        : `Clear plain-English reasoning! Next time you chart it, notice how clinicians shorthand that with terms like ${gate.required_terms.join(' or ')}.`;
+
+    return {
+      passed: true,
+      matchedClinicalTerms,
+      feedback: `${suggestedTermNote} Go ahead and record the exam.`,
+    };
+  }
+
+  return {
+    passed: false,
+    matchedClinicalTerms: [],
+    feedback: `Tie your reasoning back to Leo's presentation—for example, think about what this check rules in or rules out (${gate.required_terms.join(', ')}).`,
+  };
+}
+
+/**
+ * Context-aware Socratic Attending mentor:
+ * Never hands over the diagnosis early; always anchors nudges to actual chart state.
+ */
+export function generateSocraticReply(
+  caseFile: CaseFile,
+  userQuestion: string,
+  context: {
+    findings: ChartFinding[];
+    pinnedClues: string[];
+    readTriageNote: boolean;
+    talkedToMom: boolean;
+    talkedToPharmacist: boolean;
+    checkedCuesCount: number;
+  },
+): string {
+  const q = userQuestion.toLowerCase();
+  const hasTemp = context.findings.some((f) => f.toolId === 'vitals_temp');
+  const hasBp = context.findings.some((f) => f.toolId === 'vitals_bp');
+  const hasOtoscope = context.findings.some((f) => f.toolId === 'otoscope');
+  const hasInspection = context.findings.some((f) => f.toolId === 'inspection_general');
+
+  // Direct request for the answer -> Socratic deflection anchored to chart clues
+  if (
+    q.includes('diagnosis') ||
+    q.includes('what does he have') ||
+    q.includes('is it') ||
+    q.includes('tell me') ||
+    q.includes('answer')
+  ) {
+    if (!hasOtoscope) {
+      return 'I will not spoil the call before you look directly at the anatomy. Right now your chart still lacks an otoscopic view—compare his healthy ear to the sore side first, and tell me what shifts your differential.';
+    }
+    if (!hasTemp) {
+      return 'You have seen the right tympanic membrane—bulging, erythematous, with fluid behind it—but we still do not have a temperature on record. Grab his temperature and check what Elena gave at home before naming your final assessment.';
+    }
+    return 'Look at the triad already in your chart: a post-viral timeline, fever despite morning ibuprofen, and a bulging erythematous right tympanic membrane contrasted against a normal pearly left drum. Name the space behind that drum and rank what you can safely rule out.';
+  }
+
+  // Questions about antibiotics / plan / ear drops
+  if (
+    q.includes('antibiotic') ||
+    q.includes('amoxicillin') ||
+    q.includes('plan') ||
+    q.includes('treat') ||
+    q.includes('drop') ||
+    q.includes('watchful')
+  ) {
+    if (!hasOtoscope) {
+      return 'Hold off on choosing drops versus oral therapy until you inspect the canal and tympanic membrane. Drops cannot cross an intact drum!';
+    }
+    if (!hasBp) {
+      return 'Before finalizing any pediatric medication plan, check your Objective strip—do you have Leo’s weight in kilograms and baseline vitals yet?';
+    }
+    if (!context.talkedToMom) {
+      return 'Before prescribing, have you verified drug allergies and whether Elena already gave pain medicine this morning? Check in with Elena in Comms & People.';
+    }
+    if (!context.talkedToPharmacist) {
+      return 'You have confirmed NKDA and a 24.0 kg weight. If you want to verify pediatric high-dose amoxicillin dosing or watchful-waiting criteria for a 7-year-old, try paging Samir Patel, PharmD in Comms & People.';
+    }
+    return 'You have the key safety anchors: analgesia starts immediately, NKDA and 24.0 kg are confirmed, and Samir’s page outlines both high-dose amoxicillin and shared-decision watchful waiting with a 48h safety net. Which fits Leo’s fever and 36h otalgia best?';
+  }
+
+  // Questions about what to do next / hint
+  if (!hasTemp && !hasOtoscope && !hasInspection) {
+    return caseFile.socratic_hints[0];
+  }
+  if (!context.talkedToMom) {
+    return caseFile.socratic_hints[1];
+  }
+  if (!hasOtoscope) {
+    return caseFile.socratic_hints[2];
+  }
+  if (!hasBp) {
+    return caseFile.socratic_hints[4];
+  }
+  return caseFile.socratic_hints[3];
+}
