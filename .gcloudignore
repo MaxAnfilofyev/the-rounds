@@ -19,9 +19,19 @@ README.md
 tsconfig*.json
 vite.config.ts
 .oxlintrc.json
-# Frontend-only packages already bundled into dist/ (keeps Cloud Run upload under 250 MiB)
+# Bundled frontend-only packages already compiled into dist/ (keeps upload well under 250 MiB)
 node_modules/firebase/
-node_modules/@firebase/
+node_modules/@firebase/firestore/
+node_modules/@firebase/auth/
+node_modules/@firebase/auth-compat/
+node_modules/@firebase/database/
+node_modules/@firebase/database-compat/
+node_modules/@firebase/crashlytics/
+node_modules/@firebase/ai/
+node_modules/@firebase/storage/
+node_modules/@firebase/data-connect/
+node_modules/@firebase/messaging/
+node_modules/@firebase/remote-config/
 node_modules/lucide-react/
 node_modules/react-dom/
 node_modules/react/
