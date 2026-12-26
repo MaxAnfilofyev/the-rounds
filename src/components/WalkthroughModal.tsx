@@ -64,21 +64,32 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
   {
     selector: '.pane-slot--talk',
     mobilePane: 'talk',
-    kicker: 'Step 1 of 5 · Left Panel',
-    title: 'Communications & Team',
-    body: 'Warm ochre pills are the Patient & Family in the room (like Leo and his mom Elena). Calm jade pills are your Care Team & Advisors (Dr. Chen for clinical coaching, Dr. Noor for science deep-dives).',
-    tip: 'Dr. Chen and Dr. Noor never cost simulated time. Selecting Dr. Noor opens diagrams & labs beside your chat.',
+    kicker: 'Step 1 of 6 · Patient Chat',
+    title: 'Say Hello to Your Patient',
+    body: 'This is your patient (highlighted in warm ochre). Try asking them a question right now—for example, "Which ear hurts?" or "Any cough or runny nose?"—or tap a quick-prompt chip or the mic button.',
+    tip: 'Click directly inside the highlighted panel to try it, then tap Next when ready.',
     preferredSide: 'right',
     icon: <MessageSquare size={18} aria-hidden="true" />,
     accent: 'ochre',
   },
   {
+    selector: '.compact-cast-bar',
+    mobilePane: 'talk',
+    kicker: 'Step 2 of 6 · Family & Care Team',
+    title: 'Switch Contacts & Call Advisors',
+    body: 'Try tapping the other warm-ochre avatar (Mom or Dad) to ask about home medicines and allergies, or tap Dr. Chen / Dr. Noor in calm jade for free clinical coaching or science deep-dives. Tap + to see everyone else on your team.',
+    tip: 'Talking with Dr. Chen or Dr. Noor costs zero simulated visit time.',
+    preferredSide: 'right',
+    icon: <MessageSquare size={18} aria-hidden="true" />,
+    accent: 'jade',
+  },
+  {
     selector: '.pane-slot--room',
     mobilePane: 'room',
-    kicker: 'Step 2 of 5 · Center Panel',
-    title: 'Active View & Bedside Room',
-    body: 'See everyone in the room at the top, inspect the patient photo closely, and describe what you notice—type or tap any microphone icon to dictate.',
-    tip: 'Hints stay tucked behind "Ask Dr. Chen what to look for" so you can practice observing first.',
+    kicker: 'Step 3 of 6 · Bedside Room',
+    title: 'Observe & Log What You Notice',
+    body: 'Look closely at the patient photo and who is in the room. Try typing or dictating one thing you notice (posture, expression, comfort) and tap Log Observation.',
+    tip: 'Want guidance? Tap "Ask Dr. Chen what to look for" to unlock the guided clue checklist.',
     preferredSide: 'right',
     icon: <Compass size={18} aria-hidden="true" />,
     accent: 'jade',
@@ -86,10 +97,10 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
   {
     selector: '.bottom-dock-stack',
     mobilePane: 'room',
-    kicker: 'Step 3 of 5 · Bottom Tray',
-    title: 'Bedside Exam Tools',
-    body: 'Pick Ear Scope, Stethoscope, Thermometer, Vitals, or Head/Neck Check to examine the patient directly. Findings start unlabelled so you can form your own impression.',
-    tip: 'Tap "Ask Dr. Chen to interpret" anytime you want attending guidance.',
+    kicker: 'Step 4 of 6 · Bedside Tools',
+    title: 'Try an Examination Tool',
+    body: 'Pick a tool from the bottom tray—like the Thermometer, Ear Scope, Stethoscope, or Rapid Strep Swab—to examine the patient yourself. Findings start unlabelled so you can practice interpreting them first.',
+    tip: 'Tap "Ask Dr. Chen to interpret" anytime you want attending backup.',
     preferredSide: 'top',
     icon: <Stethoscope size={18} aria-hidden="true" />,
     accent: 'jade',
@@ -97,10 +108,10 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
   {
     selector: '.pane-slot--notes',
     mobilePane: 'notes',
-    kicker: 'Step 4 of 5 · Right Panel',
-    title: 'Living Case Notes & Term Lookup',
-    body: 'Save key clues, list competing possibilities, record how you will test or rule them out, and submit your Action Plan when ready. Tap any underlined term—or highlight any word—for a plain-English hint.',
-    tip: 'Click a chat bubble or highlight a phrase to distill it straight into Case Notes.',
+    kicker: 'Step 5 of 6 · Living Case Notes',
+    title: 'Write Clues & Test Possibilities',
+    body: 'Try adding a competing possibility in Living Case Notes, writing how you will test or rule it out, and selecting your Action Plan when ready. Tap any underlined term—or highlight any word anywhere—for a plain-English hint.',
+    tip: 'Click any chat bubble to distill it directly into your Case Notes.',
     preferredSide: 'left',
     icon: <NotebookPen size={18} aria-hidden="true" />,
     accent: 'jade',
@@ -108,10 +119,10 @@ const SPOTLIGHT_STEPS: SpotlightStep[] = [
   {
     selector: '.top-strip',
     mobilePane: 'room',
-    kicker: 'Step 5 of 5 · Top Bar',
-    title: 'Cases, Progress & Reopening Guide',
-    body: 'Switch or replay missions here (keeping all the skills you have learned!), open the Rounds Map & Skill Tree, configure AI, or reopen this Guide anytime.',
-    tip: 'Each new case adds one gentle new challenge at a time—not everything at once.',
+    kicker: 'Step 6 of 6 · Missions & Saved Progress',
+    title: 'Saved Automatically Across Refreshes',
+    body: 'Your conversations, vitals, and notes stay saved even if you refresh. Use the case switcher here to jump to Case #2 or intentionally replay a mission fresh (your learned skills are never erased).',
+    tip: 'Reopen this Guide anytime from the ? button in the top bar.',
     preferredSide: 'bottom',
     icon: <TrendingUp size={18} aria-hidden="true" />,
     accent: 'ochre',
@@ -352,6 +363,9 @@ export const WalkthroughModal: React.FC<WalkthroughModalProps> = ({
           </button>
         </div>
 
+        <span className="spotlight-interactive-pill">
+          Interactive — try it right now, then tap Next →
+        </span>
         <p className="spotlight-body">{step.body}</p>
         <p className="spotlight-tip">{step.tip}</p>
 

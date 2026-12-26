@@ -215,48 +215,185 @@ function formatSimTime(minutesElapsed: number): string {
   return `${hh}:${mm}`;
 }
 
+const ACTIVE_SESSION_STORAGE_KEY = 'the_rounds_active_session_v1';
+
+interface SavedMissionSession {
+  activeCaseId: string;
+  minutesUsed: number;
+  measuredVitals: Record<string, string>;
+  findings: ChartFinding[];
+  recordedNoteIds: string[];
+  spottedCues: string[];
+  revealedInterpretations: string[];
+  loggedFreeBedsideObs: boolean;
+  discoveredIdentity: {
+    name: boolean;
+    age: boolean;
+    sex_gender: boolean;
+    chief_complaint: boolean;
+  };
+  threads: Record<string, UnifiedThreadMessage[]>;
+  soapDraft: SoapDraft;
+  activeCastId: PortraitId;
+  activeLens: ActiveLensId;
+  equippedToolId: string;
+}
+
+function loadSavedSession(): SavedMissionSession | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(ACTIVE_SESSION_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<SavedMissionSession>;
+    if (!parsed || typeof parsed.activeCaseId !== 'string' || !CASE_REGISTRY[parsed.activeCaseId]) {
+      return null;
+    }
+    if (!parsed.threads || typeof parsed.threads !== 'object' || !parsed.soapDraft) {
+      return null;
+    }
+    return {
+      activeCaseId: parsed.activeCaseId,
+      minutesUsed: typeof parsed.minutesUsed === 'number' ? parsed.minutesUsed : 0,
+      measuredVitals:
+        parsed.measuredVitals && typeof parsed.measuredVitals === 'object'
+          ? parsed.measuredVitals
+          : {},
+      findings: Array.isArray(parsed.findings) ? parsed.findings : [],
+      recordedNoteIds: Array.isArray(parsed.recordedNoteIds) ? parsed.recordedNoteIds : [],
+      spottedCues: Array.isArray(parsed.spottedCues) ? parsed.spottedCues : [],
+      revealedInterpretations: Array.isArray(parsed.revealedInterpretations)
+        ? parsed.revealedInterpretations
+        : [],
+      loggedFreeBedsideObs: Boolean(parsed.loggedFreeBedsideObs),
+      discoveredIdentity: parsed.discoveredIdentity ?? {
+        name: false,
+        age: false,
+        sex_gender: false,
+        chief_complaint: false,
+      },
+      threads: parsed.threads,
+      soapDraft: parsed.soapDraft,
+      activeCastId: (parsed.activeCastId as PortraitId) ?? 'patient_leo',
+      activeLens: (parsed.activeLens as ActiveLensId) ?? 'bedside',
+      equippedToolId:
+        typeof parsed.equippedToolId === 'string' ? parsed.equippedToolId : 'otoscope',
+    };
+  } catch {
+    return null;
+  }
+}
+
 export function App() {
+  const initialSessionRef = useRef<SavedMissionSession | null | undefined>(undefined);
+  if (initialSessionRef.current === undefined) {
+    initialSessionRef.current = loadSavedSession();
+  }
+  const initialSession = initialSessionRef.current;
+
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
-  const [activeCaseId, setActiveCaseId] = useState<string>(DEFAULT_CASE_ID);
+  const [activeCaseId, setActiveCaseId] = useState<string>(
+    () => initialSession?.activeCaseId ?? DEFAULT_CASE_ID,
+  );
   const CASE_FILE = CASE_REGISTRY[activeCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
 
   // Case setting tier (driven by active case)
   const uiStage = CASE_FILE.stage as UiStageTier;
 
   // Discovered patient demographics (for cases / difficulties where info starts unknown)
-  const [discoveredIdentity, setDiscoveredIdentity] = useState({
-    name: false,
-    age: false,
-    sex_gender: false,
-    chief_complaint: false,
-  });
+  const [discoveredIdentity, setDiscoveredIdentity] = useState(
+    () =>
+      initialSession?.discoveredIdentity ?? {
+        name: false,
+        age: false,
+        sex_gender: false,
+        chief_complaint: false,
+      },
+  );
 
   // Left Panel (Unified Communications & Team)
-  const [activeCastId, setActiveCastId] = useState<PortraitId>('patient_leo');
-  const [threads, setThreads] = useState<Record<string, UnifiedThreadMessage[]>>(() =>
-    buildInitialThreads(CASE_REGISTRY[DEFAULT_CASE_ID]),
+  const [activeCastId, setActiveCastId] = useState<PortraitId>(
+    () => initialSession?.activeCastId ?? 'patient_leo',
+  );
+  const [threads, setThreads] = useState<Record<string, UnifiedThreadMessage[]>>(
+    () => initialSession?.threads ?? buildInitialThreads(CASE_REGISTRY[DEFAULT_CASE_ID]),
   );
   const [isPaging, setIsPaging] = useState(false);
   const [activeJobs, setActiveJobs] = useState<ActiveDelegationJob[]>([]);
 
   // Center Panel (Competing Lenses + Equipped Bottom Dock Tool + Lightbox)
-  const [activeLens, setActiveLens] = useState<ActiveLensId>('bedside');
-  const [equippedToolId, setEquippedToolId] = useState<string>('otoscope');
+  const [activeLens, setActiveLens] = useState<ActiveLensId>(
+    () => initialSession?.activeLens ?? 'bedside',
+  );
+  const [equippedToolId, setEquippedToolId] = useState<string>(
+    () => initialSession?.equippedToolId ?? 'otoscope',
+  );
   const [lightboxImage, setLightboxImage] = useState<LightboxImagePayload | null>(null);
 
-  // Fresh Intake Blank Case State
-  const [minutesUsed, setMinutesUsed] = useState(0);
-  const [measuredVitals, setMeasuredVitals] = useState<Record<string, string>>({});
-  const [findings, setFindings] = useState<ChartFinding[]>([]);
-  const [recordedNoteIds, setRecordedNoteIds] = useState<Set<string>>(() => new Set());
-  const [spottedCues, setSpottedCues] = useState<string[]>([]);
-  const [revealedInterpretations, setRevealedInterpretations] = useState<Set<string>>(
-    () => new Set(),
+  // Active Mission State (persisted across browser refreshes; cleared only on explicit Replay/Switch)
+  const [minutesUsed, setMinutesUsed] = useState(() => initialSession?.minutesUsed ?? 0);
+  const [measuredVitals, setMeasuredVitals] = useState<Record<string, string>>(
+    () => initialSession?.measuredVitals ?? {},
   );
-  const [loggedFreeBedsideObs, setLoggedFreeBedsideObs] = useState(false);
+  const [findings, setFindings] = useState<ChartFinding[]>(
+    () => initialSession?.findings ?? [],
+  );
+  const [recordedNoteIds, setRecordedNoteIds] = useState<Set<string>>(
+    () => new Set(initialSession?.recordedNoteIds ?? []),
+  );
+  const [spottedCues, setSpottedCues] = useState<string[]>(
+    () => initialSession?.spottedCues ?? [],
+  );
+  const [revealedInterpretations, setRevealedInterpretations] = useState<Set<string>>(
+    () => new Set(initialSession?.revealedInterpretations ?? []),
+  );
+  const [loggedFreeBedsideObs, setLoggedFreeBedsideObs] = useState(
+    () => initialSession?.loggedFreeBedsideObs ?? false,
+  );
 
   // Right Panel (Living Case Notes — Always Visible)
-  const [soapDraft, setSoapDraft] = useState<SoapDraft>(() => buildInitialSoap());
+  const [soapDraft, setSoapDraft] = useState<SoapDraft>(
+    () => initialSession?.soapDraft ?? buildInitialSoap(),
+  );
+
+  // Persist active mission session automatically on every change
+  useEffect(() => {
+    try {
+      const payload: SavedMissionSession = {
+        activeCaseId,
+        minutesUsed,
+        measuredVitals,
+        findings,
+        recordedNoteIds: Array.from(recordedNoteIds),
+        spottedCues,
+        revealedInterpretations: Array.from(revealedInterpretations),
+        loggedFreeBedsideObs,
+        discoveredIdentity,
+        threads,
+        soapDraft,
+        activeCastId,
+        activeLens,
+        equippedToolId,
+      };
+      window.localStorage.setItem(ACTIVE_SESSION_STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+  }, [
+    activeCaseId,
+    minutesUsed,
+    measuredVitals,
+    findings,
+    recordedNoteIds,
+    spottedCues,
+    revealedInterpretations,
+    loggedFreeBedsideObs,
+    discoveredIdentity,
+    threads,
+    soapDraft,
+    activeCastId,
+    activeLens,
+    equippedToolId,
+  ]);
 
   // Non-modal inline Dr. Chen prompts (Explain-to-Unlock & Second-Opinion)
   const [pendingRationaleGate, setPendingRationaleGate] =
