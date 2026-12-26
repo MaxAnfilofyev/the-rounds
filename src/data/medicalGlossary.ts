@@ -99,9 +99,23 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
   },
   {
     term: 'pyrexia',
-    aliases: ['febrile'],
     plain_english: 'Fever—an elevated core body temperature set higher by immune signaling.',
-    roots: 'pyr- (Greek: fire/heat) + -exia (condition) · febris (Latin: fever)',
+    roots: 'pyr- (Greek: fire/heat) + -exia (condition)',
+    concept_id: 'immune_pyrexia',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Fever' },
+      {
+        label: 'Mayo Clinic',
+        url: 'https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759',
+      },
+      { label: 'MedlinePlus', url: 'https://medlineplus.gov/fever.html' },
+    ],
+  },
+  {
+    term: 'febrile',
+    plain_english:
+      'Having a fever (an elevated body temperature, typically 38.0 °C / 100.4 °F or higher). The opposite is afebrile (no fever).',
+    roots: 'febris (Latin: fever) + -ile (pertaining to)',
     concept_id: 'immune_pyrexia',
     references: [
       { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Fever' },
@@ -162,10 +176,16 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
   },
   {
     term: 'mastoid',
-    aliases: ['retroauricular', 'post-auricular'],
     plain_english:
       'The honeycombed bone directly behind the ear; checking it rules out dangerous bone spread of an ear infection.',
-    roots: 'mastos (Greek: breast-shaped) + -oeides (resembling) · retro- (behind) + auris (ear)',
+    roots: 'mastos (Greek: breast-shaped) + -oeides (resembling)',
+  },
+  {
+    term: 'retroauricular',
+    aliases: ['post-auricular'],
+    plain_english:
+      'Located directly behind the outer ear (over the mastoid bone area).',
+    roots: 'retro- (Latin: behind) + auricula (Latin: outer ear)',
   },
   {
     term: 'tragus',
@@ -233,9 +253,14 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
   },
   {
     term: 'precordium',
-    aliases: ['mitral'],
     plain_english: 'The area of the front chest wall directly over the heart where cardiac sounds are heard best.',
     roots: 'prae- (Latin: before/in front of) + cor (Latin: heart)',
+  },
+  {
+    term: 'mitral',
+    plain_english:
+      'Relating to the heart’s mitral valve (between the left atrium and left ventricle), heard best at the cardiac apex.',
+    roots: 'mitra (Latin/Greek: two-pointed miter, for its two valve leaflets)',
   },
   {
     term: 'murmur',
@@ -389,7 +414,6 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
   },
   {
     term: 'ibuprofen',
-    aliases: ['nsaid'],
     plain_english: 'A non-steroidal anti-inflammatory medicine (NSAID) that eases pain, swelling, and fever for ~4–6 hours.',
     roots: 'Isobutyl-propanoic-phenolic acid',
     concept_id: 'antipyretic_masking',
@@ -400,6 +424,18 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
         label: 'Mayo Clinic',
         url: 'https://www.mayoclinic.org/drugs-supplements/ibuprofen-oral-route/description/drg-20070602',
       },
+    ],
+  },
+  {
+    term: 'NSAID',
+    aliases: ['nsaids'],
+    plain_english:
+      'Non-steroidal anti-inflammatory drug (such as ibuprofen or naproxen) that reduces pain, inflammation, and fever by blocking COX enzymes.',
+    roots: 'Non-Steroidal Anti-Inflammatory Drug (acronym)',
+    concept_id: 'antipyretic_masking',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Nonsteroidal_anti-inflammatory_drug' },
+      { label: 'MedlinePlus', url: 'https://medlineplus.gov/ency/patientinstructions/000849.htm' },
     ],
   },
   {
