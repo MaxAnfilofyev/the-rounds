@@ -367,6 +367,104 @@ app.post('/api/chat', async (req, res) => {
   }
 });
 
+// On-the-fly plain-English + root-word explanation for any highlighted term or phrase
+app.post('/api/define-term', async (req, res) => {
+  const decoded = await verifyCaller(req);
+  if (!decoded) {
+    return res.json({ mode: 'fallback', reason: 'unauthenticated' });
+  }
+
+  const term = String(req.body?.term || '').replace(/\s+/g, ' ').trim().slice(0, 80);
+  const contextSnippet = String(req.body?.contextSnippet || '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 240);
+  if (!term) {
+    return res.status(400).json({ mode: 'fallback', reason: 'empty_term' });
+  }
+
+  try {
+    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
+    if (!snap.exists) {
+      return res.json({ mode: 'fallback', reason: 'not_configured' });
+    }
+    const cfg = snap.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
+    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
+    const model = normalizeModel(provider, cfg.model);
+
+    if (provider === 'offline' || !apiKey) {
+      return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });
+    }
+
+    const systemPrompt = [
+      'You are a calm, clear medical glossary tutor inside a clinical learning game.',
+      'Explain the highlighted word or short phrase for a bright learner in plain English.',
+      'Reply strictly with a single JSON object (no markdown fences, no extra prose):',
+      '{"plain_english":"1-2 short clear sentences explaining what it means in this clinical context.","roots":"brief Greek/Latin root breakdown or shorthand origin, or empty string if none"}',
+    ].join('\n');
+
+    const userMessage = contextSnippet
+      ? `Term: "${term}"\nContext: "${contextSnippet}"`
+      : `Term: "${term}"`;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    try {
+      const raw =
+        provider === 'gemini'
+          ? await callGemini({
+              apiKey,
+              model,
+              systemPrompt,
+              history: [],
+              userMessage,
+              signal: controller.signal,
+            })
+          : await callOpenAI({
+              apiKey,
+              model,
+              systemPrompt,
+              history: [],
+              userMessage,
+              signal: controller.signal,
+            });
+
+      const cleaned = raw
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '')
+        .trim();
+
+      let plainEnglish = '';
+      let roots = '';
+      try {
+        const parsed = JSON.parse(cleaned);
+        plainEnglish = typeof parsed?.plain_english === 'string' ? parsed.plain_english.trim() : '';
+        roots = typeof parsed?.roots === 'string' ? parsed.roots.trim() : '';
+      } catch {
+        plainEnglish = cleaned.slice(0, 320);
+      }
+
+      if (!plainEnglish) {
+        return res.json({ mode: 'fallback', reason: 'empty_definition' });
+      }
+
+      return res.json({
+        mode: 'ai',
+        term,
+        plain_english: plainEnglish.slice(0, 420),
+        roots: roots.slice(0, 220),
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    console.warn('POST /api/define-term falling back:', err?.message || err);
+    return res.json({ mode: 'fallback', reason: 'provider_error' });
+  }
+});
+
 // Serve built Vite static assets
 const distDir = path.join(__dirname, 'dist');
 app.use(express.static(distDir));

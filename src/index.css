@@ -3417,3 +3417,37 @@ body {
   }
 }
 
+/* =====================================================
+   Highlight-Anything Floating Explain Pill
+   ===================================================== */
+.selection-explain-pill {
+  position: fixed;
+  transform: translateX(-50%);
+  margin: 0;
+  z-index: 65;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.34rem;
+  padding: 0.36rem 0.72rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--jade);
+  background: var(--ink);
+  color: #fbfaf5;
+  font-family: var(--font-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: var(--shadow-popover);
+}
+
+.selection-explain-pill:hover {
+  background: var(--jade);
+}
+
+.term-popover-loading {
+  font-style: italic;
+  color: var(--ink-subtle);
+}
+
+

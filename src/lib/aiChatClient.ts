@@ -123,3 +123,42 @@ export async function requestAiContactReply(
     window.clearTimeout(timer);
   }
 }
+
+export interface AiTermDefinitionResponse {
+  mode: 'ai' | 'fallback';
+  term?: string;
+  plain_english?: string;
+  roots?: string;
+  reason?: string;
+}
+
+export async function requestAiTermDefinition(params: {
+  idToken: string;
+  term: string;
+  contextSnippet?: string;
+}): Promise<AiTermDefinitionResponse> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 13000);
+  try {
+    const resp = await fetch('/api/define-term', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.idToken}`,
+      },
+      body: JSON.stringify({
+        term: params.term,
+        contextSnippet: params.contextSnippet ?? '',
+      }),
+      signal: controller.signal,
+    });
+    if (!resp.ok) {
+      return { mode: 'fallback', reason: `http_${resp.status}` };
+    }
+    return (await resp.json()) as AiTermDefinitionResponse;
+  } catch {
+    return { mode: 'fallback', reason: 'network_error' };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}

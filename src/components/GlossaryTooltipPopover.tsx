@@ -7,13 +7,14 @@ import { getTermReferences } from '../data/medicalGlossary';
 interface GlossaryTooltipPopoverProps {
   term: GlossaryTerm | null;
   termMastery?: TermMasteryEntry;
+  isLoading?: boolean;
   onOpenScienceLab: (conceptId: string) => void;
   onDismiss: () => void;
 }
 
 /**
  * Renders the 3-depth medical term hint card via native popover="manual":
- * 1) Instant offline plain-English + root breakdown
+ * 1) Instant offline plain-English + root breakdown (or on-the-fly AI lookup)
  * 2) Direct jump to the anatomical plate & Dr. Noor science tutor (when linked)
  * 3) Curated external health reference links (Wikipedia, WebMD, Mayo Clinic,
  *    OpenEvidence, Grokipedia, MedlinePlus) — never iframed.
@@ -21,6 +22,7 @@ interface GlossaryTooltipPopoverProps {
 export const GlossaryTooltipPopover: React.FC<GlossaryTooltipPopoverProps> = ({
   term,
   termMastery,
+  isLoading = false,
   onOpenScienceLab,
   onDismiss,
 }) => {
@@ -112,8 +114,16 @@ export const GlossaryTooltipPopover: React.FC<GlossaryTooltipPopoverProps> = ({
           <X size={14} aria-hidden="true" />
         </button>
       </div>
-      <p className="term-popover-plain">{term.plain_english}</p>
-      <div className="term-popover-roots">{term.roots}</div>
+      {isLoading ? (
+        <p className="term-popover-plain term-popover-loading">
+          Looking up plain-English explanation…
+        </p>
+      ) : (
+        <>
+          <p className="term-popover-plain">{term.plain_english}</p>
+          {term.roots && <div className="term-popover-roots">{term.roots}</div>}
+        </>
+      )}
 
       {term.concept_id && (
         <button

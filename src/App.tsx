@@ -2,7 +2,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import case001Data from './data/cases/pcp_001_otitis.json';
 import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
-import { detectMedicalTermsInText } from './data/medicalGlossary';
+import {
+  buildUnifiedGlossary,
+  detectMedicalTermsInText,
+} from './data/medicalGlossary';
 import type {
   CaseContact,
   CaseFile,
@@ -41,6 +44,7 @@ import {
   DEFAULT_AI_CONFIG,
   fetchAiConfig,
   requestAiContactReply,
+  requestAiTermDefinition,
   saveAiConfig,
   type AiConfigStatus,
   type AiProviderId,
@@ -82,6 +86,7 @@ import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
 import { AdminAiSettingsModal } from './components/AdminAiSettingsModal';
 import { GlossaryTooltipPopover } from './components/GlossaryTooltipPopover';
+import { SelectionExplainPill } from './components/SelectionExplainPill';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
 import type { PortraitId } from './components/BotanicalVisuals';
 
@@ -221,6 +226,8 @@ export function App() {
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [bundlesOpen, setBundlesOpen] = useState(false);
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
+  const [termLoading, setTermLoading] = useState(false);
+  const termLookupReqIdRef = useRef(0);
   const [drawerState, setDrawerState] = useState<{
     open: boolean;
     tab: 'skills' | 'roots';
@@ -377,8 +384,101 @@ export function App() {
   };
 
   const handleSelectGlossaryTerm = (term: GlossaryTerm) => {
+    termLookupReqIdRef.current += 1;
+    setTermLoading(false);
     setActiveGlossaryTerm(term);
     setPlayerState((prev) => recordTermLookup(prev, term));
+  };
+
+  const handleExplainSelection = async (
+    selectedText: string,
+    contextSnippet: string,
+  ) => {
+    const cleaned = selectedText.replace(/\s+/g, ' ').trim();
+    if (!cleaned) return;
+    const key = cleaned.toLowerCase();
+
+    // 1) Check built-in + case glossary first (instant offline)
+    const { lookupMap } = buildUnifiedGlossary(CASE_FILE.glossary_terms);
+    const builtInMatch = lookupMap.get(key);
+    if (builtInMatch) {
+      handleSelectGlossaryTerm(builtInMatch);
+      return;
+    }
+
+    // 2) Check cached AI definitions in localStorage
+    const cacheKey = 'the_rounds_ai_terms_v1';
+    let cache: Record<string, GlossaryTerm> = {};
+    try {
+      const raw = window.localStorage.getItem(cacheKey);
+      if (raw) cache = JSON.parse(raw) as Record<string, GlossaryTerm>;
+    } catch {
+      cache = {};
+    }
+    if (cache[key]?.plain_english) {
+      handleSelectGlossaryTerm(cache[key]);
+      return;
+    }
+
+    // 3) Immediately open the card with loading state & instant reference links
+    const reqId = (termLookupReqIdRef.current += 1);
+    setActiveGlossaryTerm({
+      term: cleaned,
+      plain_english: '',
+      roots: '',
+    });
+    setTermLoading(true);
+
+    if (!user || aiConfig.provider === 'offline' || !aiConfig.hasApiKey) {
+      if (termLookupReqIdRef.current !== reqId) return;
+      setTermLoading(false);
+      setActiveGlossaryTerm({
+        term: cleaned,
+        plain_english:
+          'Sign in and add a Gemini or OpenAI key in AI Settings for instant on-the-fly explanations of any highlighted word—or explore the reference links below.',
+        roots: '',
+      });
+      return;
+    }
+
+    try {
+      const idToken = await user.getIdToken();
+      const resp = await requestAiTermDefinition({
+        idToken,
+        term: cleaned,
+        contextSnippet,
+      });
+      if (termLookupReqIdRef.current !== reqId) return;
+
+      if (resp.mode === 'ai' && resp.plain_english) {
+        const generated: GlossaryTerm = {
+          term: cleaned,
+          plain_english: resp.plain_english,
+          roots: resp.roots ?? '',
+        };
+        try {
+          cache[key] = generated;
+          window.localStorage.setItem(cacheKey, JSON.stringify(cache));
+        } catch {
+          // Ignore storage quota errors
+        }
+        setTermLoading(false);
+        setActiveGlossaryTerm(generated);
+        setPlayerState((prev) => recordTermLookup(prev, generated));
+        return;
+      }
+    } catch {
+      // Fall through to helpful fallback below
+    }
+
+    if (termLookupReqIdRef.current !== reqId) return;
+    setTermLoading(false);
+    setActiveGlossaryTerm({
+      term: cleaned,
+      plain_english:
+        'Could not fetch a live explanation right now—check the reference links below or try again.',
+      roots: '',
+    });
   };
 
   const handleSignIn = async () => {
@@ -1460,13 +1560,25 @@ export function App() {
       {/* Top-Layer 3-Depth Medical Hint Card (renders above both workspace AND open modals) */}
       <GlossaryTooltipPopover
         term={activeGlossaryTerm}
+        isLoading={termLoading}
         termMastery={
           activeGlossaryTerm
             ? playerState.term_mastery?.[activeGlossaryTerm.term.toLowerCase()]
             : undefined
         }
         onOpenScienceLab={(conceptId) => handleOpenScienceLab(conceptId)}
-        onDismiss={() => setActiveGlossaryTerm(null)}
+        onDismiss={() => {
+          termLookupReqIdRef.current += 1;
+          setTermLoading(false);
+          setActiveGlossaryTerm(null);
+        }}
+      />
+
+      {/* Floating Highlight-Anything Lookup Pill */}
+      <SelectionExplainPill
+        onExplainSelection={(selectedText, contextSnippet) => {
+          void handleExplainSelection(selectedText, contextSnippet);
+        }}
       />
     </div>
     </GlossaryMasteryContext.Provider>
