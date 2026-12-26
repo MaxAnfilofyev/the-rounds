@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ChevronDown, Leaf, LogIn, LogOut, Save, Sparkles } from 'lucide-react';
+import { ChevronDown, HelpCircle, Leaf, LogIn, LogOut, Save, Sparkles } from 'lucide-react';
 import type { User } from 'firebase/auth';
 import type { CaseFile } from '../types/rounds';
 import type { AiConfigStatus } from '../lib/aiChatClient';
@@ -30,6 +30,7 @@ interface TopLedgerStripProps {
   onSignOut: () => void;
   onOpenAiSettings: () => void;
   onOpenSkillTree: () => void;
+  onOpenWalkthrough: () => void;
   onSaveAndReset: () => void;
 }
 
@@ -46,6 +47,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   onSignOut,
   onOpenAiSettings,
   onOpenSkillTree,
+  onOpenWalkthrough,
   onSaveAndReset,
 }) => {
   const [mobileMetaOpen, setMobileMetaOpen] = useState(false);
@@ -92,6 +94,16 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
         </button>
 
         <div className="mobile-top-actions">
+          <button
+            type="button"
+            className="mobile-icon-btn"
+            onClick={onOpenWalkthrough}
+            aria-label="Open quick walkthrough guide"
+            title="Quick Guide"
+          >
+            <HelpCircle size={16} aria-hidden="true" />
+          </button>
+
           <button
             type="button"
             className={`mobile-icon-btn ${aiActive ? 'mobile-icon-btn--jade' : ''}`}
@@ -246,6 +258,16 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
                 : 'Rounds Map & Skill Tree'}
             </span>
             <Leaf size={13} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="btn btn--sm"
+            onClick={onOpenWalkthrough}
+            title="Quick walkthrough guide of the main screen"
+          >
+            <HelpCircle size={13} aria-hidden="true" />
+            <span>Guide</span>
           </button>
 
           <button

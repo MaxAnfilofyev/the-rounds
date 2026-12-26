@@ -90,6 +90,10 @@ import { DebriefSvgSchematic } from './components/DebriefSvgSchematic';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
 import { AdminAiSettingsModal } from './components/AdminAiSettingsModal';
+import {
+  WalkthroughModal,
+  shouldAutoOpenWalkthrough,
+} from './components/WalkthroughModal';
 import { GlossaryTooltipPopover } from './components/GlossaryTooltipPopover';
 import { SelectionExplainPill } from './components/SelectionExplainPill';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
@@ -257,6 +261,9 @@ export function App() {
   const [expandDeepDiveOnOpen, setExpandDeepDiveOnOpen] = useState(false);
   const [focusScienceConceptId, setFocusScienceConceptId] = useState<string | null>(null);
   const [scienceDiagramMode, setScienceDiagramMode] = useState<'plate' | 'schematic'>('plate');
+  const [walkthroughOpen, setWalkthroughOpen] = useState<boolean>(() =>
+    shouldAutoOpenWalkthrough(),
+  );
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
   const [mobilePane, setMobilePane] = useState<MobilePaneId>('room');
@@ -1434,6 +1441,7 @@ export function App() {
         }}
         onOpenAiSettings={() => setAiModalOpen(true)}
         onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
+        onOpenWalkthrough={() => setWalkthroughOpen(true)}
         onSaveAndReset={() => {
           void handleSaveAndExit();
         }}
@@ -1781,6 +1789,12 @@ export function App() {
           void handleSignIn();
         }}
         onSaveConfig={handleSaveAiConfig}
+      />
+
+      {/* First-Time & Returning User Walkthrough Guide */}
+      <WalkthroughModal
+        open={walkthroughOpen}
+        onClose={() => setWalkthroughOpen(false)}
       />
 
       {/* Top-Layer 3-Depth Medical Hint Card (renders above both workspace AND open modals) */}

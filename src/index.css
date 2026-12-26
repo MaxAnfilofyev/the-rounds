@@ -3718,6 +3718,12 @@ dialog.rounds-dialog--fullscreen .dialog-body {
   min-inline-size: 0;
 }
 
+.pane-slot--science-workspace > .journal-panel {
+  flex: 1 1 0;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
 .science-workspace-scroll {
   flex: 1 1 0;
   min-block-size: 0;
@@ -3788,5 +3794,101 @@ dialog.rounds-dialog--fullscreen .dialog-body {
   border: 1.5px solid var(--ochre);
   background: #fff7ed;
   color: var(--ochre);
+}
+
+/* =====================================================
+   First-Time & Returning User Walkthrough Modal
+   ===================================================== */
+.walkthrough-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1.1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--paper-rule-strong);
+  background: var(--paper);
+}
+
+.walkthrough-icon-badge {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 46px;
+  block-size: 46px;
+  border-radius: 50%;
+  border: 1.5px solid var(--jade);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.walkthrough-icon-badge--ochre {
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+  color: var(--ochre);
+}
+
+.walkthrough-copy {
+  display: grid;
+  gap: 0.42rem;
+  min-inline-size: 0;
+}
+
+.walkthrough-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.walkthrough-body {
+  margin: 0;
+  font-size: 0.92rem;
+  line-height: 1.52;
+  color: var(--ink);
+}
+
+.walkthrough-tip {
+  margin: 0.18rem 0 0;
+  padding: 0.5rem 0.72rem;
+  border-inline-start: 3px solid var(--jade);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--jade-soft);
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ink);
+}
+
+.walkthrough-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.45rem;
+  margin-block-start: 0.95rem;
+}
+
+.walkthrough-dot {
+  inline-size: 10px;
+  block-size: 10px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--paper-rule-strong);
+  background: var(--paper-surface);
+  cursor: pointer;
+  transition: inline-size 160ms ease, background 160ms ease;
+}
+
+.walkthrough-dot--active {
+  inline-size: 26px;
+  border-color: var(--jade);
+  background: var(--jade);
+}
+
+@media (max-width: 600px) {
+  .walkthrough-card {
+    flex-direction: column;
+    gap: 0.7rem;
+    padding: 0.9rem;
+  }
 }
 
