@@ -114,7 +114,7 @@ export interface CaseDirectorRecommendation {
   rationale: string;
   oneNewDimension: string;
   suggestedActionLabel: string;
-  suggestedActionType: 'resume_refresher' | 'replay_consolidate' | 'open_science_lab' | 'preview_stage_2' | 'preview_stage_3';
+  suggestedActionType: 'resume_refresher' | 'replay_consolidate' | 'open_science_lab';
   currentLayer: DepthLayerStatus;
   flowChannelLabel: string;
   domainCounts: Record<ConceptDomain, { explored: number; total: number }>;
@@ -259,12 +259,12 @@ export function evaluateCaseDirector(
   if (hasCleanWin && masteredCount >= 2) {
     return {
       priority: 'advance_spiral',
-      headline: 'Ready for Stage 3–4 Preview: Unknown Intake & Independent Mode',
+      headline: 'Ready for Upcoming Higher-Acuity Cases (ER / ICU)',
       rationale:
-        'Your core skills and science intuition are steady. Try stepping into Stage 3–4 preview where patient identity starts blank and you work fully independently.',
+        'Your core skills and science intuition are steady. Upcoming cases will place new patients in Urgent Care, ER, and ICU settings with fewer hints, unidentified intake, and broader tools (labs, imaging, and team delegation).',
       oneNewDimension: 'Unidentified intake + pure free-form differentials',
-      suggestedActionLabel: 'Try Stage 3–4 Unknown Intake',
-      suggestedActionType: 'preview_stage_3',
+      suggestedActionLabel: 'Replay Case #1 Fresh',
+      suggestedActionType: 'replay_consolidate',
       currentLayer,
       flowChannelLabel: 'Ready for Higher Complexity',
       domainCounts,
@@ -275,12 +275,12 @@ export function evaluateCaseDirector(
   if (hasCleanWin || practicedCount >= 3) {
     return {
       priority: 'advance_spiral',
-      headline: 'Next Rotation: Stage 2 Urgent Care (Light Guidance + Delegation)',
+      headline: 'Building Toward Urgent Care & Expanded Tools',
       rationale:
-        'You have the hang of solo bedside checks. Step into Stage 2 preview to unlock the unfiltered All Tests & Labs catalog, custom hotbar, and parallel MA delegation.',
+        'You have the hang of solo bedside checks. In upcoming cases, you will graduate to Urgent Care patients with expanded labs, imaging, and team delegation as your skills solidify.',
       oneNewDimension: 'Choosing from the full catalog + delegating mastered checks',
-      suggestedActionLabel: 'Switch to Stage 2 Urgent Care',
-      suggestedActionType: 'preview_stage_2',
+      suggestedActionLabel: 'Explore Science Deep-Dive',
+      suggestedActionType: 'open_science_lab',
       currentLayer,
       flowChannelLabel: 'Next Rotation Ready',
       domainCounts,
@@ -292,7 +292,7 @@ export function evaluateCaseDirector(
     priority: 'advance_spiral',
     headline: 'Start in Room 2: Observe, Listen & Compare Both Ears',
     rationale:
-      'Begin at Stage 1 with full attending guidance. Gather Leo’s story from Mom and Leo, measure blank vitals, and contrast his healthy left eardrum with his sore right eardrum.',
+      'Begin in the Primary Care Clinic with full attending support. Gather Leo’s story from Mom and Leo, measure blank vitals, and contrast his healthy left eardrum with his sore right eardrum.',
     oneNewDimension: 'Hands-on bedside tools & Living Case Notes',
     suggestedActionLabel: 'Continue Room 2',
     suggestedActionType: 'resume_refresher',

@@ -20,7 +20,6 @@ export interface VisiblePatientIdentity {
 interface TopLedgerStripProps {
   caseFile: CaseFile;
   uiStage: UiStageTier;
-  onChangeUiStage: (stage: UiStageTier) => void;
   patientIdentity: VisiblePatientIdentity;
   minutesUsed: number;
   activeRefresherCount: number;
@@ -37,7 +36,6 @@ interface TopLedgerStripProps {
 export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   caseFile,
   uiStage,
-  onChangeUiStage,
   patientIdentity,
   minutesUsed,
   activeRefresherCount,
@@ -83,7 +81,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
           </span>
           <span className="mobile-case-subline">
             <span>
-              S{uiStage} · {patientIdentity.ageDisplay} · {patientIdentity.complaintDisplay}
+              Clinic · {patientIdentity.ageDisplay} · {patientIdentity.complaintDisplay}
             </span>
             <ChevronDown
               size={13}
@@ -133,22 +131,8 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
       {mobileMetaOpen && (
         <div id="mobile-case-drawer" className="mobile-case-drawer">
           <div className="mobile-case-drawer-row">
-            <label htmlFor="mobile-stage-select" className="mobile-drawer-label">
-              Clinic Stage
-            </label>
-            <select
-              id="mobile-stage-select"
-              className="stage-select mobile-stage-select"
-              value={uiStage}
-              onChange={(e) => {
-                onChangeUiStage(Number(e.target.value) as UiStageTier);
-                setMobileMetaOpen(false);
-              }}
-            >
-              <option value={1}>Stage 1: Primary Care (Solo)</option>
-              <option value={2}>Stage 2: Urgent Care • Junior Clinician</option>
-              <option value={3}>Stage 3–4: ER / ICU (Unknown Intake)</option>
-            </select>
+            <span className="mobile-drawer-label">Setting</span>
+            <span className="entry-badge">Primary Care Clinic · Room 2</span>
           </div>
           <div className="mobile-case-drawer-footer">
             <span className={`entry-badge ${isHandoff ? 'entry-badge--handoff' : ''}`}>
@@ -198,19 +182,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
         <div className="top-strip-left">
           <h1 className="brand-headline">The Rounds • Clinical Rotations</h1>
           <div className="top-subline">
-            <label htmlFor="stage-tier-select" className="visually-hidden">
-              Clinic Stage
-            </label>
-            <select
-              id="stage-tier-select"
-              className="stage-select"
-              value={uiStage}
-              onChange={(e) => onChangeUiStage(Number(e.target.value) as UiStageTier)}
-            >
-              <option value={1}>Stage 1: Primary Care (Solo)</option>
-              <option value={2}>Stage 2: Urgent Care • Junior Clinician</option>
-              <option value={3}>Stage 3–4: ER / ICU (Unknown Intake)</option>
-            </select>
+            <span className="entry-badge">Primary Care Clinic · Room 2</span>
             <span aria-hidden="true">•</span>
             <strong style={!patientIdentity.nameKnown ? { color: 'var(--ochre)' } : undefined}>
               {patientIdentity.nameDisplay}

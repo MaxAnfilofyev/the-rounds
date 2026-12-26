@@ -187,8 +187,8 @@ function formatSimTime(minutesElapsed: number): string {
 export function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
 
-  // Progressive disclosure tier (defaults to Stage 1 PCP Solo)
-  const [uiStage, setUiStage] = useState<UiStageTier>(1);
+  // Case setting tier (Case #1 is Primary Care Clinic Solo)
+  const uiStage = 1 as UiStageTier;
 
   // Discovered patient demographics (for cases / difficulties where info starts unknown)
   const [discoveredIdentity, setDiscoveredIdentity] = useState({
@@ -392,19 +392,6 @@ export function App() {
     },
     [minutesUsed],
   );
-
-  const handleChangeUiStage = (nextStage: UiStageTier) => {
-    setUiStage(nextStage);
-    if (nextStage === 1) {
-      setBundlesOpen(false);
-      if (activeLens === 'labs') setActiveLens('bedside');
-      if (activeCastId === 'ma_jordan' || activeCastId === 'icu_priya') {
-        setActiveCastId('patient_leo');
-      }
-    } else if (nextStage === 2) {
-      if (activeCastId === 'icu_priya') setActiveCastId('ma_jordan');
-    }
-  };
 
   const handleSelectGlossaryTerm = (term: GlossaryTerm) => {
     termLookupReqIdRef.current += 1;
@@ -1310,14 +1297,6 @@ export function App() {
       handleRestartCase();
       return;
     }
-    if (action === 'preview_stage_2') {
-      handleChangeUiStage(2);
-      return;
-    }
-    if (action === 'preview_stage_3') {
-      handleChangeUiStage(3);
-      return;
-    }
     // resume_refresher -> focus Dr. Chen or Room 2
     const activeRefresher = Object.entries(playerState.skills).find(([, s]) =>
       Boolean(s.refresher_reason),
@@ -1436,7 +1415,6 @@ export function App() {
       <TopLedgerStrip
         caseFile={CASE_FILE}
         uiStage={uiStage}
-        onChangeUiStage={handleChangeUiStage}
         patientIdentity={patientIdentity}
         minutesUsed={minutesUsed}
         activeRefresherCount={activeRefresherCount}
