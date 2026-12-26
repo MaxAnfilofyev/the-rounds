@@ -500,7 +500,9 @@
   },
   "svg_debrief": {
     "title": "Why Leo's Right Ear Hurts at Night",
-    "caption": "Side-by-side physiological comparison of Leo's healthy left middle ear versus his inflamed right middle ear.",
+    "caption": "Comparative pediatric otic anatomy plate contrasting Leo's healthy left middle ear (Fig. 1) against his right acute otitis media (Fig. 2). Click the plate to zoom in.",
+    "illustration_image": "/media/pcp-001-debrief-anatomy.jpg",
+    "illustration_alt": "Two-panel anatomical cutaway plate comparing a Normal Left Ear (open Eustachian tube, air-filled middle ear, pearly eardrum with cone of light) against Right Acute Otitis Media (swollen blocked Eustachian tube, trapped golden fluid pressure, bulging red eardrum).",
     "left_panel": {
       "label": "Normal Left Ear",
       "subtitle": "Baseline Anatomy",

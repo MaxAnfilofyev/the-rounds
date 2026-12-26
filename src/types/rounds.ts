@@ -212,6 +212,8 @@ export interface CaseFile {
   svg_debrief: {
     title: string;
     caption: string;
+    illustration_image?: string;
+    illustration_alt?: string;
     left_panel: {
       label: string;
       subtitle: string;

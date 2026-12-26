@@ -35,7 +35,7 @@ interface SkillTreeGlossaryModalProps {
   onClose: () => void;
   onChangeScaffoldingOverride: (override: ScaffoldingOverride) => void;
   onDirectorAction: (action: CaseDirectorRecommendation['suggestedActionType']) => void;
-  onOpenScienceLab: () => void;
+  onOpenScienceLab: (conceptId?: string) => void;
   onSimulateDecay: (skillId: string) => void;
   onResetState: () => void;
 }
@@ -412,7 +412,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
             <button
               type="button"
               className="btn btn--primary btn--sm"
-              onClick={onOpenScienceLab}
+              onClick={() => onOpenScienceLab()}
             >
               <FlaskConical size={13} aria-hidden="true" />
               <span>Open Case #1 Science Lab</span>
@@ -474,22 +474,31 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                             <p style={{ margin: '0.24rem 0 0.4rem', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
                               {concept.plainHook}
                             </p>
-                            <div
-                              className="root-depth-pips"
-                              aria-label={`Concept depth: ${DEPTH_LABELS[depth]}`}
-                            >
-                              {DEPTH_STEPS.map((step, idx) => (
-                                <span
-                                  key={step}
-                                  className={`root-pip ${
-                                    depthIndex > idx ? 'root-pip--filled' : ''
-                                  }`}
-                                  title={DEPTH_LABELS[step]}
-                                />
-                              ))}
-                              <span className="root-question-hint">
-                                {concept.deepQuestion}
-                              </span>
+                            <div className="root-concept-footer">
+                              <div
+                                className="root-depth-pips"
+                                aria-label={`Concept depth: ${DEPTH_LABELS[depth]}`}
+                              >
+                                {DEPTH_STEPS.map((step, idx) => (
+                                  <span
+                                    key={step}
+                                    className={`root-pip ${
+                                      depthIndex > idx ? 'root-pip--filled' : ''
+                                    }`}
+                                    title={DEPTH_LABELS[step]}
+                                  />
+                                ))}
+                                <span className="root-question-hint">
+                                  {concept.deepQuestion}
+                                </span>
+                              </div>
+                              <button
+                                type="button"
+                                className="btn btn--ghost btn--sm root-ask-btn"
+                                onClick={() => onOpenScienceLab(concept.id)}
+                              >
+                                Ask Dr. Noor →
+                              </button>
                             </div>
                           </article>
                         );

@@ -230,6 +230,8 @@
       "type": "object",
       "required": ["left_panel", "right_panel"],
       "properties": {
+        "illustration_image": { "type": ["string", "null"] },
+        "illustration_alt": { "type": ["string", "null"] },
         "left_panel": {
           "type": "object",
           "properties": {

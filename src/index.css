@@ -2265,3 +2265,258 @@ dialog.rounds-dialog::backdrop {
   line-height: 1.3;
 }
 
+.root-concept-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.root-ask-btn {
+  padding-inline: 0.35rem;
+  font-size: 0.72rem;
+  color: var(--jade);
+  flex-shrink: 0;
+}
+
+/* ============================================================================
+   ANNOTATED ANATOMICAL CUTAWAY PLATE (NON-INTERACTIVE DEBRIEF VISUAL)
+   ============================================================================ */
+.debrief-visual-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-block-end: 0.5rem;
+}
+
+.debrief-plate-figure {
+  margin: 0.25rem 0 1.05rem;
+  display: grid;
+  gap: 0.45rem;
+}
+
+.debrief-plate-zoom-btn {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  padding: 0;
+  border: 1px solid var(--paper-rule-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  overflow: hidden;
+  cursor: zoom-in;
+  box-shadow: 0 3px 12px rgba(17, 47, 43, 0.08);
+}
+
+.debrief-plate-zoom-btn:hover {
+  border-color: var(--jade);
+}
+
+.debrief-plate-zoom-btn:focus-visible {
+  outline: 2px solid var(--jade);
+  outline-offset: 3px;
+}
+
+.debrief-plate-img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.debrief-plate-zoom-pill {
+  position: absolute;
+  inset-block-end: 0.65rem;
+  inset-inline-end: 0.65rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  padding: 0.28rem 0.62rem;
+  border-radius: 999px;
+  background: rgba(17, 47, 43, 0.86);
+  color: #fbfaf5;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+.debrief-plate-caption {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+/* ============================================================================
+   SOCRATIC SCIENCE TUTOR (DR. NOOR AL-MANSOOR, PHD)
+   ============================================================================ */
+.science-tutor-shell {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.science-tutor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  padding-block-end: 0.55rem;
+  border-block-end: 1px solid var(--paper-rule);
+}
+
+.science-tutor-identity {
+  display: flex;
+  align-items: center;
+  gap: 0.58rem;
+}
+
+.science-tutor-name {
+  display: block;
+  font-family: var(--font-serif);
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.science-tutor-sub {
+  font-size: 0.73rem;
+  color: var(--ink-subtle);
+}
+
+.science-domain-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.32rem;
+}
+
+.science-domain-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.24rem 0.58rem;
+  border-radius: 999px;
+  border: 1px solid var(--paper-rule);
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 0.73rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.science-domain-pill:hover {
+  border-color: var(--jade-border);
+  color: var(--ink);
+}
+
+.science-domain-pill--active {
+  background: var(--jade);
+  border-color: var(--jade);
+  color: #fbfaf5;
+}
+
+.science-tutor-thread {
+  display: grid;
+  gap: 0.52rem;
+  max-block-size: 270px;
+  overflow-y: auto;
+  padding: 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--paper-rule);
+  background: var(--paper);
+}
+
+.science-msg {
+  padding: 0.55rem 0.72rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.83rem;
+  line-height: 1.48;
+}
+
+.science-msg--tutor {
+  background: var(--paper-surface);
+  border: 1px solid var(--jade-border);
+  justify-self: start;
+  max-inline-size: 94%;
+}
+
+.science-msg--player {
+  background: #edf4f1;
+  border: 1px solid var(--jade-border);
+  justify-self: end;
+  max-inline-size: 86%;
+}
+
+.science-msg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.2rem;
+  font-size: 0.73rem;
+  color: var(--ink-subtle);
+}
+
+.science-msg-badge {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: capitalize;
+  color: var(--jade);
+  background: var(--jade-soft);
+  border: 1px solid var(--jade-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.42rem;
+}
+
+.science-msg-text {
+  margin: 0;
+  color: var(--ink);
+}
+
+.science-msg-followup {
+  margin: 0.38rem 0 0;
+  padding-block-start: 0.34rem;
+  border-block-start: 1px dashed var(--paper-rule);
+  font-size: 0.78rem;
+  color: var(--jade);
+}
+
+.science-prompts-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.science-prompt-chip {
+  appearance: none;
+  border: 1px solid var(--jade-border);
+  background: #f5faf7;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.28rem 0.62rem;
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+}
+
+.science-prompt-chip:hover {
+  background: var(--jade-soft);
+  border-color: var(--jade);
+}
+
+.science-composer {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.science-composer .composer-input {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+

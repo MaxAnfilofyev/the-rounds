@@ -1,13 +1,17 @@
-import React from 'react';
-import { AlertTriangle, CheckCircle2, RotateCcw } from 'lucide-react';
+import React, { useState } from 'react';
+import { AlertTriangle, CheckCircle2, Maximize2, RotateCcw } from 'lucide-react';
 import type {
   CaseFile,
   ChartFinding,
+  ConceptDepth,
   GlossaryTerm,
   PlayerState,
   SoapDraft,
 } from '../types/rounds';
+import type { ScaffoldingProfile } from '../lib/scaffolding';
 import { matchesOtitisMediaFreeform } from '../lib/clinicalEngine';
+import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
+import type { LightboxImagePayload } from './ImageLightbox';
 import { DebriefDeepDive } from './DebriefDeepDive';
 import { DebriefSvgSchematic } from './DebriefSvgSchematic';
 import { GlossaryText } from './GlossaryText';
@@ -17,14 +21,17 @@ interface DebriefModalProps {
   open: boolean;
   caseFile: CaseFile;
   playerState: PlayerState;
+  scaffolding: ScaffoldingProfile;
   findings: ChartFinding[];
   soapDraft: SoapDraft;
   minutesUsed: number;
   missedCriticalTools: string[];
   initialExpandDeepDive?: boolean;
+  focusScienceConceptId?: string | null;
   onClose: () => void;
   onRestartCase: () => void;
-  onExploreConcepts: (conceptIds: string[]) => void;
+  onExploreConcepts: (conceptIds: string[], depth?: ConceptDepth) => void;
+  onOpenLightbox: (payload: LightboxImagePayload) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
 
@@ -32,16 +39,22 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
   open,
   caseFile,
   playerState,
+  scaffolding,
   findings,
   soapDraft,
   minutesUsed,
   missedCriticalTools,
   initialExpandDeepDive = false,
+  focusScienceConceptId = null,
   onClose,
   onRestartCase,
   onExploreConcepts,
+  onOpenLightbox,
   onSelectTerm,
 }) => {
+  const [diagramMode, setDiagramMode] = useState<'plate' | 'schematic'>('plate');
+  const plateSrc = resolveCaseMediaUrl(caseFile.svg_debrief.illustration_image);
+
   const leading = soapDraft.differentials.find((d) => d.status === 'active');
   const ruledOut = soapDraft.differentials.filter((d) => d.status === 'ruled_out');
   const diagnosisMatched = matchesOtitisMediaFreeform(leading?.condition);
@@ -122,12 +135,71 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         )}
       </div>
 
-      {/* Two-Panel Deterministic Vector SVG Schematic */}
-      <p className="section-kicker">Two-Panel Physiological Comparison</p>
-      <h2 className="section-heading" style={{ marginBlockEnd: '0.2rem' }}>
-        {caseFile.svg_debrief.title}
-      </h2>
-      <DebriefSvgSchematic debrief={caseFile.svg_debrief} />
+      {/* Annotated Anatomical Cutaway Plate (with optional Step-by-Step Schematic toggle) */}
+      <div className="debrief-visual-header">
+        <div>
+          <p className="section-kicker" style={{ margin: 0 }}>
+            Comparative Anatomical Cutaway Plate
+          </p>
+          <h2 className="section-heading" style={{ margin: '0.1rem 0 0' }}>
+            {caseFile.svg_debrief.title}
+          </h2>
+        </div>
+
+        {plateSrc && (
+          <div className="deep-dive-toggle-group" role="group" aria-label="Anatomy visual format">
+            <button
+              type="button"
+              className={`btn btn--sm ${diagramMode === 'plate' ? 'btn--primary' : ''}`}
+              aria-pressed={diagramMode === 'plate'}
+              onClick={() => setDiagramMode('plate')}
+            >
+              Anatomical Plate
+            </button>
+            <button
+              type="button"
+              className={`btn btn--sm ${diagramMode === 'schematic' ? 'btn--primary' : ''}`}
+              aria-pressed={diagramMode === 'schematic'}
+              onClick={() => setDiagramMode('schematic')}
+            >
+              Flow Schematic
+            </button>
+          </div>
+        )}
+      </div>
+
+      {plateSrc && diagramMode === 'plate' ? (
+        <figure className="debrief-plate-figure">
+          <button
+            type="button"
+            className="debrief-plate-zoom-btn"
+            onClick={() =>
+              onOpenLightbox({
+                src: plateSrc,
+                alt: caseFile.svg_debrief.illustration_alt ?? caseFile.svg_debrief.title,
+                title: caseFile.svg_debrief.title,
+                caption: caseFile.svg_debrief.caption,
+              })
+            }
+            aria-label={`Inspect ${caseFile.svg_debrief.title} anatomical plate full screen`}
+          >
+            <img
+              src={plateSrc}
+              alt={caseFile.svg_debrief.illustration_alt ?? caseFile.svg_debrief.title}
+              className="debrief-plate-img"
+            />
+            <span className="debrief-plate-zoom-pill">
+              <Maximize2 size={12} aria-hidden="true" />
+              <span>Click to Zoom Plate</span>
+            </span>
+          </button>
+          <figcaption className="debrief-plate-caption">
+            {caseFile.svg_debrief.caption}
+          </figcaption>
+        </figure>
+      ) : (
+        <DebriefSvgSchematic debrief={caseFile.svg_debrief} />
+      )}
 
       {/* Known vs. Untested Split */}
       <div className="debrief-split-grid">
@@ -175,7 +247,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
           {missedCriticalTools.length > 0 ? (
             <>
               <p style={{ margin: '0.25rem 0 0.5rem', fontSize: '0.88rem', color: 'var(--ochre)', fontWeight: 600 }}>
-                Skipped before signing: {missedCriticalTools.join(', ')}. Dr. Maya Lin added a gentle 1-question refresher flag on{' '}
+                Skipped before signing: {missedCriticalTools.join(', ')}. Dr. Chen added a gentle 1-question refresher flag on{' '}
                 <code>{missedCriticalTools[0]}</code>—passing it once restores full autonomy without losing your clinic rank.
               </p>
               <p style={{ margin: 0, fontSize: '0.86rem' }}>
@@ -184,7 +256,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             </>
           ) : (
             <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem' }}>
-              You gathered both the bilateral otoscopic view and Leo&apos;s temperature on a blank fresh-intake chart.{' '}
+              You gathered both the bilateral ear exam and Leo&apos;s temperature on a blank fresh-intake chart.{' '}
               {!performedIds.has('vitals_bp')
                 ? 'One gentle reminder: measuring weight & BP before prescribing confirms safe pediatric dosing.'
                 : 'Your bedside workup had zero unverified red flags.'}
@@ -193,12 +265,15 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         </section>
       </div>
 
-      {/* Optional Zoom Deeper Interactive Science Labs (Physics + Bio/Chem) */}
+      {/* Optional Zoom Deeper Interactive Science Labs + Socratic Science Tutor */}
       <DebriefDeepDive
         caseFile={caseFile}
         playerState={playerState}
+        scaffolding={scaffolding}
         defaultOpen={initialExpandDeepDive}
+        focusConceptId={focusScienceConceptId}
         onExploreConcepts={onExploreConcepts}
+        onSelectTerm={onSelectTerm}
       />
 
       {/* Tombstone / Ruled-Out Differential Review */}

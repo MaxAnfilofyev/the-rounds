@@ -5,6 +5,7 @@ import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
 import type {
   CaseFile,
   ChartFinding,
+  ConceptDepth,
   GlossaryTerm,
   OrderSetDefinition,
   PlayerState,
@@ -200,6 +201,7 @@ export function App() {
   }>({ open: false, tab: 'skills' });
   const [debriefOpen, setDebriefOpen] = useState(false);
   const [expandDeepDiveOnOpen, setExpandDeepDiveOnOpen] = useState(false);
+  const [focusScienceConceptId, setFocusScienceConceptId] = useState<string | null>(null);
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
 
@@ -848,16 +850,20 @@ export function App() {
     setDebriefOpen(true);
   };
 
-  const handleExploreConcepts = (conceptIds: string[]) => {
-    setPlayerState((prev) => recordConceptsBatch(prev, conceptIds, 'deep_dive'));
+  const handleExploreConcepts = (
+    conceptIds: string[],
+    depth: ConceptDepth = 'deep_dive',
+  ) => {
+    setPlayerState((prev) => recordConceptsBatch(prev, conceptIds, depth));
   };
 
   const handleChangeScaffoldingOverride = (override: ScaffoldingOverride) => {
     setPlayerState((prev) => setScaffoldingOverride(prev, override));
   };
 
-  const handleOpenScienceLab = () => {
+  const handleOpenScienceLab = (conceptId?: string) => {
     setDrawerState((prev) => ({ ...prev, open: false }));
+    setFocusScienceConceptId(conceptId ?? null);
     setExpandDeepDiveOnOpen(true);
     setDebriefOpen(true);
   };
@@ -867,6 +873,7 @@ export function App() {
   ) => {
     setDrawerState((prev) => ({ ...prev, open: false }));
     if (action === 'open_science_lab') {
+      setFocusScienceConceptId(null);
       setExpandDeepDiveOnOpen(true);
       setDebriefOpen(true);
       return;
@@ -1135,22 +1142,26 @@ export function App() {
         onActivateItem={handleEquipOrRunItem}
       />
 
-      {/* Two-Panel Deterministic Vector SVG Debrief + Optional Science Labs Modal */}
+      {/* Annotated Anatomical Plate + Optional Science Labs & Socratic Science Tutor Modal */}
       <DebriefModal
         open={debriefOpen}
         caseFile={CASE_FILE}
         playerState={playerState}
+        scaffolding={scaffolding}
         findings={findings}
         soapDraft={soapDraft}
         minutesUsed={minutesUsed}
         missedCriticalTools={missedCriticalTools}
         initialExpandDeepDive={expandDeepDiveOnOpen}
+        focusScienceConceptId={focusScienceConceptId}
         onClose={() => {
           setDebriefOpen(false);
           setExpandDeepDiveOnOpen(false);
+          setFocusScienceConceptId(null);
         }}
         onRestartCase={handleRestartCase}
         onExploreConcepts={handleExploreConcepts}
+        onOpenLightbox={setLightboxImage}
         onSelectTerm={handleSelectGlossaryTerm}
       />
 

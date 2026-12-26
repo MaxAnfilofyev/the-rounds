@@ -1,11 +1,13 @@
 import bedsidePatientImg from '../assets/media/pcp-001-bedside-patient.jpg';
 import otoscopeLeftImg from '../assets/media/pcp-001-otoscope-left.jpg?inline';
 import otoscopeRightImg from '../assets/media/pcp-001-otoscope-right.jpg?inline';
+import debriefAnatomyImg from '../assets/media/pcp-001-debrief-anatomy.jpg?inline';
 
 const MEDIA_ASSET_MAP: Record<string, string> = {
   '/media/pcp-001-bedside-patient.jpg': bedsidePatientImg,
   '/media/pcp-001-otoscope-left.jpg': otoscopeLeftImg,
   '/media/pcp-001-otoscope-right.jpg': otoscopeRightImg,
+  '/media/pcp-001-debrief-anatomy.jpg': debriefAnatomyImg,
 };
 
 /**

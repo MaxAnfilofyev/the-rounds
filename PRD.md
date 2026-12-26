@@ -12,11 +12,14 @@
 - **Calm Botanical Print-Journal Aesthetic:**
   - Warm paper background (`#fbfaf5`), deep slate-green ink (`#112f2b`), soft jade accent (`#056854`) for normal/fixes/treatment targets, muted ochre/amber (`#a04f24`) for red flags/abnormalities.
   - Typography: crisp serif headings, clean sans-serif body, monospace for vitals/labs/codes.
-- **Deterministic Vector SVGs (Anatomy & Debriefs — $0 API cost):**
-  - Use two-panel side-by-side comparison schematics (*Left:* Normal / Baseline / Initial Hunch vs. *Right:* Pathologic / Mechanism / Confirmed Cause).
-  - Strict anti-clipping legibility rules: warm paper background, 3–5 labeled nodes with directional arrows, bold clinical/anatomical terms, max 4 words per line with explicit `<tspan>` breaks, ≥ 18px font size, ≥ 16px box padding, ≥ 24px gap between boxes.
-- **Raster AI Images (Unlabelled Patient Visuals):**
-  - Reserve raster images for **bedside patient scenes and close-up exam overlays** (e.g., sickly/pale ER patient, subtle scleral icterus/jaundiced eyes, rashes, posture). Keep them unlabelled so Marina has to spot the visual clue herself.
+- **Annotated Scientific Cutaway Plates (Non-Interactive Debrief Diagrams):**
+  - Use high-detail generated raster plates (Nano Banana) styled in Calm Botanical Print-Journal inks for **non-interactive comparative anatomy and process cutaways** (*Left:* Normal / Baseline vs. *Right:* Pathologic / Confirmed Mechanism) with crisp annotations, leader lines, and click-to-zoom full-screen inspection.
+- **Interactive Vector SVGs (Live Science Micro-Models & Fallback Schematics):**
+  - Reserve deterministic vector SVGs for **live, manipulable physics/biology/chemistry micro-models** (sliders, toggles, pressure curves, molecular barrier probes) and zero-cost flow-schematic fallbacks obeying strict anti-clipping legibility rules.
+- **Unlabelled Patient Visuals (Bedside Scenes & Exam Overlays):**
+  - Keep bedside patient scenes and close-up exam overlays (e.g., otoscope views, subtle scleral icterus, rashes, posture) **unlabelled** so Marina spots the clinical clue herself.
+- **Socratic Science Mentor (Dr. Noor Al-Mansoor, PhD):**
+  - Optional, zero-time-cost Socratic science tutor inside Debrief Science Labs and the `Roots · Science` map so Marina can peel back first-principles Physics, Biology, Chemistry, and Anatomy through guided questioning whenever curious.
 - **Web Audio (Auscultation):**
   - Short looping local `.mp3`/`.wav` clips mapped to chest/lung/heart exam zones with a toggle to play the **normal baseline** side by side.
 

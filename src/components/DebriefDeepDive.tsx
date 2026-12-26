@@ -1,19 +1,32 @@
 import React, { useId, useState } from 'react';
-import { Atom, CheckCircle2, FlaskConical, Sparkles } from 'lucide-react';
-import type { CaseFile, PlayerState } from '../types/rounds';
+import { Atom, CheckCircle2, FlaskConical, MessageCircleQuestion, Sparkles } from 'lucide-react';
+import type {
+  CaseFile,
+  ConceptDepth,
+  GlossaryTerm,
+  PlayerState,
+} from '../types/rounds';
+import type { ScaffoldingProfile } from '../lib/scaffolding';
+import { SocraticScienceTutor } from './SocraticScienceTutor';
 
 interface DebriefDeepDiveProps {
   caseFile: CaseFile;
   playerState: PlayerState;
+  scaffolding: ScaffoldingProfile;
   defaultOpen?: boolean;
-  onExploreConcepts: (conceptIds: string[]) => void;
+  focusConceptId?: string | null;
+  onExploreConcepts: (conceptIds: string[], depth?: ConceptDepth) => void;
+  onSelectTerm: (term: GlossaryTerm) => void;
 }
 
 export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
   caseFile,
   playerState,
+  scaffolding,
   defaultOpen = false,
+  focusConceptId = null,
   onExploreConcepts,
+  onSelectTerm,
 }) => {
   const deepDive = caseFile.optional_deep_dive;
   const headingId = useId();
@@ -787,6 +800,36 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
           </div>
         </details>
       )}
+
+      {/* Lab 3: Socratic Science Tutor (Dr. Noor Al-Mansoor, PhD) */}
+      <details
+        className="deep-dive-details"
+        open={defaultOpen || Boolean(focusConceptId)}
+      >
+        <summary className="deep-dive-summary">
+          <span className="deep-dive-summary-label">
+            <MessageCircleQuestion
+              size={15}
+              aria-hidden="true"
+              style={{ color: 'var(--jade)', flexShrink: 0 }}
+            />
+            <span>Dig Deeper · Socratic Science Tutor (Dr. Noor)</span>
+          </span>
+          <span className="deep-dive-badge">No Time Cost</span>
+        </summary>
+
+        <div className="deep-dive-body">
+          <SocraticScienceTutor
+            terms={caseFile.glossary_terms}
+            scaffolding={scaffolding}
+            focusConceptId={focusConceptId}
+            onSelectTerm={onSelectTerm}
+            onRecordScienceConcepts={(conceptIds, depth) =>
+              onExploreConcepts(conceptIds, depth)
+            }
+          />
+        </div>
+      </details>
     </section>
   );
 };

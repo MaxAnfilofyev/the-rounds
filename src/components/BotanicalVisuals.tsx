@@ -58,7 +58,8 @@ export type PortraitId =
   | 'ma_jordan'
   | 'rn_chloe'
   | 'pharm_samir'
-  | 'icu_priya';
+  | 'icu_priya'
+  | 'science_noor';
 
 /**
  * Calm editorial botanical line-and-wash character portraits for the
@@ -161,6 +162,24 @@ export const CharacterPortrait: React.FC<{ id: PortraitId; size?: number }> = ({
             <circle cx="28.5" cy="28" r="1.4" fill="#112f2b" />
             <circle cx="35.5" cy="28" r="1.4" fill="#112f2b" />
             <path d="M28.5 34 Q32 36.4 35.5 34" fill="none" stroke="#112f2b" strokeWidth="1.3" strokeLinecap="round" />
+          </>
+        );
+      case 'science_noor':
+        return (
+          <>
+            <rect width="64" height="64" rx="10" fill="#edf4f0" />
+            {/* Botanical scarf / lab jacket */}
+            <path d="M10 64 C13 48 21 44 32 44 C43 44 51 48 54 64 Z" fill="#fbfaf5" stroke="#112f2b" strokeWidth="1.6" />
+            <path d="M23 45 C26 53 38 53 41 45 L39 64 L25 64 Z" fill="#056854" fillOpacity="0.22" stroke="#056854" strokeWidth="1.2" />
+            {/* Soft jade headwrap / hijab framing face */}
+            <path d="M18 32 C17 13 47 13 46 32 C46 41 41 46 32 46 C23 46 18 41 18 32 Z" fill="#3b6d61" stroke="#112f2b" strokeWidth="1.5" />
+            {/* Face */}
+            <ellipse cx="32" cy="29.5" rx="9.6" ry="10.6" fill="#e2be9e" stroke="#112f2b" strokeWidth="1.4" />
+            {/* Delicate round scholarly spectacles */}
+            <circle cx="28" cy="29" r="3" fill="none" stroke="#112f2b" strokeWidth="1.15" />
+            <circle cx="36" cy="29" r="3" fill="none" stroke="#112f2b" strokeWidth="1.15" />
+            <line x1="31" y1="29" x2="33" y2="29" stroke="#112f2b" strokeWidth="1.15" />
+            <path d="M29 34.8 Q32 37.2 35 34.8" fill="none" stroke="#112f2b" strokeWidth="1.3" strokeLinecap="round" />
           </>
         );
     }
