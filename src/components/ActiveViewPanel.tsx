@@ -229,31 +229,45 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
         {/* LENS 1: Bedside Room — Fitted to frame with ZERO scrollbar + click-to-zoom full screen */}
         {activeLens === 'bedside' && (
           <div className="bedside-fit-layout">
-            <div className="room-presence-strip" role="group" aria-label="People in Room 2">
-              <span className="room-presence-label">In Room 2</span>
-              <button
-                type="button"
-                className={`room-person-pill${
-                  activeCastId === 'patient_leo' ? ' room-person-pill--active' : ''
-                }`}
-                aria-pressed={activeCastId === 'patient_leo'}
-                onClick={() => onSelectRoomPerson?.('patient_leo')}
-              >
-                <CharacterPortrait id="patient_leo" size={20} />
-                <span>Leo Alvarez (7 · Patient)</span>
-              </button>
-              <button
-                type="button"
-                className={`room-person-pill${
-                  activeCastId === 'mom_elena' ? ' room-person-pill--active' : ''
-                }`}
-                aria-pressed={activeCastId === 'mom_elena'}
-                onClick={() => onSelectRoomPerson?.('mom_elena')}
-              >
-                <CharacterPortrait id="mom_elena" size={20} />
-                <span>Elena Alvarez (Mom)</span>
-              </button>
-            </div>
+            {(() => {
+              const ptContact = caseFile.contacts.find((c) => c.id === 'patient_leo');
+              const cgContact = caseFile.contacts.find((c) => c.id === 'mom_elena');
+              const roomMatch = caseFile.subtitle?.match(/Room\s+\d+/i);
+              const roomLabel = roomMatch ? `In ${roomMatch[0]}` : 'In Room';
+              return (
+                <div className="room-presence-strip" role="group" aria-label={`People ${roomLabel}`}>
+                  <span className="room-presence-label">{roomLabel}</span>
+                  <button
+                    type="button"
+                    className={`room-person-pill${
+                      activeCastId === 'patient_leo' ? ' room-person-pill--active' : ''
+                    }`}
+                    aria-pressed={activeCastId === 'patient_leo'}
+                    onClick={() => onSelectRoomPerson?.('patient_leo')}
+                  >
+                    <CharacterPortrait id="patient_leo" size={20} />
+                    <span>
+                      {ptContact?.name ?? caseFile.patient.name} ({caseFile.patient.age} · Patient)
+                    </span>
+                  </button>
+                  {cgContact && (
+                    <button
+                      type="button"
+                      className={`room-person-pill${
+                        activeCastId === 'mom_elena' ? ' room-person-pill--active' : ''
+                      }`}
+                      aria-pressed={activeCastId === 'mom_elena'}
+                      onClick={() => onSelectRoomPerson?.('mom_elena')}
+                    >
+                      <CharacterPortrait id="mom_elena" size={20} />
+                      <span>
+                        {cgContact.name} ({cgContact.role.split('/')[0].trim()})
+                      </span>
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
 
             {bedsideSrc && (
               <button

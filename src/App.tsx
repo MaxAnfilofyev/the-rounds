@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import case001Data from './data/cases/pcp_001_otitis.json';
+import { CASE_REGISTRY } from './data/caseRegistry';
 import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
 import {
   buildUnifiedGlossary,
@@ -56,7 +56,7 @@ import { computeScaffoldingProfile } from './lib/scaffolding';
 import {
   evaluateToolRationale,
   generateSocraticReply,
-  matchesOtitisMediaFreeform,
+  matchesCaseDiagnosis,
   resolveContactReply,
 } from './lib/clinicalEngine';
 import { auscultationSynth } from './lib/auscultationAudio';
@@ -99,43 +99,64 @@ import { SelectionExplainPill } from './components/SelectionExplainPill';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
 import { LeafSprig, type PortraitId } from './components/BotanicalVisuals';
 
-const CASE_FILE = case001Data as unknown as CaseFile;
+const DEFAULT_CASE_ID = 'pcp_001_otitis';
 
-function formatAttendingWelcome(clinicianName?: string | null): string {
+function formatAttendingWelcome(
+  targetCase: CaseFile,
+  clinicianName?: string | null,
+): string {
   const greeting = clinicianName ? `Good morning, ${clinicianName}.` : 'Good morning.';
-  return `${greeting} Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with Leo or Mom (Elena), or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.`;
+  const ptContact = targetCase.contacts.find((c) => c.id === 'patient_leo');
+  const cgContact = targetCase.contacts.find((c) => c.id === 'mom_elena');
+  const ptFirst = ptContact?.name.split(' ')[0] ?? targetCase.patient.name.split(' ')[0];
+  const cgLabel = cgContact
+    ? `${cgContact.role.split('/')[0].trim().replace('Mother', 'Mom').replace('Father', 'Dad')} (${cgContact.name.split(' ')[0]})`
+    : 'family';
+  if (targetCase.case_id === 'pcp_002_strep') {
+    return `${greeting} Room 3 is ready: ${ptFirst} (${targetCase.patient.age}) is here with a sore throat and fever. Vital Signs start blank. Talk with ${ptFirst} or ${cgLabel}, check her throat and temp, and notice your new Rapid Strep Swab in the bottom tray. Asking me anything costs zero visit time.`;
+  }
+  return `${greeting} Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with ${ptFirst} or ${cgLabel}, or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.`;
 }
 
-function buildInitialThreads(clinicianName?: string | null): Record<string, UnifiedThreadMessage[]> {
+function buildInitialThreads(
+  targetCase: CaseFile,
+  clinicianName?: string | null,
+): Record<string, UnifiedThreadMessage[]> {
+  const ptContact = targetCase.contacts.find((c) => c.id === 'patient_leo');
+  const cgContact = targetCase.contacts.find((c) => c.id === 'mom_elena');
+  const pharmContact = targetCase.contacts.find((c) => c.id === 'pharm_samir');
+  const cgLabel = cgContact
+    ? `${cgContact.role.split('/')[0].trim().replace('Mother', 'Mom').replace('Father', 'Dad')} (${cgContact.name.split(' ')[0]})`
+    : 'Caregiver';
   return {
     attending_chen: [
       {
-        id: 'att-welcome',
+        id: `att-welcome-${targetCase.case_id}`,
         sender: 'contact',
         authorName: 'Dr. Chen',
         speakerPortrait: 'attending_chen',
         timestamp: '09:00',
-        text: formatAttendingWelcome(clinicianName),
+        text: formatAttendingWelcome(targetCase, clinicianName),
       },
     ],
     patient_leo: [
       {
-        id: 'fam-leo-0',
+        id: `fam-pt-0-${targetCase.case_id}`,
         sender: 'contact',
-        authorName: 'Leo',
+        authorName: ptContact?.name.split(' ')[0] ?? targetCase.patient.name.split(' ')[0],
         speakerPortrait: 'patient_leo',
         timestamp: '09:00',
-        text: 'Hi... my ear feels kind of full, like water got stuck inside, and it thumps when I lie down.',
+        text: ptContact?.greeting ?? 'Hi, thanks for seeing me today.',
       },
     ],
     mom_elena: [
       {
-        id: 'fam-mom-0',
+        id: `fam-cg-0-${targetCase.case_id}`,
         sender: 'contact',
-        authorName: 'Mom (Elena)',
+        authorName: cgLabel,
         speakerPortrait: 'mom_elena',
         timestamp: '09:00',
-        text: "Thanks for fitting us in. He's usually bouncing off the walls, so waking up crying at 2 a.m. holding his ear told me something was off.",
+        text: cgContact?.greeting ?? 'Thanks for fitting us in today.',
       },
     ],
     ma_jordan: [
@@ -145,18 +166,20 @@ function buildInitialThreads(clinicianName?: string | null): Record<string, Unif
         authorName: 'Nurse Jordan (MA)',
         speakerPortrait: 'ma_jordan',
         timestamp: '09:00',
-        text: "I'm outside Room 2 and available. Once you've demonstrated a basic check, tap any unlocked Delegate chip above and I'll run it in parallel while you stay with Leo.",
+        text: "I'm outside the exam room and available for delegated checks once unlocked.",
       },
     ],
     rn_chloe: [],
     pharm_samir: [
       {
-        id: 'pharm-0',
+        id: `pharm-0-${targetCase.case_id}`,
         sender: 'system',
         authorName: 'Clinic Pharmacy',
         speakerPortrait: 'pharm_samir',
         timestamp: '09:00',
-        text: 'On-call clinic pharmacist pager connected (2 simulated min turnaround). Ask about weight-based dosing or watch-and-wait rules.',
+        text:
+          pharmContact?.greeting ??
+          'On-call clinic pharmacist pager connected (2 simulated min turnaround). Ask about weight-based dosing.',
       },
     ],
     icu_priya: [
@@ -194,9 +217,11 @@ function formatSimTime(minutesElapsed: number): string {
 
 export function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
+  const [activeCaseId, setActiveCaseId] = useState<string>(DEFAULT_CASE_ID);
+  const CASE_FILE = CASE_REGISTRY[activeCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
 
-  // Case setting tier (Case #1 is Primary Care Clinic Solo)
-  const uiStage = 1 as UiStageTier;
+  // Case setting tier (driven by active case)
+  const uiStage = CASE_FILE.stage as UiStageTier;
 
   // Discovered patient demographics (for cases / difficulties where info starts unknown)
   const [discoveredIdentity, setDiscoveredIdentity] = useState({
@@ -209,7 +234,7 @@ export function App() {
   // Left Panel (Unified Communications & Team)
   const [activeCastId, setActiveCastId] = useState<PortraitId>('patient_leo');
   const [threads, setThreads] = useState<Record<string, UnifiedThreadMessage[]>>(() =>
-    buildInitialThreads(),
+    buildInitialThreads(CASE_REGISTRY[DEFAULT_CASE_ID]),
   );
   const [isPaging, setIsPaging] = useState(false);
   const [activeJobs, setActiveJobs] = useState<ActiveDelegationJob[]>([]);
@@ -286,10 +311,10 @@ export function App() {
       setThreads((prev) => {
         const list = prev.attending_chen;
         if (!list || list.length === 0) return prev;
-        const idx = list.findIndex((m) => m.id === 'att-welcome');
+        const idx = list.findIndex((m) => m.id.startsWith('att-welcome'));
         if (idx < 0) return prev;
         const updated = [...list];
-        updated[idx] = { ...updated[idx], text: formatAttendingWelcome(nextFirstName) };
+        updated[idx] = { ...updated[idx], text: formatAttendingWelcome(CASE_FILE, nextFirstName) };
         return { ...prev, attending_chen: updated };
       });
       if (!nextUser) {
@@ -378,10 +403,12 @@ export function App() {
       ? CASE_FILE.patient.sex_gender ?? CASE_FILE.patient.pronouns
       : CASE_FILE.patient.unknown_placeholders?.sex_gender ?? 'Sex Unknown',
     complaintDisplay: complaintKnown
-      ? 'Ear Pain & Fever'
+      ? CASE_FILE.case_id === 'pcp_002_strep'
+        ? 'Sore Throat & Fever'
+        : 'Ear Pain & Fever'
       : uiStage === 3
         ? 'Unresponsive / Unknown Arrival'
-        : 'Unspecified ("Ear trouble")',
+        : 'Unspecified intake',
   };
 
   const appendToThread = useCallback(
@@ -1093,7 +1120,10 @@ export function App() {
       });
 
       const speaker = CASE_FILE.contacts.find((c) => c.id === member.id)!;
-      const authorName = member.id === 'mom_elena' ? 'Mom (Elena)' : 'Leo';
+      const authorName =
+        member.id === 'mom_elena'
+          ? `${speaker.role.split('/')[0].trim().replace('Mother', 'Mom').replace('Father', 'Dad')} (${speaker.name.split(' ')[0]})`
+          : speaker.name.split(' ')[0];
       const resolved = resolveContactReply(speaker, text, uiStage);
       const nextMin = minutesUsed + resolved.timeCost;
       setMinutesUsed(nextMin);
@@ -1233,7 +1263,7 @@ export function App() {
     }
 
     const leading = soapDraft.differentials.find((d) => d.status === 'active');
-    const diagnosisMatched = matchesOtitisMediaFreeform(leading?.condition);
+    const diagnosisMatched = matchesCaseDiagnosis(CASE_FILE.case_id, leading?.condition);
 
     if (soapDraft.differentials.some((d) => d.status === 'ruled_out')) {
       updated = recordSkillPractice(updated, 'differential_ranking', {
@@ -1336,8 +1366,10 @@ export function App() {
     }
   };
 
-  const handleRestartCase = () => {
+  const handleSelectCase = (nextCaseId: string) => {
+    const targetCase = CASE_REGISTRY[nextCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
     auscultationSynth.stop();
+    setActiveCaseId(targetCase.case_id);
     setMinutesUsed(0);
     setMeasuredVitals({});
     setFindings([]);
@@ -1351,11 +1383,13 @@ export function App() {
       sex_gender: false,
       chief_complaint: false,
     });
-    setThreads(buildInitialThreads(clinicianName));
+    setThreads(buildInitialThreads(targetCase, clinicianName));
     setSoapDraft(buildInitialSoap());
     setActiveCastId('patient_leo');
     setActiveLens('bedside');
-    setEquippedToolId('otoscope');
+    setEquippedToolId(
+      targetCase.case_id === 'pcp_002_strep' ? 'inspection_general' : 'otoscope',
+    );
     setMobilePane('room');
     setPendingRationaleGate(null);
     setPendingSecondOpinionTools(null);
@@ -1363,7 +1397,15 @@ export function App() {
     setBundlesOpen(false);
     setDebriefOpen(false);
     setExpandDeepDiveOnOpen(false);
+    setFocusScienceConceptId(null);
+    showMobileToast(
+      targetCase.case_id === activeCaseId
+        ? 'Mission reset — skills kept ✓'
+        : `Loaded ${targetCase.title}`,
+    );
   };
+
+  const handleRestartCase = () => handleSelectCase(activeCaseId);
 
   const handleSaveAndExit = async () => {
     let activeUser = user;
@@ -1442,6 +1484,7 @@ export function App() {
         onOpenAiSettings={() => setAiModalOpen(true)}
         onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
         onOpenWalkthrough={() => setWalkthroughOpen(true)}
+        onSelectCase={handleSelectCase}
         onSaveAndReset={() => {
           void handleSaveAndExit();
         }}
@@ -1698,6 +1741,7 @@ export function App() {
           equippedToolId={equippedToolId}
           findings={findings}
           selectedRxIds={soapDraft.selectedRxIds}
+          starterTray={CASE_FILE.suggested_starter_tray}
           bundlesOpen={bundlesOpen}
           onEquipOrRunItem={handleEquipOrRunItem}
           onOpenCatalog={() => setCatalogOpen(true)}
@@ -1753,6 +1797,7 @@ export function App() {
           setFocusScienceConceptId(null);
         }}
         onRestartCase={handleRestartCase}
+        onSelectCase={handleSelectCase}
         onExploreConcepts={handleExploreConcepts}
         onOpenLightbox={setLightboxImage}
         onSelectTerm={handleSelectGlossaryTerm}
@@ -1764,6 +1809,8 @@ export function App() {
         initialTab={drawerState.tab}
         playerState={playerState}
         glossaryTerms={CASE_FILE.glossary_terms}
+        activeCaseId={activeCaseId}
+        onSelectCase={handleSelectCase}
         onClose={() => setDrawerState((prev) => ({ ...prev, open: false }))}
         onChangeScaffoldingOverride={handleChangeScaffoldingOverride}
         onDirectorAction={handleDirectorAction}
@@ -1791,9 +1838,10 @@ export function App() {
         onSaveConfig={handleSaveAiConfig}
       />
 
-      {/* First-Time & Returning User Walkthrough Guide */}
+      {/* First-Time & Returning User Interactive Spotlight Walkthrough */}
       <WalkthroughModal
         open={walkthroughOpen}
+        onFocusMobilePane={setMobilePane}
         onClose={() => setWalkthroughOpen(false)}
       />
 

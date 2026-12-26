@@ -3892,3 +3892,120 @@ dialog.rounds-dialog--fullscreen .dialog-body {
   }
 }
 
+/* =====================================================
+   Interactive Spotlight Coach-Mark Walkthrough
+   ===================================================== */
+.spotlight-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: auto;
+}
+
+.spotlight-cutout {
+  position: fixed;
+  border-radius: 10px;
+  border: 2px solid var(--jade);
+  box-shadow:
+    0 0 0 9999px rgba(17, 47, 43, 0.56),
+    0 0 0 5px rgba(5, 104, 84, 0.24);
+  pointer-events: none;
+  transition: top 220ms ease, left 220ms ease, width 220ms ease, height 220ms ease;
+}
+
+.spotlight-fallback-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 47, 43, 0.56);
+  pointer-events: none;
+}
+
+.spotlight-callout {
+  position: fixed;
+  z-index: 92;
+  background: var(--paper-surface);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 0.95rem;
+  box-shadow: 0 18px 46px rgba(17, 47, 43, 0.28);
+  color: var(--ink);
+  pointer-events: auto;
+  transition: top 220ms ease, left 220ms ease, bottom 220ms ease;
+}
+
+.spotlight-callout-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.48rem;
+}
+
+.spotlight-badge-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--jade);
+  background: var(--jade-soft);
+  color: var(--jade);
+}
+
+.spotlight-badge-icon--ochre {
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+  color: var(--ochre);
+}
+
+.spotlight-title {
+  margin: 0.08rem 0 0;
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.spotlight-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: var(--ink);
+}
+
+.spotlight-tip {
+  margin: 0.45rem 0 0;
+  padding: 0.42rem 0.6rem;
+  border-inline-start: 3px solid var(--jade);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--jade-soft);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.spotlight-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.spotlight-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
+  font-size: 0.74rem;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+
+.case-switcher-select {
+  max-inline-size: 215px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+

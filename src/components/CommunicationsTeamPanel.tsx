@@ -352,7 +352,41 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   const threadScrollRef = useRef<HTMLDivElement>(null);
   const dictation = useSpeechDictation();
 
-  const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage);
+  const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage).map((member) => {
+    if (member.id === 'patient_leo' || member.id === 'mom_elena') {
+      const contact = caseFile.contacts.find((c) => c.id === member.id);
+      if (contact) {
+        const firstName = contact.name.split(' ')[0];
+        const shortLabel =
+          member.id === 'patient_leo'
+            ? `${firstName} (${caseFile.patient.age})`
+            : `${contact.role.split('/')[0].trim().replace('Mother', 'Mom').replace('Father', 'Dad')} (${firstName})`;
+        return {
+          ...member,
+          shortName: shortLabel,
+          threadTitle: `${contact.role} · ${contact.name}`,
+          quickPrompts:
+            contact.suggested_prompts?.map((sp) => ({
+              label: sp.label,
+              question: sp.question,
+            })) ?? member.quickPrompts,
+        };
+      }
+    }
+    if (member.id === 'pharm_samir') {
+      const contact = caseFile.contacts.find((c) => c.id === 'pharm_samir');
+      if (contact?.suggested_prompts?.length) {
+        return {
+          ...member,
+          quickPrompts: contact.suggested_prompts.map((sp) => ({
+            label: sp.label,
+            question: sp.question,
+          })),
+        };
+      }
+    }
+    return member;
+  });
   const activeMember =
     visibleCast.find((c) => c.id === activeCastId) ?? visibleCast[0];
   const messages = threads[activeMember.id] ?? [];

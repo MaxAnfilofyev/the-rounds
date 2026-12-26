@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Maximize2, MessageCircleQuestion, RotateCcw } from 'lucide-react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  Maximize2,
+  MessageCircleQuestion,
+  RotateCcw,
+} from 'lucide-react';
 import type {
   CaseFile,
   ChartFinding,
@@ -9,7 +16,8 @@ import type {
   SoapDraft,
 } from '../types/rounds';
 import type { ScaffoldingProfile } from '../lib/scaffolding';
-import { matchesOtitisMediaFreeform } from '../lib/clinicalEngine';
+import { matchesCaseDiagnosis } from '../lib/clinicalEngine';
+import { CASE_SHORT_LABELS, getNextPlayableCaseId } from '../data/caseRegistry';
 import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
 import type { LightboxImagePayload } from './ImageLightbox';
 import { DebriefDeepDive } from './DebriefDeepDive';
@@ -31,6 +39,7 @@ interface DebriefModalProps {
   focusScienceConceptId?: string | null;
   onClose: () => void;
   onRestartCase: () => void;
+  onSelectCase?: (caseId: string) => void;
   onExploreConcepts: (conceptIds: string[], depth?: ConceptDepth) => void;
   onOpenLightbox: (payload: LightboxImagePayload) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
@@ -49,6 +58,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
   focusScienceConceptId = null,
   onClose,
   onRestartCase,
+  onSelectCase,
   onExploreConcepts,
   onOpenLightbox,
   onSelectTerm,
@@ -58,6 +68,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
     focusScienceConceptId ? 'tutor' : 'debrief',
   );
   const plateSrc = resolveCaseMediaUrl(caseFile.svg_debrief.illustration_image);
+  const nextCaseId = getNextPlayableCaseId(caseFile.case_id);
 
   useEffect(() => {
     if (open && focusScienceConceptId) {
@@ -67,7 +78,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
 
   const leading = soapDraft.differentials.find((d) => d.status === 'active');
   const ruledOut = soapDraft.differentials.filter((d) => d.status === 'ruled_out');
-  const diagnosisMatched = matchesOtitisMediaFreeform(leading?.condition);
+  const diagnosisMatched = matchesCaseDiagnosis(caseFile.case_id, leading?.condition);
 
   const performedIds = new Set(findings.map((f) => f.toolId));
   const selectedRx = caseFile.rx_options.filter((r) =>
@@ -93,9 +104,19 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             <RotateCcw size={15} aria-hidden="true" />
             <span>Replay Case Fresh</span>
           </button>
-          <button type="button" className="btn btn--primary" onClick={onClose}>
+          <button type="button" className="btn" onClick={onClose}>
             Return to Chart
           </button>
+          {nextCaseId && onSelectCase && (
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => onSelectCase(nextCaseId)}
+            >
+              <span>Next: {CASE_SHORT_LABELS[nextCaseId] ?? 'Next Case'}</span>
+              <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          )}
         </>
       }
     >
@@ -173,7 +194,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
               <GlossaryText
                 text={
                   diagnosisMatched
-                    ? 'Diagnosis Aligned: Right Acute Otitis Media (AOM)'
+                    ? `Diagnosis Aligned: ${caseFile.soap_ground_truth.diagnosis}`
                     : `Your Leading Call: ${leading?.condition ?? 'None'} · Confirmed: ${caseFile.soap_ground_truth.diagnosis}`
                 }
                 terms={caseFile.glossary_terms}

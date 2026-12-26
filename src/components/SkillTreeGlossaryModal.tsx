@@ -35,6 +35,8 @@ interface SkillTreeGlossaryModalProps {
   initialTab: 'skills' | 'roots';
   playerState: PlayerState;
   glossaryTerms: GlossaryTerm[];
+  activeCaseId?: string;
+  onSelectCase?: (caseId: string) => void;
   onClose: () => void;
   onChangeScaffoldingOverride: (override: ScaffoldingOverride) => void;
   onDirectorAction: (action: CaseDirectorRecommendation['suggestedActionType']) => void;
@@ -84,6 +86,8 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
   initialTab,
   playerState,
   glossaryTerms,
+  activeCaseId,
+  onSelectCase,
   onClose,
   onChangeScaffoldingOverride,
   onDirectorAction,
@@ -278,6 +282,25 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                     <p style={{ margin: '0.2rem 0 0', fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
                       <strong>New focus:</strong> {bp.newDimension}
                     </p>
+                    {bp.playable && onSelectCase && (
+                      <button
+                        type="button"
+                        className={`btn btn--sm ${
+                          activeCaseId === bp.id ? '' : 'btn--primary'
+                        }`}
+                        style={{ marginBlockStart: '0.45rem', alignSelf: 'flex-start' }}
+                        onClick={() => {
+                          onSelectCase(bp.id);
+                          onClose();
+                        }}
+                      >
+                        {activeCaseId === bp.id
+                          ? 'Replay Mission Fresh'
+                          : completed
+                            ? 'Replay Mission'
+                            : 'Play Mission →'}
+                      </button>
+                    )}
                   </article>
                 );
               })}

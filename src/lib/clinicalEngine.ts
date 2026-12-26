@@ -268,3 +268,31 @@ export function matchesOtitisMediaFreeform(text: string | undefined): boolean {
   );
 }
 
+/**
+ * Matches free-form diagnosis text against the active case's ground-truth diagnosis.
+ */
+export function matchesCaseDiagnosis(
+  caseId: string,
+  text: string | undefined,
+): boolean {
+  if (!text) return false;
+  if (caseId === 'pcp_001_otitis') {
+    return matchesOtitisMediaFreeform(text);
+  }
+  const low = text.toLowerCase();
+  if (caseId === 'pcp_002_strep') {
+    if (low.includes('viral') || low.includes('mono') || low.includes('abscess')) {
+      return false;
+    }
+    return (
+      low.includes('strep') ||
+      low.includes('streptococ') ||
+      low.includes('gas ') ||
+      low.includes('bacterial pharyng') ||
+      low.includes('pharyngitis') ||
+      low.includes('tonsillitis')
+    );
+  }
+  return false;
+}
+

@@ -3,6 +3,7 @@ import { ChevronDown, HelpCircle, Leaf, LogIn, LogOut, Save, Sparkles } from 'lu
 import type { User } from 'firebase/auth';
 import type { CaseFile } from '../types/rounds';
 import type { AiConfigStatus } from '../lib/aiChatClient';
+import { CASE_SHORT_LABELS, PLAYABLE_CASE_IDS } from '../data/caseRegistry';
 
 export type UiStageTier = 1 | 2 | 3;
 
@@ -31,6 +32,7 @@ interface TopLedgerStripProps {
   onOpenAiSettings: () => void;
   onOpenSkillTree: () => void;
   onOpenWalkthrough: () => void;
+  onSelectCase: (caseId: string) => void;
   onSaveAndReset: () => void;
 }
 
@@ -48,6 +50,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   onOpenAiSettings,
   onOpenSkillTree,
   onOpenWalkthrough,
+  onSelectCase,
   onSaveAndReset,
 }) => {
   const [mobileMetaOpen, setMobileMetaOpen] = useState(false);
@@ -143,8 +146,24 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
       {mobileMetaOpen && (
         <div id="mobile-case-drawer" className="mobile-case-drawer">
           <div className="mobile-case-drawer-row">
-            <span className="mobile-drawer-label">Setting</span>
-            <span className="entry-badge">Primary Care Clinic · Room 2</span>
+            <label htmlFor="mobile-case-select" className="mobile-drawer-label">
+              Mission / Case
+            </label>
+            <select
+              id="mobile-case-select"
+              className="stage-select case-switcher-select"
+              value={caseFile.case_id}
+              onChange={(e) => {
+                onSelectCase(e.target.value);
+                setMobileMetaOpen(false);
+              }}
+            >
+              {PLAYABLE_CASE_IDS.map((cid) => (
+                <option key={cid} value={cid}>
+                  {CASE_SHORT_LABELS[cid] ?? cid}
+                </option>
+              ))}
+            </select>
           </div>
           <div className="mobile-case-drawer-footer">
             <span className={`entry-badge ${isHandoff ? 'entry-badge--handoff' : ''}`}>
@@ -190,11 +209,25 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
 
       {/* Desktop Full Context Bar (> 900px) */}
       <div className="desktop-top-row">
-        {/* Left: Game Title + Stage Selector + Variable Case-Start Patient Identity */}
+        {/* Left: Game Title + Case Mission Switcher + Patient Identity */}
         <div className="top-strip-left">
           <h1 className="brand-headline">The Rounds • Clinical Rotations</h1>
           <div className="top-subline">
-            <span className="entry-badge">Primary Care Clinic · Room 2</span>
+            <label htmlFor="desktop-case-select" className="visually-hidden">
+              Select or replay clinical case
+            </label>
+            <select
+              id="desktop-case-select"
+              className="stage-select case-switcher-select"
+              value={caseFile.case_id}
+              onChange={(e) => onSelectCase(e.target.value)}
+            >
+              {PLAYABLE_CASE_IDS.map((cid) => (
+                <option key={cid} value={cid}>
+                  {CASE_SHORT_LABELS[cid] ?? cid}
+                </option>
+              ))}
+            </select>
             <span aria-hidden="true">•</span>
             <strong style={!patientIdentity.nameKnown ? { color: 'var(--ochre)' } : undefined}>
               {patientIdentity.nameDisplay}
