@@ -311,12 +311,27 @@ export function togglePinnedQuickTool(
   toolId: string,
 ): PlayerState {
   const exists = state.pinned_quick_tools.includes(toolId);
+  if (!exists && state.pinned_quick_tools.length >= 6) {
+    return state;
+  }
   const nextPinned = exists
     ? state.pinned_quick_tools.filter((id) => id !== toolId)
     : [...state.pinned_quick_tools, toolId];
   const nextState: PlayerState = {
     ...state,
     pinned_quick_tools: nextPinned,
+  };
+  savePlayerState(nextState);
+  return nextState;
+}
+
+export function addCustomOrderSet(
+  state: PlayerState,
+  orderSet: PlayerState['custom_order_sets'][number],
+): PlayerState {
+  const nextState: PlayerState = {
+    ...state,
+    custom_order_sets: [orderSet, ...state.custom_order_sets.slice(0, 9)],
   };
   savePlayerState(nextState);
   return nextState;

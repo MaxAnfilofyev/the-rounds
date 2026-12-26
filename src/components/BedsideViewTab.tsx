@@ -1,12 +1,7 @@
 import React, { useState } from 'react';
 import {
-  Activity,
   Check,
-  Eye,
-  HeartPulse,
   Search,
-  Stethoscope,
-  Thermometer,
   Volume2,
   VolumeX,
 } from 'lucide-react';
@@ -14,21 +9,20 @@ import type {
   CaseFile,
   ChartFinding,
   GlossaryTerm,
-  PlayerState,
-  ToolMasteryGate,
 } from '../types/rounds';
+import { UNIFIED_CATALOG } from '../data/catalogItems';
 import { auscultationSynth } from '../lib/auscultationAudio';
 import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
 import { GlossaryText } from './GlossaryText';
+import type { UiStageTier } from './TopLedgerStrip';
 
 interface BedsideViewTabProps {
   caseFile: CaseFile;
-  playerState: PlayerState;
+  uiStage: UiStageTier;
   measuredVitals: Record<string, string>;
   findings: ChartFinding[];
   spottedCues: string[];
   onToggleCue: (cueId: string) => void;
-  onSelectTool: (gate: ToolMasteryGate) => void;
   onRunWildGoose: (label: string, finding: string, minutes: number) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
@@ -44,12 +38,11 @@ const VITAL_SLOTS: { key: string; label: string }[] = [
 
 export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
   caseFile,
-  playerState,
+  uiStage,
   measuredVitals,
   findings,
   spottedCues,
   onToggleCue,
-  onSelectTool,
   onRunWildGoose,
   onSelectTerm,
 }) => {
@@ -58,7 +51,14 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
   const [customExamInput, setCustomExamInput] = useState('');
 
   const measuredCount = Object.keys(measuredVitals).length;
-  const completedToolIds = new Set(findings.map((f) => f.toolId));
+
+  // Bedside View shows physical exams & wild goose findings (labs/imaging live in Stage 2+ Labs tab)
+  const labImagingIds = new Set(
+    UNIFIED_CATALOG.filter((i) => i.category === 'labs' || i.category === 'imaging').map(
+      (i) => i.id,
+    ),
+  );
+  const bedsideFindings = findings.filter((f) => !labImagingIds.has(f.toolId));
 
   const handleToggleAudio = (preset: string) => {
     const playing = auscultationSynth.play(preset, () => setActiveAudio(null));
@@ -77,25 +77,10 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
     setCustomExamInput('');
   };
 
-  const getToolIcon = (toolId: string) => {
-    switch (toolId) {
-      case 'vitals_temp':
-        return <Thermometer size={16} aria-hidden="true" />;
-      case 'vitals_bp':
-        return <HeartPulse size={16} aria-hidden="true" />;
-      case 'otoscope':
-        return <Eye size={16} aria-hidden="true" />;
-      case 'stethoscope':
-        return <Stethoscope size={16} aria-hidden="true" />;
-      default:
-        return <Activity size={16} aria-hidden="true" />;
-    }
-  };
-
   return (
     <div>
       <div className="bedside-grid">
-        {/* Left Column: Unlabelled Patient Visual + Bedside Observation Cues */}
+        {/* Left Column: Unlabelled Patient Visual + Observation Cues */}
         <div>
           <p className="section-kicker">Bedside Observation · Unlabelled Scene</p>
           <figure className="patient-figure">
@@ -106,7 +91,7 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
               />
             )}
             <figcaption>
-              <span>Observe posture, expression, and subtle cues before reaching for tools.</span>
+              <span>Spot subtle posture &amp; facial clues before equipping tools.</span>
               <span className="meta-chip meta-chip--mono">
                 {spottedCues.length}/{caseFile.sensory_media.bedside_cues.length} noted
               </span>
@@ -114,7 +99,7 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
           </figure>
 
           <div className="cue-checklist">
-            <p className="section-kicker">Log Your Visual Observations</p>
+            <p className="section-kicker">Log Visual Observations</p>
             <div className="cue-buttons">
               {caseFile.sensory_media.bedside_cues.map((cue) => {
                 const active = spottedCues.includes(cue.id);
@@ -126,18 +111,18 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                     aria-pressed={active}
                     onClick={() => onToggleCue(cue.id)}
                   >
-                    {active && <Check size={14} aria-hidden="true" />}
+                    {active && <Check size={13} aria-hidden="true" />}
                     <span>{cue.label}</span>
                   </button>
                 );
               })}
             </div>
             {spottedCues.length > 0 && (
-              <ul className="soap-list" style={{ marginBlockStart: '0.65rem' }}>
+              <ul className="soap-list" style={{ marginBlockStart: '0.55rem' }}>
                 {caseFile.sensory_media.bedside_cues
                   .filter((c) => spottedCues.includes(c.id))
                   .map((c) => (
-                    <li key={c.id} style={{ fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+                    <li key={c.id} style={{ fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
                       <GlossaryText
                         text={c.clinical_note}
                         terms={caseFile.glossary_terms}
@@ -150,7 +135,7 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
           </div>
         </div>
 
-        {/* Right Column: Blank Fresh-Intake Vitals + Stage 1 Starter Tray */}
+        {/* Right Column: Blank Fresh-Intake Vitals Folio + Hotbar Callout */}
         <div>
           <div className="vitals-panel">
             <div className="vitals-header">
@@ -158,10 +143,10 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                 <p className="section-kicker" style={{ margin: 0 }}>
                   Live Chart Vitals · Fresh Intake
                 </p>
-                <p style={{ margin: '0.1rem 0 0', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                <p style={{ margin: '0.1rem 0 0', fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
                   {measuredCount === 0
-                    ? 'Blank intake sheet — measure vitals manually below.'
-                    : `${measuredCount} of ${VITAL_SLOTS.length} vitals recorded in chart.`}
+                    ? 'Blank intake sheet — equip Thermometer or BP / Wt from the Bottom Dock.'
+                    : `${measuredCount} of ${VITAL_SLOTS.length} vitals recorded on chart.`}
                 </p>
               </div>
               <span
@@ -200,73 +185,59 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
             </div>
           </div>
 
-          <div className="starter-tray">
-            <p className="section-kicker">Stage 1 Starter Tray · Solo Hands-On</p>
-            <p style={{ margin: '0.1rem 0 0', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-              Perform checks directly with micro-step placement prompts. Skills unlock delegation after rationale passes.
-            </p>
+          <div className="dock-callout-hint">
+            <span className="kbd-key" aria-hidden="true">
+              1
+            </span>
+            <span>
+              {uiStage === 1 ? (
+                <>
+                  Click any slot in the <strong>Bottom Hotbar</strong> below—or press keys{' '}
+                  <strong>1–5</strong>—to perform bedside checks with micro-step placement.
+                </>
+              ) : (
+                <>
+                  Press keys <strong>1–6</strong> for your Pinned Quick Bar, or open{' '}
+                  <strong>All Exams, Labs &amp; Rx</strong> in the Bottom Dock.
+                </>
+              )}
+            </span>
+          </div>
 
-            <div className="tool-list">
-              {caseFile.tool_mastery_gates.map((gate) => {
-                const isDone = completedToolIds.has(gate.tool_id);
-                const skill = playerState.skills[gate.tool_id];
-                const needsRefresher = Boolean(skill?.refresher_reason);
-                const effLevel = skill?.effective_level ?? 1;
-                const isMastered = skill?.delegation_unlocked;
-
-                return (
-                  <div
-                    key={gate.tool_id}
-                    className={`tool-row ${
-                      isDone
-                        ? 'tool-row--done'
-                        : needsRefresher
-                          ? 'tool-row--refresher'
-                          : ''
-                    }`}
-                  >
-                    <div className="tool-meta">
-                      <div className="tool-title-line">
-                        {getToolIcon(gate.tool_id)}
-                        <span className="tool-name">{gate.label}</span>
-                        <span
-                          className={`skill-level-pill ${
-                            needsRefresher
-                              ? 'skill-level-pill--refresher'
-                              : isMastered
-                                ? 'skill-level-pill--mastered'
-                                : ''
-                          }`}
-                        >
-                          {needsRefresher
-                            ? 'Refresher'
-                            : isMastered
-                              ? 'L3 Mastered'
-                              : `L${effLevel} ${effLevel === 1 ? 'Guided' : 'Justify'}`}
-                        </span>
-                      </div>
-                      <span className="tool-sub">
-                        {isDone
-                          ? gate.finding_summary
-                          : `~${gate.time_cost_minutes} sim min · ${
-                              needsRefresher
-                                ? '1-question Attending refresher active'
-                                : 'Manual bedside check'
-                            }`}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      className={`btn btn--sm ${isDone ? '' : 'btn--primary'}`}
-                      onClick={() => onSelectTool(gate)}
-                    >
-                      {isDone ? 'Re-inspect' : 'Perform'}
-                    </button>
-                  </div>
-                );
-              })}
+          {/* Open-Ended Wild Goose Checks tucked cleanly here */}
+          <div className="wild-goose-box">
+            <p className="section-kicker">Open-Ended Exam · Inspect Any Other System</p>
+            <div className="wild-goose-row">
+              {caseFile.wild_goose_options.map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  className="btn btn--sm"
+                  onClick={() => onRunWildGoose(opt.label, opt.finding, opt.time_cost_minutes)}
+                >
+                  {opt.label} ({opt.time_cost_minutes}m)
+                </button>
+              ))}
             </div>
+
+            <form className="inline-form-row" onSubmit={handleCustomWildGoose}>
+              <label htmlFor="custom-bedside-check" className="visually-hidden">
+                Inspect another body area
+              </label>
+              <input
+                id="custom-bedside-check"
+                type="text"
+                className="text-input"
+                style={{ flex: '1 1 170px' }}
+                placeholder="Inspect any other area (1m)…"
+                value={customExamInput}
+                onChange={(e) => setCustomExamInput(e.target.value)}
+              />
+              <button type="submit" className="btn btn--sm">
+                <Search size={13} aria-hidden="true" />
+                <span>Inspect</span>
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -278,12 +249,12 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
           Recorded Exams &amp; Sensory Clues
         </h2>
 
-        {findings.length === 0 ? (
+        {bedsideFindings.length === 0 ? (
           <div className="catalog-locked-card">
-            No physical exams recorded yet. Start with any tool in your Starter Tray above to populate Leo&apos;s fresh-intake chart.
+            No physical exams recorded yet. Equip a tool from your Bottom Hotbar to start populating Leo&apos;s fresh-intake chart.
           </div>
         ) : (
-          findings.map((finding) => (
+          bedsideFindings.map((finding) => (
             <article
               key={`${finding.toolId}-${finding.measuredAtMin}`}
               className={`finding-card ${
@@ -312,7 +283,7 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                 </span>
               </div>
 
-              <p style={{ margin: '0.2rem 0 0', fontSize: '0.88rem', color: 'var(--ink)' }}>
+              <p style={{ margin: '0.2rem 0 0', fontSize: '0.86rem', color: 'var(--ink)' }}>
                 <GlossaryText
                   text={finding.detail}
                   terms={caseFile.glossary_terms}
@@ -359,7 +330,7 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                     </figure>
                   </div>
 
-                  <div style={{ marginBlockStart: '0.65rem' }}>
+                  <div style={{ marginBlockStart: '0.6rem' }}>
                     <button
                       type="button"
                       className="btn btn--sm"
@@ -383,11 +354,11 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                       const isBaselinePlaying = activeAudio === zone.baseline_comparison;
                       return (
                         <div key={zoneKey} className="audio-zone-card">
-                          <div style={{ fontWeight: 700, fontSize: '0.84rem' }}>{zone.label}</div>
+                          <div style={{ fontWeight: 700, fontSize: '0.82rem' }}>{zone.label}</div>
                           <p
                             style={{
-                              margin: '0.25rem 0 0',
-                              fontSize: '0.78rem',
+                              margin: '0.2rem 0 0',
+                              fontSize: '0.76rem',
                               color: 'var(--ink-muted)',
                             }}
                           >
@@ -403,9 +374,9 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                               aria-pressed={isPatientPlaying}
                             >
                               {isPatientPlaying ? (
-                                <VolumeX size={14} aria-hidden="true" />
+                                <VolumeX size={13} aria-hidden="true" />
                               ) : (
-                                <Volume2 size={14} aria-hidden="true" />
+                                <Volume2 size={13} aria-hidden="true" />
                               )}
                               <span>{isPatientPlaying ? 'Stop Patient' : 'Play Patient'}</span>
                             </button>
@@ -417,9 +388,9 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
                               aria-pressed={isBaselinePlaying}
                             >
                               {isBaselinePlaying ? (
-                                <VolumeX size={14} aria-hidden="true" />
+                                <VolumeX size={13} aria-hidden="true" />
                               ) : (
-                                <Volume2 size={14} aria-hidden="true" />
+                                <Volume2 size={13} aria-hidden="true" />
                               )}
                               <span>
                                 {isBaselinePlaying ? 'Stop Baseline' : 'Normal Baseline'}
@@ -436,45 +407,6 @@ export const BedsideViewTab: React.FC<BedsideViewTabProps> = ({
           ))
         )}
       </section>
-
-      {/* Open-Ended Wild Goose Chases */}
-      <div className="wild-goose-box">
-        <p className="section-kicker">Open-Ended Exam · Inspect Any Other System</p>
-        <p style={{ margin: '0.1rem 0 0', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
-          Nothing is artificially locked out—you may inspect any body system, though tangential checks still spend 1–2 simulated minutes.
-        </p>
-        <div className="wild-goose-row">
-          {caseFile.wild_goose_options.map((opt) => (
-            <button
-              key={opt.id}
-              type="button"
-              className="btn btn--sm"
-              onClick={() => onRunWildGoose(opt.label, opt.finding, opt.time_cost_minutes)}
-            >
-              {opt.label} ({opt.time_cost_minutes}m)
-            </button>
-          ))}
-        </div>
-
-        <form className="inline-form-row" onSubmit={handleCustomWildGoose}>
-          <label htmlFor="custom-bedside-check" className="visually-hidden">
-            Inspect another body area
-          </label>
-          <input
-            id="custom-bedside-check"
-            type="text"
-            className="text-input"
-            style={{ flex: '1 1 220px' }}
-            placeholder="Or inspect any other area (e.g., check skin on back, check lymph nodes)..."
-            value={customExamInput}
-            onChange={(e) => setCustomExamInput(e.target.value)}
-          />
-          <button type="submit" className="btn btn--sm">
-            <Search size={14} aria-hidden="true" />
-            <span>Inspect (1m)</span>
-          </button>
-        </form>
-      </div>
     </div>
   );
 };

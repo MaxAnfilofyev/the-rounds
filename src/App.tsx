@@ -1,17 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
-  BookOpen,
-  ClipboardList,
-  Clock,
   FileText,
-  Layers,
+  FlaskConical,
   MessageSquare,
-  RotateCcw,
   Stethoscope,
+  TrendingUp,
   X,
 } from 'lucide-react';
 import case001Data from './data/cases/pcp_001_otitis.json';
+import {
+  TEAM_DELEGATION_ROSTER,
+  UNIFIED_CATALOG,
+  type CatalogItem,
+  type TeamMemberChip,
+} from './data/catalogItems';
 import type {
   AttendingMessage,
   CaseContact,
@@ -19,11 +22,13 @@ import type {
   ChartFinding,
   ChatMessage,
   GlossaryTerm,
+  OrderSetDefinition,
   PlayerState,
   SoapDraft,
   ToolMasteryGate,
 } from './types/rounds';
 import {
+  addCustomOrderSet,
   flagSkillForRefresher,
   loadPlayerState,
   logGlossaryTerm,
@@ -37,11 +42,15 @@ import {
   resolveContactReply,
 } from './lib/clinicalEngine';
 import { auscultationSynth } from './lib/auscultationAudio';
+import { TopLedgerStrip, type UiStageTier } from './components/TopLedgerStrip';
 import { BedsideViewTab } from './components/BedsideViewTab';
 import { CommsPeopleTab } from './components/CommsPeopleTab';
-import { OrderSetsTab } from './components/OrderSetsTab';
+import { LabsImagingTab } from './components/LabsImagingTab';
+import { PriorRecordTab } from './components/PriorRecordTab';
 import { SoapNoteTab } from './components/SoapNoteTab';
 import { SocraticAttendingPane } from './components/SocraticAttendingPane';
+import { HybridBottomDock } from './components/HybridBottomDock';
+import { CatalogChestModal } from './components/CatalogChestModal';
 import { ToolExecutionModal } from './components/ToolExecutionModal';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
@@ -49,7 +58,7 @@ import { ModalDialog } from './components/ModalDialog';
 
 const CASE_FILE = case001Data as unknown as CaseFile;
 
-type EhrTabId = 'bedside' | 'comms' | 'orders' | 'soap';
+type EhrTabId = 'bedside' | 'comms' | 'labs' | 'trends' | 'soap';
 
 function buildInitialThreads(caseFile: CaseFile): Record<string, ChatMessage[]> {
   const initial: Record<string, ChatMessage[]> = {};
@@ -91,7 +100,7 @@ function buildInitialAttendingMessages(): AttendingMessage[] {
       sender: 'attending',
       tag: 'socratic',
       timestamp: '09:00',
-      text: "Good morning, Marina. Room 2 is a fresh intake—Chloe's triage thermometer died before she went off shift, so the vital signs sheet is completely blank. Start by looking closely at Leo in Bedside View and checking who is available in Comms & People. What's the first objective clue you want on the chart?",
+      text: "Good morning, Marina. Room 2 is a fresh intake—Chloe's triage thermometer died before she went off shift, so the vital signs sheet is completely blank. Use your Bottom Hotbar (keys 1–5) to run bedside checks and check Comms & People for Leo's story. What's the first clue you want on the chart?",
     },
   ];
 }
@@ -106,8 +115,12 @@ function formatSimTime(minutesElapsed: number): string {
 export function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
 
-  // EHR Workspace Tabs
+  // Progressive disclosure tier (defaults to Case #1 Stage 1 PCP Solo)
+  const [uiStage, setUiStage] = useState<UiStageTier>(1);
+
+  // Center Stage Tabs & Collapsible Attending Rail
   const [activeTab, setActiveTab] = useState<EhrTabId>('bedside');
+  const [railCollapsed, setRailCollapsed] = useState(false);
 
   // Fresh Intake Blank Case State
   const [minutesUsed, setMinutesUsed] = useState(0);
@@ -133,7 +146,12 @@ export function App() {
     () => buildInitialAttendingMessages(),
   );
 
-  // Active Tool Modal, Glossaries, Skill Tree, Second-Opinion Nudge & Debrief
+  // Bottom Dock Overlays & Stage 3-4 Delegation State
+  const [catalogChestOpen, setCatalogChestOpen] = useState(false);
+  const [orderSetsOpen, setOrderSetsOpen] = useState(false);
+  const [activeDelegateId, setActiveDelegateId] = useState<string | null>(null);
+
+  // Active Tool Modal, Glossary Popover, Skill Tree Modal, Second-Opinion & Debrief
   const [activeToolGate, setActiveToolGate] = useState<ToolMasteryGate | null>(null);
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [drawerState, setDrawerState] = useState<{
@@ -150,22 +168,42 @@ export function App() {
     };
   }, []);
 
-  const appendAttending = (
-    text: string,
-    tag: AttendingMessage['tag'] = 'socratic',
-    elapsed = minutesUsed,
-  ) => {
-    setAttendingMessages((prev) => [
-      ...prev,
-      {
-        id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        sender: 'attending',
-        tag,
-        text,
-        timestamp: formatSimTime(elapsed),
-      },
-    ]);
+  // Keep active tab valid when switching down progressive disclosure tiers
+  const handleChangeUiStage = (nextStage: UiStageTier) => {
+    setUiStage(nextStage);
+    if (nextStage === 1) {
+      setOrderSetsOpen(false);
+      setActiveDelegateId(null);
+      if (activeTab === 'labs' || activeTab === 'trends') {
+        setActiveTab('bedside');
+      }
+    } else if (nextStage === 2) {
+      setActiveDelegateId(null);
+      if (activeTab === 'trends') {
+        setActiveTab('bedside');
+      }
+    }
   };
+
+  const appendAttending = useCallback(
+    (
+      text: string,
+      tag: AttendingMessage['tag'] = 'socratic',
+      elapsed?: number,
+    ) => {
+      setAttendingMessages((prev) => [
+        ...prev,
+        {
+          id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          sender: 'attending',
+          tag,
+          text,
+          timestamp: formatSimTime(elapsed ?? minutesUsed),
+        },
+      ]);
+    },
+    [minutesUsed],
+  );
 
   const handleSelectGlossaryTerm = (term: GlossaryTerm) => {
     setActiveGlossaryTerm(term);
@@ -231,6 +269,150 @@ export function App() {
     setActiveToolGate(null);
   };
 
+  // Unified handler for clicking or key-pressing any Minecraft Hotbar / Catalog Chest item
+  const handleActivateCatalogItem = useCallback(
+    (item: CatalogItem) => {
+      // 1. Core Stage 1 bedside tool -> open micro-step / mastery gate modal
+      const gate = CASE_FILE.tool_mastery_gates.find((g) => g.tool_id === item.id);
+      if (gate) {
+        setActiveTab('bedside');
+        setActiveToolGate(gate);
+        return;
+      }
+
+      // 2. Rx formulary item -> toggle in SOAP Plan and focus SOAP
+      if (item.category === 'rx' && item.rxId) {
+        setSoapDraft((prev) => {
+          const exists = prev.selectedRxIds.includes(item.rxId!);
+          return {
+            ...prev,
+            planCategory: prev.planCategory || 'medication',
+            selectedRxIds: exists
+              ? prev.selectedRxIds
+              : [...prev.selectedRxIds, item.rxId!],
+          };
+        });
+        setActiveTab('soap');
+        appendAttending(
+          `Queued ${item.label} in your SOAP Plan. Make sure NKDA and Leo's weight (24.0 kg) are confirmed before signing.`,
+          'guidance',
+          minutesUsed,
+        );
+        return;
+      }
+
+      // 3. Stage 2+ Lab or Imaging order -> record result in Labs & Imaging tab
+      if (item.orderResult) {
+        const alreadyOrdered = findings.some((f) => f.toolId === item.id);
+        const nextMin = alreadyOrdered ? minutesUsed : minutesUsed + item.timeCostMinutes;
+        setMinutesUsed(nextMin);
+        if (!alreadyOrdered) {
+          setFindings((prev) => [
+            {
+              toolId: item.id,
+              label: item.label,
+              summary: item.orderResult!.summary,
+              detail: item.orderResult!.detail,
+              status: item.orderResult!.status,
+              measuredAtMin: nextMin,
+            },
+            ...prev,
+          ]);
+        }
+        if (uiStage >= 2) setActiveTab('labs');
+        appendAttending(
+          `${item.label} resulted (${item.orderResult.summary}). Ask yourself: did that order shift your differential compared to bedside otoscopy?`,
+          'socratic',
+          nextMin,
+        );
+      }
+    },
+    [appendAttending, findings, minutesUsed, uiStage],
+  );
+
+  const handleRunOrderSet = (name: string, itemIds: string[], timeCost: number) => {
+    const nextMin = minutesUsed + timeCost;
+    setMinutesUsed(nextMin);
+
+    const addedLabels: string[] = [];
+    const newVitals: Record<string, string> = {};
+    const newFindings: ChartFinding[] = [];
+    const newRxIds: string[] = [];
+
+    for (const id of itemIds) {
+      const gate = CASE_FILE.tool_mastery_gates.find((g) => g.tool_id === id);
+      if (gate) {
+        if (gate.vital_keys) {
+          for (const vk of gate.vital_keys) {
+            if (CASE_FILE.patient.vitals[vk]) newVitals[vk] = CASE_FILE.patient.vitals[vk];
+          }
+        }
+        if (!findings.some((f) => f.toolId === gate.tool_id)) {
+          newFindings.push({
+            toolId: gate.tool_id,
+            label: gate.label,
+            summary: gate.finding_summary,
+            detail: gate.finding_detail,
+            status: gate.status,
+            measuredAtMin: nextMin,
+          });
+          addedLabels.push(gate.label);
+        }
+      } else {
+        const cat = UNIFIED_CATALOG.find((c) => c.id === id);
+        if (cat?.rxId) {
+          newRxIds.push(cat.rxId);
+          addedLabels.push(cat.shortLabel);
+        } else if (cat?.orderResult && !findings.some((f) => f.toolId === cat.id)) {
+          newFindings.push({
+            toolId: cat.id,
+            label: cat.label,
+            summary: cat.orderResult.summary,
+            detail: cat.orderResult.detail,
+            status: cat.orderResult.status,
+            measuredAtMin: nextMin,
+          });
+          addedLabels.push(cat.shortLabel);
+        }
+      }
+    }
+
+    if (Object.keys(newVitals).length) {
+      setMeasuredVitals((prev) => ({ ...prev, ...newVitals }));
+    }
+    if (newFindings.length) {
+      setFindings((prev) => [...newFindings, ...prev]);
+    }
+    if (newRxIds.length) {
+      setSoapDraft((prev) => ({
+        ...prev,
+        planCategory: prev.planCategory || 'medication',
+        selectedRxIds: Array.from(new Set([...prev.selectedRxIds, ...newRxIds])),
+      }));
+    }
+
+    setOrderSetsOpen(false);
+    appendAttending(
+      `Executed CPOE Order Set "${name}" (+${timeCost}m): ${
+        addedLabels.length ? addedLabels.join(', ') : 'all items already on chart'
+      }. Review every line carefully—bundled orders save time only when every item fits the patient.`,
+      'guidance',
+      nextMin,
+    );
+  };
+
+  const handleSelectDelegate = (member: TeamMemberChip) => {
+    const nextId = activeDelegateId === member.id ? null : member.id;
+    setActiveDelegateId(nextId);
+    if (nextId) {
+      appendAttending(
+        `${member.name} (${member.availabilityLabel}): ${member.caveat}`,
+        member.availability === 'notes_only' ? 'refresher' : 'guidance',
+        minutesUsed,
+      );
+    }
+  };
+
   const handleRunWildGoose = (label: string, findingText: string, costMinutes: number) => {
     const nextMin = minutesUsed + costMinutes;
     setMinutesUsed(nextMin);
@@ -247,7 +429,7 @@ export function App() {
       ...prev,
     ]);
     appendAttending(
-      `You checked ${label} (+${costMinutes}m)—completely normal. In a busy clinic, notice how tangential checks nibble at your visit budget without shifting the differential.`,
+      `You checked ${label} (+${costMinutes}m)—completely normal. Notice how tangential checks gently consume visit minutes without shifting the differential.`,
       'socratic',
       nextMin,
     );
@@ -305,7 +487,7 @@ export function App() {
 
     if (contact.availability === 'text_page') {
       setIsPaging(true);
-      window.setTimeout(deliverReply, 700);
+      window.setTimeout(deliverReply, 650);
     } else {
       deliverReply();
     }
@@ -344,10 +526,6 @@ export function App() {
       checkedCuesCount: spottedCues.length,
     });
     appendAttending(reply, 'socratic', minutesUsed);
-  };
-
-  const handleRequestNudge = () => {
-    handleAskAttending('Can you nudge me on what to focus on next?');
   };
 
   const finalizeAndOpenDebrief = (skippedTools: string[]) => {
@@ -392,7 +570,7 @@ export function App() {
 
     if (skippedTools.length > 0) {
       appendAttending(
-        `Before we wrap up: you finalized without performing ${skippedTools.join(' and ')}. I placed a quick 1-question refresher flag on ${skippedTools[0]}—no rank lost, just a quick calibration next time.`,
+        `Before we wrap up: you finalized without performing ${skippedTools.join(' and ')}. I placed a gentle 1-question refresher flag on ${skippedTools[0]}—no rank lost, just a quick calibration next time.`,
         'refresher',
         minutesUsed,
       );
@@ -441,6 +619,7 @@ export function App() {
     setReadTriageNote(false);
     setMissedCriticalTools([]);
     setDebriefOpen(false);
+    setOrderSetsOpen(false);
     setActiveTab('bedside');
   };
 
@@ -453,101 +632,72 @@ export function App() {
       ),
     );
     appendAttending(
-      `Quick heads-up: I placed a clinical refresher flag on ${skillId} so you can test the 1-question explain-to-unlock loop in Bedside View.`,
+      `Quick heads-up: I placed a clinical refresher flag on ${skillId}. Notice the Top Strip decay pill lit up in ochre—click the hotbar slot to test the 1-question refresher.`,
       'refresher',
       minutesUsed,
     );
   };
 
-  const handleResetPlayerState = () => {
-    setPlayerState(resetPlayerState());
-    setActiveGlossaryTerm(null);
-  };
-
-  const overSoftBudget = minutesUsed > CASE_FILE.budget.time_minutes;
   const activeRefresherCount = Object.values(playerState.skills).filter(
     (s) => Boolean(s.refresher_reason),
   ).length;
 
+  const activeContact =
+    CASE_FILE.contacts.find((c) => c.id === activeContactId) ?? CASE_FILE.contacts[0];
+  const anchorContext =
+    activeTab === 'bedside'
+      ? `Bedside · ${Object.keys(measuredVitals).length}/6 vitals`
+      : activeTab === 'comms'
+        ? `Comms · ${activeContact.name}`
+        : activeTab === 'labs'
+          ? 'Labs & Imaging'
+          : activeTab === 'trends'
+            ? 'Prior Record · Handoff'
+            : `SOAP Note · ${soapDraft.differentials.filter((d) => d.status === 'active').length} active dx`;
+
+  const completedIds = new Set(findings.map((f) => f.toolId));
+  const labImagingCount = findings.filter((f) =>
+    UNIFIED_CATALOG.some(
+      (c) => c.id === f.toolId && (c.category === 'labs' || c.category === 'imaging'),
+    ),
+  ).length;
+  const showSecondOpinionInRail =
+    activeTab === 'soap' &&
+    (!completedIds.has('otoscope') || !completedIds.has('vitals_temp'));
+  const activeDelegate =
+    TEAM_DELEGATION_ROSTER.find((m) => m.id === activeDelegateId) ?? null;
+
   return (
-    <div className="rounds-shell">
+    <div className="rounds-viewport">
       <a href="#ehr-main" className="skip-link visually-hidden">
         Skip to patient chart
       </a>
 
-      {/* Calm Botanical Print-Journal Masthead */}
-      <header className="masthead">
-        <div className="masthead-brand">
-          <h1 className="brand-title">The Rounds</h1>
-          <span className="brand-tagline">
-            From bedside observation to clinical judgment.
-          </span>
-        </div>
+      {/* ZONE 1: Slim Top Strip (Context, Budget & Ledger Chrome) */}
+      <TopLedgerStrip
+        caseFile={CASE_FILE}
+        uiStage={uiStage}
+        onChangeUiStage={handleChangeUiStage}
+        minutesUsed={minutesUsed}
+        glossaryCount={playerState.pocket_glossary.length}
+        activeRefresherCount={activeRefresherCount}
+        onOpenGlossary={() => setDrawerState({ open: true, tab: 'glossary' })}
+        onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
+        onResetCase={handleRestartCase}
+      />
 
-        <div className="masthead-meta" aria-label="Session status">
-          <span className="meta-chip">
-            Stage 1 · Primary Care (Solo)
-          </span>
-          <span
-            className={`meta-chip meta-chip--mono ${
-              overSoftBudget ? 'meta-chip--warn' : 'meta-chip--jade'
-            }`}
-            title="Soft simulated visit budget — never a stress countdown"
-          >
-            <Clock size={14} aria-hidden="true" />
-            <span>
-              {minutesUsed} / {CASE_FILE.budget.time_minutes} min
-            </span>
-          </span>
-          {activeRefresherCount > 0 && (
-            <span className="meta-chip meta-chip--warn">
-              {activeRefresherCount} Refresher Active
-            </span>
-          )}
-        </div>
-
-        <div className="masthead-actions">
-          <button
-            type="button"
-            className="btn btn--sm"
-            onClick={() => setDrawerState({ open: true, tab: 'skills' })}
-          >
-            <Layers size={14} aria-hidden="true" />
-            <span>Skill Tree</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn--sm"
-            onClick={() => setDrawerState({ open: true, tab: 'glossary' })}
-          >
-            <BookOpen size={14} aria-hidden="true" />
-            <span>Glossary ({playerState.pocket_glossary.length})</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn--sm btn--ghost"
-            onClick={handleRestartCase}
-            title="Reset Case #1 chart to blank fresh intake"
-          >
-            <RotateCcw size={14} aria-hidden="true" />
-            <span>Reset Case</span>
-          </button>
-        </div>
-      </header>
-
-      {/* Two-Pane Clinical Layout: Left Digital Case Folder (EHR) + Right Socratic Attending */}
-      <div className="workspace-grid">
+      {/* ZONE 2 & ZONE 3: Center EHR Stage + Collapsible Right Attending Rail */}
+      <div
+        className={`stage-body ${railCollapsed ? 'stage-body--rail-collapsed' : ''}`}
+      >
         <main id="ehr-main" className="folio-pane" tabIndex={-1}>
-          {/* Patient Chart Banner */}
-          <div className="case-banner">
+          {/* Compact Patient Header Strip */}
+          <div className="chart-header">
             <div>
-              <div className="case-banner-title-row">
-                <h2 className="case-patient-name">
-                  {CASE_FILE.patient.name}
-                </h2>
+              <div className="chart-patient-line">
+                <h2 className="case-patient-name">{CASE_FILE.patient.name}</h2>
                 <span className="case-demographics">
-                  {CASE_FILE.patient.age}y ({CASE_FILE.patient.pronouns}) · Case #1 ·{' '}
-                  {CASE_FILE.case_id}
+                  {CASE_FILE.patient.age}y ({CASE_FILE.patient.pronouns}) · {CASE_FILE.case_id}
                 </span>
               </div>
               <p className="case-chief-complaint">
@@ -555,13 +705,35 @@ export function App() {
               </p>
             </div>
 
-            <div className="case-entry-badge">
-              <span className="entry-tag">Entry: fresh_intake</span>
-              <span className="entry-sub">{CASE_FILE.subtitle}</span>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+              <span
+                className={`meta-chip meta-chip--mono ${
+                  measuredVitals.temp ? 'meta-chip--warn' : ''
+                }`}
+              >
+                T: {measuredVitals.temp ? '38.6°C' : '—'}
+              </span>
+              <span
+                className={`meta-chip meta-chip--mono ${
+                  measuredVitals.bp ? 'meta-chip--jade' : ''
+                }`}
+              >
+                BP: {measuredVitals.bp ? '98/62' : '—'}
+              </span>
+              <span
+                className={`meta-chip meta-chip--mono ${
+                  measuredVitals.weight ? 'meta-chip--jade' : ''
+                }`}
+              >
+                Wt: {measuredVitals.weight ?? '—'}
+              </span>
             </div>
           </div>
 
-          {/* EHR Tab Navigation */}
+          {/* Progressive Disclosure Chart Tabs:
+              Stage 1: Bedside, Comms, SOAP
+              Stage 2: + Labs & Imaging
+              Stage 3-4: + Trends / Handoff (Prior Record) */}
           <div className="ehr-tablist" role="tablist" aria-label="Digital Case Folder">
             <button
               id="tab-bedside"
@@ -572,9 +744,9 @@ export function App() {
               aria-controls="panel-bedside"
               onClick={() => setActiveTab('bedside')}
             >
-              <Stethoscope size={15} aria-hidden="true" />
-              <span>Bedside View</span>
-              <span className="tab-count">{findings.length}</span>
+              <Stethoscope size={14} aria-hidden="true" />
+              <span>Bedside</span>
+              <span className="tab-count">{findings.length - labImagingCount}</span>
             </button>
 
             <button
@@ -586,23 +758,41 @@ export function App() {
               aria-controls="panel-comms"
               onClick={() => setActiveTab('comms')}
             >
-              <MessageSquare size={15} aria-hidden="true" />
+              <MessageSquare size={14} aria-hidden="true" />
               <span>Comms &amp; People</span>
               <span className="tab-count">{CASE_FILE.contacts.length}</span>
             </button>
 
-            <button
-              id="tab-orders"
-              role="tab"
-              type="button"
-              className="ehr-tab"
-              aria-selected={activeTab === 'orders'}
-              aria-controls="panel-orders"
-              onClick={() => setActiveTab('orders')}
-            >
-              <ClipboardList size={15} aria-hidden="true" />
-              <span>Order Sets / CPOE</span>
-            </button>
+            {uiStage >= 2 && (
+              <button
+                id="tab-labs"
+                role="tab"
+                type="button"
+                className="ehr-tab"
+                aria-selected={activeTab === 'labs'}
+                aria-controls="panel-labs"
+                onClick={() => setActiveTab('labs')}
+              >
+                <FlaskConical size={14} aria-hidden="true" />
+                <span>Labs &amp; Imaging</span>
+                <span className="tab-count">{labImagingCount}</span>
+              </button>
+            )}
+
+            {uiStage >= 3 && (
+              <button
+                id="tab-trends"
+                role="tab"
+                type="button"
+                className="ehr-tab"
+                aria-selected={activeTab === 'trends'}
+                aria-controls="panel-trends"
+                onClick={() => setActiveTab('trends')}
+              >
+                <TrendingUp size={14} aria-hidden="true" />
+                <span>Trends / Handoff</span>
+              </button>
+            )}
 
             <button
               id="tab-soap"
@@ -613,7 +803,7 @@ export function App() {
               aria-controls="panel-soap"
               onClick={() => setActiveTab('soap')}
             >
-              <FileText size={15} aria-hidden="true" />
+              <FileText size={14} aria-hidden="true" />
               <span>SOAP Note</span>
               <span className="tab-count">
                 {soapDraft.differentials.filter((d) => d.status === 'active').length}
@@ -621,7 +811,7 @@ export function App() {
             </button>
           </div>
 
-          {/* Active EHR Tab Panel */}
+          {/* Active Center Stage Panel */}
           <div
             id={`panel-${activeTab}`}
             role="tabpanel"
@@ -631,12 +821,11 @@ export function App() {
             {activeTab === 'bedside' && (
               <BedsideViewTab
                 caseFile={CASE_FILE}
-                playerState={playerState}
+                uiStage={uiStage}
                 measuredVitals={measuredVitals}
                 findings={findings}
                 spottedCues={spottedCues}
                 onToggleCue={handleToggleCue}
-                onSelectTool={(gate) => setActiveToolGate(gate)}
                 onRunWildGoose={handleRunWildGoose}
                 onSelectTerm={handleSelectGlossaryTerm}
               />
@@ -656,18 +845,20 @@ export function App() {
               />
             )}
 
-            {activeTab === 'orders' && (
-              <OrderSetsTab
+            {activeTab === 'labs' && uiStage >= 2 && (
+              <LabsImagingTab
                 caseFile={CASE_FILE}
-                playerState={playerState}
-                onTogglePinTool={(toolId) =>
-                  setPlayerState((prev) => togglePinnedQuickTool(prev, toolId))
-                }
-                onSelectTool={(gate) => {
-                  setActiveTab('bedside');
-                  setActiveToolGate(gate);
-                }}
-                onJumpToSoapPlan={() => setActiveTab('soap')}
+                findings={findings}
+                onOpenCatalogChest={() => setCatalogChestOpen(true)}
+                onSelectTerm={handleSelectGlossaryTerm}
+              />
+            )}
+
+            {activeTab === 'trends' && uiStage >= 3 && (
+              <PriorRecordTab
+                caseFile={CASE_FILE}
+                measuredVitals={measuredVitals}
+                onSelectTerm={handleSelectGlossaryTerm}
               />
             )}
 
@@ -685,15 +876,45 @@ export function App() {
           </div>
         </main>
 
-        {/* Right Pane — Always-Available Socratic Attending */}
+        {/* ZONE 3: Collapsible Socratic Attending Right Rail */}
         <SocraticAttendingPane
           caseFile={CASE_FILE}
+          uiStage={uiStage}
+          collapsed={railCollapsed}
+          onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
+          anchorContext={anchorContext}
+          showSecondOpinionBanner={showSecondOpinionInRail}
+          activeDelegate={activeDelegate}
+          activeRefresherCount={activeRefresherCount}
           messages={attendingMessages}
           onAskAttending={handleAskAttending}
-          onRequestNudge={handleRequestNudge}
+          onRequestNudge={() =>
+            handleAskAttending('Can you nudge me on what to focus on next?')
+          }
           onSelectTerm={handleSelectGlossaryTerm}
+          onJumpToBedside={() => setActiveTab('bedside')}
+          onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
         />
       </div>
+
+      {/* ZONE 4: Minecraft Hotbar × Civilization Command Bottom Dock */}
+      <HybridBottomDock
+        caseFile={CASE_FILE}
+        uiStage={uiStage}
+        playerState={playerState}
+        findings={findings}
+        selectedRxIds={soapDraft.selectedRxIds}
+        activeDelegateId={activeDelegateId}
+        orderSetsOpen={orderSetsOpen}
+        onSelectDelegate={handleSelectDelegate}
+        onActivateCatalogItem={handleActivateCatalogItem}
+        onOpenCatalogChest={() => setCatalogChestOpen(true)}
+        onToggleOrderSets={() => setOrderSetsOpen((prev) => !prev)}
+        onRunOrderSet={handleRunOrderSet}
+        onCreateCustomOrderSet={(setDef: OrderSetDefinition) =>
+          setPlayerState((prev) => addCustomOrderSet(prev, setDef))
+        }
+      />
 
       {/* 1-Click Root-Word Terminology Popover */}
       {activeGlossaryTerm && (
@@ -713,7 +934,7 @@ export function App() {
             <strong
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: '1.12rem',
+                fontSize: '1.1rem',
                 textTransform: 'capitalize',
                 color: 'var(--ink)',
               }}
@@ -729,24 +950,37 @@ export function App() {
               <X size={15} aria-hidden="true" />
             </button>
           </div>
-          <p style={{ margin: '0.35rem 0 0.45rem', fontSize: '0.86rem' }}>
+          <p style={{ margin: '0.3rem 0 0.4rem', fontSize: '0.84rem' }}>
             {activeGlossaryTerm.plain_english}
           </p>
           <div
             style={{
               fontFamily: 'var(--font-mono)',
-              fontSize: '0.75rem',
+              fontSize: '0.74rem',
               color: 'var(--jade)',
               fontWeight: 600,
             }}
           >
             {activeGlossaryTerm.roots}
           </div>
-          <div style={{ marginBlockStart: '0.4rem', fontSize: '0.73rem', color: 'var(--ink-subtle)' }}>
+          <div style={{ marginBlockStart: '0.35rem', fontSize: '0.72rem', color: 'var(--ink-subtle)' }}>
             Logged automatically to your Pocket Glossary.
           </div>
         </div>
       )}
+
+      {/* Searchable Inventory Chest (Stage 2+ All Exams, Labs & Rx) */}
+      <CatalogChestModal
+        open={catalogChestOpen}
+        playerState={playerState}
+        completedIds={completedIds}
+        selectedRxIds={soapDraft.selectedRxIds}
+        onClose={() => setCatalogChestOpen(false)}
+        onTogglePin={(itemId) =>
+          setPlayerState((prev) => togglePinnedQuickTool(prev, itemId))
+        }
+        onActivateItem={handleActivateCatalogItem}
+      />
 
       {/* Tool Micro-Step & Explain-to-Unlock Mastery Modal */}
       <ToolExecutionModal
@@ -757,9 +991,7 @@ export function App() {
           activeToolGate ? playerState.skills[activeToolGate.tool_id] : undefined
         }
         alreadyDoneInCase={
-          activeToolGate
-            ? findings.some((f) => f.toolId === activeToolGate.tool_id)
-            : false
+          activeToolGate ? completedIds.has(activeToolGate.tool_id) : false
         }
         onClose={() => setActiveToolGate(null)}
         onCompleteTool={handleCompleteTool}
@@ -799,10 +1031,10 @@ export function App() {
             <AlertCircle size={18} aria-hidden="true" />
             <span>Dr. Maya Lin · Quick Pause</span>
           </div>
-          <p style={{ margin: '0.45rem 0 0', fontSize: '0.93rem' }}>
+          <p style={{ margin: '0.45rem 0 0', fontSize: '0.92rem' }}>
             {CASE_FILE.second_opinion_nudge.nudge_message}
           </p>
-          <p style={{ margin: '0.5rem 0 0', fontSize: '0.82rem', color: 'var(--ink-muted)' }}>
+          <p style={{ margin: '0.45rem 0 0', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
             Unchecked low-cost items: <code>{missedCriticalTools.join(', ')}</code>. You can still discharge now if you choose, and we will flag a quick refresher for next time.
           </p>
         </div>
@@ -821,14 +1053,17 @@ export function App() {
         onSelectTerm={handleSelectGlossaryTerm}
       />
 
-      {/* Skill Tree & Passive Pocket Glossary Modal */}
+      {/* Rounds Map / Skill Tree & Passive Pocket Glossary Modal */}
       <SkillTreeGlossaryModal
         open={drawerState.open}
         initialTab={drawerState.tab}
         playerState={playerState}
         onClose={() => setDrawerState((prev) => ({ ...prev, open: false }))}
         onSimulateDecay={handleSimulateDecay}
-        onResetState={handleResetPlayerState}
+        onResetState={() => {
+          setPlayerState(resetPlayerState());
+          setActiveGlossaryTerm(null);
+        }}
       />
     </div>
   );
