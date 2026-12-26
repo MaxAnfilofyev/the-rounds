@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
-import { BookOpen, ChevronDown, Leaf, Save } from 'lucide-react';
+import { ChevronDown, Leaf, LogIn, LogOut, Save, Sparkles } from 'lucide-react';
+import type { User } from 'firebase/auth';
 import type { CaseFile } from '../types/rounds';
+import type { AiConfigStatus } from '../lib/aiChatClient';
 
 export type UiStageTier = 1 | 2 | 3;
 
@@ -21,10 +23,13 @@ interface TopLedgerStripProps {
   onChangeUiStage: (stage: UiStageTier) => void;
   patientIdentity: VisiblePatientIdentity;
   minutesUsed: number;
-  glossaryCount: number;
   activeRefresherCount: number;
   saveStatusText: string | null;
-  onOpenGlossary: () => void;
+  user: User | null;
+  aiConfig: AiConfigStatus;
+  onSignIn: () => void;
+  onSignOut: () => void;
+  onOpenAiSettings: () => void;
   onOpenSkillTree: () => void;
   onSaveAndReset: () => void;
 }
@@ -35,10 +40,13 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   onChangeUiStage,
   patientIdentity,
   minutesUsed,
-  glossaryCount,
   activeRefresherCount,
   saveStatusText,
-  onOpenGlossary,
+  user,
+  aiConfig,
+  onSignIn,
+  onSignOut,
+  onOpenAiSettings,
   onOpenSkillTree,
   onSaveAndReset,
 }) => {
@@ -48,6 +56,8 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   const pct = Math.min(100, Math.round((minutesUsed / budgetMax) * 100));
   const overBudget = minutesUsed > budgetMax;
   const isHandoff = uiStage === 3;
+  const aiActive = aiConfig.provider !== 'offline' && aiConfig.hasApiKey;
+  const userInitial = (user?.displayName || user?.email || 'M').charAt(0).toUpperCase();
 
   return (
     <header className="top-strip">
@@ -86,14 +96,11 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
         <div className="mobile-top-actions">
           <button
             type="button"
-            className="mobile-icon-btn"
-            onClick={onOpenGlossary}
-            aria-label={`Pocket Glossary (${glossaryCount} words)`}
+            className={`mobile-icon-btn ${aiActive ? 'mobile-icon-btn--jade' : ''}`}
+            onClick={onOpenAiSettings}
+            aria-label={aiActive ? `Conversation AI (${aiConfig.provider})` : 'Conversation AI Settings'}
           >
-            <BookOpen size={17} aria-hidden="true" />
-            {glossaryCount > 0 && (
-              <span className="mobile-icon-badge">{glossaryCount}</span>
-            )}
+            <Sparkles size={16} aria-hidden="true" />
           </button>
 
           <button
@@ -155,6 +162,32 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
               <Save size={13} aria-hidden="true" />
               <span>{saveStatusText ?? 'Save Progress'}</span>
             </button>
+          </div>
+          <div className="mobile-case-drawer-footer" style={{ paddingBlockStart: '0.35rem' }}>
+            {user ? (
+              <>
+                <span className="account-chip-text">
+                  {user.displayName || user.email}
+                </span>
+                <button type="button" className="btn btn--sm" onClick={onSignOut}>
+                  <LogOut size={13} aria-hidden="true" />
+                  <span>Sign out</span>
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--primary btn--sm"
+                style={{ inlineSize: '100%', justifyContent: 'center' }}
+                onClick={() => {
+                  setMobileMetaOpen(false);
+                  onSignIn();
+                }}
+              >
+                <LogIn size={13} aria-hidden="true" />
+                <span>Sign in with Google</span>
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -228,15 +261,8 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
           </div>
         </div>
 
-        {/* Right: Pocket Glossary + Rounds Map & Skill Tree + Save & Exit */}
+        {/* Right: Rounds Map + AI Settings + Google Account + Save */}
         <div className="top-strip-right">
-          <button type="button" className="btn btn--sm" onClick={onOpenGlossary}>
-            <BookOpen size={13} aria-hidden="true" />
-            <span>
-              Pocket Glossary ({glossaryCount} {glossaryCount === 1 ? 'word' : 'words'})
-            </span>
-          </button>
-
           <button
             type="button"
             className={`btn btn--sm ${activeRefresherCount > 0 ? 'btn--decay-lit' : ''}`}
@@ -252,13 +278,55 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
 
           <button
             type="button"
+            className={`btn btn--sm ${aiActive ? 'btn--jade-outline' : ''}`}
+            onClick={onOpenAiSettings}
+            title="Configure Gemini or OpenAI API key for free-flowing conversations"
+          >
+            <Sparkles size={13} aria-hidden="true" />
+            <span>{aiActive ? `AI · ${aiConfig.provider === 'gemini' ? 'Gemini' : 'OpenAI'}` : 'AI Settings'}</span>
+          </button>
+
+          <button
+            type="button"
             className="btn btn--sm"
             onClick={onSaveAndReset}
-            title="Progress saves automatically on this device"
+            title="Save progress to your account"
           >
             <Save size={13} aria-hidden="true" />
-            <span>{saveStatusText ?? 'Save & Exit'}</span>
+            <span>{saveStatusText ?? 'Save'}</span>
           </button>
+
+          {user ? (
+            <button
+              type="button"
+              className="account-pill-btn"
+              onClick={onSignOut}
+              title={`Signed in as ${user.email ?? user.displayName ?? 'Google user'} — click to sign out`}
+            >
+              {user.photoURL ? (
+                <img
+                  src={user.photoURL}
+                  alt=""
+                  className="account-avatar-img"
+                  referrerPolicy="no-referrer"
+                />
+              ) : (
+                <span className="account-avatar-fallback" aria-hidden="true">
+                  {userInitial}
+                </span>
+              )}
+              <LogOut size={12} aria-hidden="true" />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={onSignIn}
+            >
+              <LogIn size={13} aria-hidden="true" />
+              <span>Sign in with Google</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

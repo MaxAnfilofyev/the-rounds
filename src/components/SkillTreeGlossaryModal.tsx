@@ -32,7 +32,7 @@ import { ModalDialog } from './ModalDialog';
 
 interface SkillTreeGlossaryModalProps {
   open: boolean;
-  initialTab: 'skills' | 'roots' | 'glossary';
+  initialTab: 'skills' | 'roots';
   playerState: PlayerState;
   glossaryTerms: GlossaryTerm[];
   onClose: () => void;
@@ -92,7 +92,7 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
   onResetState,
   onSelectTerm,
 }) => {
-  const [tab, setTab] = useState<'skills' | 'roots' | 'glossary'>(initialTab);
+  const [tab, setTab] = useState<'skills' | 'roots'>(initialTab);
   const [showRawJson, setShowRawJson] = useState(false);
 
   React.useEffect(() => {
@@ -111,11 +111,9 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
   ).length;
 
   const modalTitle =
-    tab === 'glossary'
-      ? 'Passive Pocket Glossary'
-      : tab === 'roots'
-        ? 'Rounds Map · Deeper Science Roots'
-        : 'Rounds Map · Rotations & Skills';
+    tab === 'roots'
+      ? 'Rounds Map · Deeper Science Roots'
+      : 'Rounds Map · Rotations & Skills';
 
   return (
     <ModalDialog
@@ -167,21 +165,10 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
             Roots · Science ({exploredRootsCount}/{CONCEPT_CATALOG.length})
           </span>
         </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'glossary'}
-          className={`btn btn--sm ${tab === 'glossary' ? 'btn--primary' : ''}`}
-          onClick={() => setTab('glossary')}
-        >
-          <BookOpen size={14} aria-hidden="true" />
-          <span>Pocket Glossary ({playerState.pocket_glossary.length})</span>
-        </button>
       </div>
 
-      {/* Case Director Recommendation + Pacing Control (shown on Canopy & Roots tabs) */}
-      {tab !== 'glossary' && (
-        <div className="director-banner-grid">
+      {/* Case Director Recommendation + Pacing Control */}
+      <div className="director-banner-grid">
           <section
             className={`debrief-box ${
               director.priority === 'refresher' || director.priority === 'consolidate'
@@ -255,7 +242,6 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
             </div>
           </section>
         </div>
-      )}
 
       {/* TAB 1: CANOPY (Clinical Skills + 5-Case Rotation Roadmap) */}
       {tab === 'skills' && (
@@ -552,45 +538,55 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
               },
             )}
           </div>
-        </div>
-      )}
-
-      {/* TAB 3: POCKET GLOSSARY */}
-      {tab === 'glossary' && (
-        <div>
-          {playerState.pocket_glossary.length === 0 ? (
-            <div className="catalog-locked-card">
-              Your Pocket Glossary auto-logs every lightly underlined medical term you click while reading the chart or speaking with Dr. Chen. Try clicking a dotted-underlined word like <em>otalgia</em> or <em>tympanic</em>!
+          {/* Compact Recently Looked Up Terms (replaces standalone Pocket Glossary tab) */}
+          <section className="debrief-box" aria-label="Recently looked up medical terms">
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.38rem',
+                marginBlockEnd: '0.45rem',
+              }}
+            >
+              <BookOpen size={14} color="#056854" aria-hidden="true" />
+              <strong style={{ fontSize: '0.86rem', color: 'var(--ink)' }}>
+                Recently Looked Up Terms
+              </strong>
             </div>
-          ) : (
-            <div className="skill-grid">
-              {playerState.pocket_glossary.map((entry) => (
-                <article key={entry.term} className="skill-card">
-                  <strong
-                    style={{
-                      fontFamily: 'var(--font-serif)',
-                      fontSize: '1.08rem',
-                      textTransform: 'capitalize',
-                    }}
-                  >
-                    {entry.term}
-                  </strong>
-                  <p style={{ margin: '0.28rem 0 0.4rem', fontSize: '0.84rem' }}>
-                    {entry.plain_english}
-                  </p>
-                  <div
-                    style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '0.74rem',
-                      color: 'var(--jade)',
-                    }}
-                  >
-                    Roots: {entry.roots}
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
+            {playerState.pocket_glossary.length === 0 ? (
+              <p style={{ margin: 0, fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
+                Tap any lightly underlined medical word anywhere in the chart or conversation for an instant hint, diagram link, and reference articles. Underlines fade naturally once you use a term yourself.
+              </p>
+            ) : (
+              <div className="recent-terms-list">
+                {playerState.pocket_glossary.slice(0, 12).map((entry) => {
+                  const key = entry.term.toLowerCase();
+                  const mastery = playerState.term_mastery?.[key];
+                  const used = (mastery?.used_count ?? 0) > 0;
+                  const clicks = mastery?.lookup_count ?? 1;
+                  return (
+                    <button
+                      key={entry.term}
+                      type="button"
+                      className={`recent-term-pill${used ? ' recent-term-pill--used' : ''}`}
+                      onClick={() =>
+                        onSelectTerm({
+                          term: entry.term,
+                          plain_english: entry.plain_english,
+                          roots: entry.roots,
+                        })
+                      }
+                    >
+                      <span style={{ textTransform: 'capitalize' }}>{entry.term}</span>
+                      <span className="recent-term-meta">
+                        {used ? 'Used ✓' : `${clicks}×`}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
         </div>
       )}
 

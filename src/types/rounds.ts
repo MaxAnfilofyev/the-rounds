@@ -45,6 +45,22 @@ export interface ContactDialogPrompt {
   time_cost_minutes?: number;
 }
 
+export type LanguageRegister = 'nonverbal' | 'child' | 'lay' | 'clinical';
+
+export type ContactResponsiveness = 'responsive' | 'nonverbal_infant' | 'unresponsive';
+
+export interface ContactReliability {
+  completeness: 'full' | 'partial' | 'minimal';
+  accuracy: 'accurate' | 'mostly' | 'unreliable';
+  distortions?: string[];
+}
+
+export interface StageExpectations {
+  stage_1: string;
+  stage_2: string;
+  stage_3: string;
+}
+
 export interface CaseContact {
   id: string;
   name: string;
@@ -58,6 +74,16 @@ export interface CaseContact {
   page_cost_minutes?: number;
   fallback_reply?: string;
   suggested_prompts?: ContactDialogPrompt[];
+  knows?: string[];
+  does_not_know?: string[];
+  can_do?: string[];
+  cannot_do?: string[];
+  reliability?: ContactReliability;
+  language_register?: LanguageRegister;
+  responsiveness?: ContactResponsiveness;
+  speaks_for?: string;
+  terminology_expectation?: StageExpectations;
+  disclosure_by_stage?: StageExpectations;
 }
 
 export interface ToolMasteryGate {
@@ -77,10 +103,17 @@ export interface ToolMasteryGate {
   vital_keys?: string[];
 }
 
+export interface GlossaryReferenceLink {
+  label: string;
+  url: string;
+}
+
 export interface GlossaryTerm {
   term: string;
   plain_english: string;
   roots: string;
+  concept_id?: string;
+  references?: GlossaryReferenceLink[];
 }
 
 export interface DifferentialOption {
@@ -289,9 +322,16 @@ export interface CompletedCaseSummary {
   minutes_used: number;
 }
 
+export interface TermMasteryEntry {
+  lookup_count: number;
+  last_clicked_at: string | null;
+  used_count: number;
+}
+
 export interface PlayerState {
   skills: Record<string, SkillNodeState>;
   concepts: Record<string, ConceptNodeState>;
+  term_mastery: Record<string, TermMasteryEntry>;
   scaffolding_override: ScaffoldingOverride;
   pinned_quick_tools: string[];
   custom_order_sets: OrderSetDefinition[];

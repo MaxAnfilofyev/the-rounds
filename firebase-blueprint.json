@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "PlayerProgress": {
+      "title": "Player Progress",
+      "description": "Per-user clinical skill progress, science concept depth, term mastery, and case completion history.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this progress record.",
+          "maxLength": 128
+        },
+        "skills": {
+          "type": "object",
+          "description": "Map of clinical skill node states keyed by skill ID."
+        },
+        "concepts": {
+          "type": "object",
+          "description": "Map of deeper science concept node states keyed by concept ID."
+        },
+        "term_mastery": {
+          "type": "object",
+          "description": "Per-term lookup and free-text usage counts powering click-fade underlines."
+        },
+        "scaffolding_override": {
+          "type": "string",
+          "description": "Clinical guidance preference: auto, guided, or freeform.",
+          "pattern": "^(auto|guided|freeform)$"
+        },
+        "pinned_quick_tools": {
+          "type": "array",
+          "description": "Ordered tool IDs pinned to the bottom quick bar (max 12)."
+        },
+        "custom_order_sets": {
+          "type": "array",
+          "description": "User-saved routine test bundles (max 20)."
+        },
+        "pocket_glossary": {
+          "type": "array",
+          "description": "Recently looked up medical terms (max 60)."
+        },
+        "completed_cases": {
+          "type": "array",
+          "description": "Recent completed case summaries (max 50)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last save.",
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "ownerId",
+        "skills",
+        "concepts",
+        "term_mastery",
+        "scaffolding_override",
+        "pinned_quick_tools",
+        "custom_order_sets",
+        "pocket_glossary",
+        "completed_cases",
+        "updatedAt"
+      ]
+    },
+    "UserAiSettings": {
+      "title": "User AI Settings",
+      "description": "Server-only BYOK AI provider configuration and isolated API key per user (Firestore encryption at rest, Admin SDK only).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this AI config.",
+          "maxLength": 128
+        },
+        "provider": {
+          "type": "string",
+          "description": "Active provider: offline, gemini, or openai.",
+          "pattern": "^(offline|gemini|openai)$"
+        },
+        "model": {
+          "type": "string",
+          "description": "Selected model name.",
+          "maxLength": 80
+        },
+        "apiKey": {
+          "type": "string",
+          "description": "User-supplied API key (never returned to browser clients).",
+          "maxLength": 256
+        },
+        "keyPreview": {
+          "type": "string",
+          "description": "Masked preview (first 4 + •••• + last 4).",
+          "maxLength": 32
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO timestamp of last update.",
+          "maxLength": 64
+        }
+      },
+      "required": ["ownerId", "provider", "model", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/playerProgress/{userId}": {
+      "schema": "PlayerProgress",
+      "description": "Private clinical progress document owned by {userId}."
+    },
+    "/userAiSettings/{userId}": {
+      "schema": "UserAiSettings",
+      "description": "Server-only BYOK AI provider configuration for {userId}; never readable or writable from browsers."
+    }
+  }
+}

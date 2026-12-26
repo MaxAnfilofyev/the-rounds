@@ -1,7 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { onAuthStateChanged, type User } from 'firebase/auth';
 import case001Data from './data/cases/pcp_001_otitis.json';
 import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
+import { detectMedicalTermsInText } from './data/medicalGlossary';
 import type {
+  CaseContact,
   CaseFile,
   ChartFinding,
   ConceptDepth,
@@ -15,15 +18,34 @@ import type {
 import {
   addCustomOrderSet,
   flagSkillForRefresher,
+  getFadedTermKeys,
   loadPlayerState,
-  logGlossaryTerm,
   recordCompletedCase,
   recordConceptsBatch,
   recordSkillPractice,
+  recordTermLookup,
+  recordTermUsage,
   resetPlayerState,
+  savePlayerState,
   setScaffoldingOverride,
   togglePinnedQuickTool,
 } from './lib/playerState';
+import {
+  auth,
+  loadPlayerProgressFromFirestore,
+  savePlayerProgressToFirestore,
+  signInWithGoogle,
+  signOutUser,
+} from './lib/firebase';
+import {
+  DEFAULT_AI_CONFIG,
+  fetchAiConfig,
+  requestAiContactReply,
+  saveAiConfig,
+  type AiConfigStatus,
+  type AiProviderId,
+} from './lib/aiChatClient';
+import { GlossaryMasteryContext } from './lib/glossaryMasteryContext';
 import type { CaseDirectorRecommendation } from './lib/caseDirector';
 import { computeScaffoldingProfile } from './lib/scaffolding';
 import {
@@ -58,6 +80,7 @@ import {
 } from './components/ImageLightbox';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
+import { AdminAiSettingsModal } from './components/AdminAiSettingsModal';
 import { GlossaryTooltipPopover } from './components/GlossaryTooltipPopover';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
 import type { PortraitId } from './components/BotanicalVisuals';
@@ -198,8 +221,15 @@ export function App() {
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [drawerState, setDrawerState] = useState<{
     open: boolean;
-    tab: 'skills' | 'roots' | 'glossary';
+    tab: 'skills' | 'roots';
   }>({ open: false, tab: 'skills' });
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [aiConfig, setAiConfig] = useState<AiConfigStatus>(DEFAULT_AI_CONFIG);
+  const [aiSaving, setAiSaving] = useState(false);
+  const [user, setUser] = useState<User | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [needsStandaloneBrowser, setNeedsStandaloneBrowser] = useState(false);
+  const firestoreLoadedRef = useRef(false);
   const [debriefOpen, setDebriefOpen] = useState(false);
   const [expandDeepDiveOnOpen, setExpandDeepDiveOnOpen] = useState(false);
   const [focusScienceConceptId, setFocusScienceConceptId] = useState<string | null>(null);
@@ -213,6 +243,58 @@ export function App() {
       auscultationSynth.stop();
     };
   }, []);
+
+  // Firebase Auth listener: only read Firestore progress & AI settings after sign-in
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (!nextUser) {
+        firestoreLoadedRef.current = false;
+        setAiConfig(DEFAULT_AI_CONFIG);
+        return;
+      }
+
+      try {
+        const cloudState = await loadPlayerProgressFromFirestore(nextUser.uid);
+        if (cloudState) {
+          savePlayerState(cloudState);
+          setPlayerState(cloudState);
+        }
+        firestoreLoadedRef.current = true;
+      } catch (err) {
+        console.warn('Could not load cloud progress yet:', err);
+        firestoreLoadedRef.current = true;
+      }
+
+      try {
+        const idToken = await nextUser.getIdToken();
+        const cfg = await fetchAiConfig(idToken);
+        setAiConfig(cfg);
+      } catch {
+        setAiConfig(DEFAULT_AI_CONFIG);
+      }
+    });
+    return () => unsub();
+  }, []);
+
+  // Debounced cloud sync whenever signed-in player state changes
+  useEffect(() => {
+    if (!user || !firestoreLoadedRef.current) return;
+    const timer = window.setTimeout(() => {
+      void savePlayerProgressToFirestore(user.uid, playerState).catch((err) => {
+        console.warn('Cloud progress sync skipped:', err);
+      });
+    }, 800);
+    return () => window.clearTimeout(timer);
+  }, [playerState, user]);
+
+  const masteryContextValue = useMemo(
+    () => ({
+      fadedTerms: getFadedTermKeys(playerState),
+      termMastery: playerState.term_mastery ?? {},
+    }),
+    [playerState],
+  );
 
   // Compute adaptive clinical guidance profile (fades with stage & earned mastery)
   const scaffolding = computeScaffoldingProfile(uiStage, playerState);
@@ -294,7 +376,47 @@ export function App() {
 
   const handleSelectGlossaryTerm = (term: GlossaryTerm) => {
     setActiveGlossaryTerm(term);
-    setPlayerState((prev) => logGlossaryTerm(prev, term));
+    setPlayerState((prev) => recordTermLookup(prev, term));
+  };
+
+  const handleSignIn = async () => {
+    setAuthError(null);
+    const result = await signInWithGoogle();
+    if (result.error) {
+      setAuthError(result.error);
+      setNeedsStandaloneBrowser(result.needsStandaloneBrowser);
+      setAiModalOpen(true);
+      return null;
+    }
+    setNeedsStandaloneBrowser(false);
+    return result.user;
+  };
+
+  const handleSignOut = async () => {
+    await signOutUser();
+    setAuthError(null);
+    setNeedsStandaloneBrowser(false);
+    setAiConfig(DEFAULT_AI_CONFIG);
+  };
+
+  const handleSaveAiConfig = async (payload: {
+    provider: AiProviderId;
+    model: string;
+    apiKey?: string;
+    clearKey?: boolean;
+  }): Promise<string | null> => {
+    if (!user) return 'Please sign in with Google first.';
+    setAiSaving(true);
+    try {
+      const idToken = await user.getIdToken();
+      const updated = await saveAiConfig(idToken, payload);
+      setAiConfig(updated);
+      return null;
+    } catch (err) {
+      return err instanceof Error ? err.message : 'Unable to save AI settings.';
+    } finally {
+      setAiSaving(false);
+    }
   };
 
   const showMobileToast = useCallback((message: string) => {
@@ -664,7 +786,76 @@ export function App() {
     }
   };
 
+  const buildChartSummary = () => {
+    const fList = findings.map((f) => `${f.label}: ${f.summary}`).join('; ');
+    const vList = Object.entries(measuredVitals)
+      .map(([k, v]) => `${k}=${v}`)
+      .join(', ');
+    const clues = soapDraft.subjectivePinned.join('; ');
+    return [
+      `Patient: ${patientIdentity.nameDisplay} (${patientIdentity.ageDisplay}).`,
+      vList ? `Vitals: ${vList}.` : 'Vitals: not yet recorded.',
+      fList ? `Exam/Orders: ${fList}.` : 'Exam/Orders: none yet.',
+      clues ? `Pinned clues: ${clues}.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+  };
+
+  const tryAiReply = async (
+    contact: CaseContact | null,
+    member: CastMember,
+    text: string,
+    historySource: UnifiedThreadMessage[],
+    fallbackPersona: string,
+  ): Promise<string | null> => {
+    if (!user || aiConfig.provider === 'offline' || !aiConfig.hasApiKey) return null;
+    try {
+      const idToken = await user.getIdToken();
+      const resp = await requestAiContactReply({
+        idToken,
+        contactName: contact?.name ?? member.shortName,
+        contactRole: contact?.role ?? member.roleLine,
+        personaPrompt: contact?.persona_prompt ?? fallbackPersona,
+        guardrails: contact
+          ? {
+              knows: contact.knows,
+              does_not_know: contact.does_not_know,
+              can_do: contact.can_do,
+              cannot_do: contact.cannot_do,
+              reliability: contact.reliability,
+              language_register: contact.language_register,
+              responsiveness: contact.responsiveness,
+              terminology_expectation: contact.terminology_expectation,
+              disclosure_by_stage: contact.disclosure_by_stage,
+            }
+          : {
+              language_register: member.id === 'attending_chen' ? 'clinical' : 'lay',
+              responsiveness: 'responsive',
+            },
+        uiStage,
+        guidanceMode: scaffolding.noteTakingMode,
+        chartSummary: buildChartSummary(),
+        history: historySource.slice(-8).map((m) => ({
+          sender: m.sender,
+          text: m.text,
+        })),
+        userMessage: text,
+      });
+      if (resp.mode === 'ai' && resp.reply) return resp.reply;
+      return null;
+    } catch {
+      return null;
+    }
+  };
+
   const handleSendCastMessage = (member: CastMember, text: string) => {
+    const usedTerms = detectMedicalTermsInText(text, CASE_FILE.glossary_terms);
+    if (usedTerms.length > 0) {
+      setPlayerState((prev) => recordTermUsage(prev, usedTerms));
+    }
+
+    const priorHistory = threads[member.id] ?? [];
     appendToThread(member.id, {
       sender: 'player',
       authorName: 'Marina',
@@ -678,7 +869,7 @@ export function App() {
       const talkedToPharm = (threads.pharm_samir ?? []).some(
         (m) => m.sender === 'player',
       );
-      const reply = generateSocraticReply(CASE_FILE, text, {
+      const fallbackReply = generateSocraticReply(CASE_FILE, text, {
         findings,
         pinnedClues: soapDraft.subjectivePinned,
         readTriageNote: true,
@@ -686,17 +877,26 @@ export function App() {
         talkedToPharmacist: talkedToPharm,
         checkedCuesCount: spottedCues.length,
       });
-      appendToThread('attending_chen', {
-        sender: 'contact',
-        authorName: 'Dr. Chen',
-        speakerPortrait: 'attending_chen',
-        text: reply,
-      });
+
+      void (async () => {
+        const aiReply = await tryAiReply(
+          null,
+          member,
+          text,
+          priorHistory,
+          'Warm, calm Socratic attending physician Dr. Chen. Never spoil the diagnosis before Marina examines the patient. Keep guidance concise and grounded in what is actually recorded in the chart.',
+        );
+        appendToThread('attending_chen', {
+          sender: 'contact',
+          authorName: 'Dr. Chen',
+          speakerPortrait: 'attending_chen',
+          text: aiReply ?? fallbackReply,
+        });
+      })();
       return;
     }
 
     if (member.id === 'family_leo_mom') {
-      // Speaking directly with family uncovers unknown identity & complaint details
       setDiscoveredIdentity({
         name: true,
         age: true,
@@ -719,20 +919,10 @@ export function App() {
         low.includes('age') ||
         low.includes('name');
       const speaker = askMom ? momContact : leoContact;
-      const resolved = resolveContactReply(speaker, text);
+      const resolved = resolveContactReply(speaker, text, uiStage);
       const nextMin = minutesUsed + resolved.timeCost;
       setMinutesUsed(nextMin);
-      appendToThread(
-        'family_leo_mom',
-        {
-          sender: 'contact',
-          authorName: askMom ? 'Mom (Elena)' : 'Leo',
-          speakerPortrait: 'family_leo_mom',
-          text: resolved.reply,
-          clueTag: resolved.clueTag,
-        },
-        nextMin,
-      );
+
       if (resolved.clueTag) {
         setPlayerState((prev) =>
           recordSkillPractice(prev, 'interview_timeline', {
@@ -741,47 +931,90 @@ export function App() {
           }),
         );
       }
+
+      void (async () => {
+        const aiReply = await tryAiReply(
+          speaker,
+          member,
+          text,
+          priorHistory,
+          speaker.persona_prompt ?? '',
+        );
+        appendToThread(
+          'family_leo_mom',
+          {
+            sender: 'contact',
+            authorName: askMom ? 'Mom (Elena)' : 'Leo',
+            speakerPortrait: 'family_leo_mom',
+            text: aiReply ?? resolved.reply,
+            clueTag: resolved.clueTag,
+          },
+          nextMin,
+        );
+      })();
       return;
     }
 
     if (member.id === 'pharm_samir') {
       const pharmContact = CASE_FILE.contacts.find((c) => c.id === 'pharm_samir')!;
-      const resolved = resolveContactReply(pharmContact, text);
+      const resolved = resolveContactReply(pharmContact, text, uiStage);
       setIsPaging(true);
-      window.setTimeout(() => {
-        const nextMin = minutesUsed + resolved.timeCost;
-        setMinutesUsed(nextMin);
-        setIsPaging(false);
-        appendToThread(
-          'pharm_samir',
-          {
-            sender: 'contact',
-            authorName: 'Samir Patel, PharmD',
-            speakerPortrait: 'pharm_samir',
-            text: resolved.reply,
-            clueTag: resolved.clueTag,
-          },
-          nextMin,
+      void (async () => {
+        const aiReply = await tryAiReply(
+          pharmContact,
+          member,
+          text,
+          priorHistory,
+          pharmContact.persona_prompt ?? '',
         );
-      }, 650);
+        window.setTimeout(() => {
+          const nextMin = minutesUsed + resolved.timeCost;
+          setMinutesUsed(nextMin);
+          setIsPaging(false);
+          appendToThread(
+            'pharm_samir',
+            {
+              sender: 'contact',
+              authorName: 'Samir Patel, PharmD',
+              speakerPortrait: 'pharm_samir',
+              text: aiReply ?? resolved.reply,
+              clueTag: resolved.clueTag,
+            },
+            nextMin,
+          );
+        }, aiReply ? 150 : 650);
+      })();
       return;
     }
 
     const nextMin = minutesUsed + 1;
     setMinutesUsed(nextMin);
-    appendToThread(
-      member.id,
-      {
-        sender: 'contact',
-        authorName: member.shortName,
-        speakerPortrait: member.id,
-        text:
-          member.id === 'ma_jordan'
-            ? 'The child was quiet and leaning toward his right side when I brought them back. Tap any unlocked delegation chip above if you want me to run basic checks.'
-            : 'Fever is breaking back through four hours after 5 a.m. ibuprofen while pulse and breathing stay stable. Ready to run parallel checks.',
-      },
-      nextMin,
-    );
+    const defaultStaffReply =
+      member.id === 'ma_jordan'
+        ? 'The child was quiet and leaning toward his right side when I brought them back. Tap any unlocked delegation chip above if you want me to run basic checks.'
+        : 'Fever is breaking back through four hours after 5 a.m. ibuprofen while pulse and breathing stay stable. Ready to run parallel checks.';
+
+    void (async () => {
+      const aiReply = await tryAiReply(
+        null,
+        member,
+        text,
+        priorHistory,
+        member.id === 'ma_jordan'
+          ? 'Helpful Medical Assistant Jordan. Can observe posture and run delegated basic vitals. Cannot diagnose or prescribe.'
+          : 'Experienced ICU/ER nurse Priya. Concise, clinical, tracks trends and executes delegated checks. Cannot diagnose for Marina.',
+      );
+      appendToThread(
+        member.id,
+        {
+          sender: 'contact',
+          authorName: member.shortName,
+          speakerPortrait: member.id,
+          text: aiReply ?? defaultStaffReply,
+        },
+        nextMin,
+      );
+    })();
   };
 
   const handleRunWildGoose = (label: string, findingText: string, costMin: number) => {
@@ -963,9 +1196,20 @@ export function App() {
     setExpandDeepDiveOnOpen(false);
   };
 
-  const handleSaveAndExit = () => {
-    setSaveStatusText('Saved ✓');
-    window.setTimeout(() => setSaveStatusText(null), 1600);
+  const handleSaveAndExit = async () => {
+    let activeUser = user;
+    if (!activeUser) {
+      activeUser = await handleSignIn();
+      if (!activeUser) return;
+    }
+    try {
+      await savePlayerProgressToFirestore(activeUser.uid, playerState);
+      setSaveStatusText('Saved to Cloud ✓');
+      showMobileToast('Saved to Cloud ✓');
+    } catch {
+      setSaveStatusText('Saved locally');
+    }
+    window.setTimeout(() => setSaveStatusText(null), 1800);
   };
 
   const handleSimulateDecay = (skillId: string) => {
@@ -1004,6 +1248,7 @@ export function App() {
     soapDraft.differentials.length;
 
   return (
+    <GlossaryMasteryContext.Provider value={masteryContextValue}>
     <div className="rounds-frame">
       <a href="#ehr-main" className="skip-link visually-hidden">
         Skip to active examination view
@@ -1016,12 +1261,21 @@ export function App() {
         onChangeUiStage={handleChangeUiStage}
         patientIdentity={patientIdentity}
         minutesUsed={minutesUsed}
-        glossaryCount={playerState.pocket_glossary.length}
         activeRefresherCount={activeRefresherCount}
         saveStatusText={saveStatusText}
-        onOpenGlossary={() => setDrawerState({ open: true, tab: 'glossary' })}
+        user={user}
+        aiConfig={aiConfig}
+        onSignIn={() => {
+          void handleSignIn();
+        }}
+        onSignOut={() => {
+          void handleSignOut();
+        }}
+        onOpenAiSettings={() => setAiModalOpen(true)}
         onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
-        onSaveAndReset={handleSaveAndExit}
+        onSaveAndReset={() => {
+          void handleSaveAndExit();
+        }}
       />
 
       {/* NON-MODAL 3-PANEL WORKSPACE (3 Columns on Desktop · Active Pane on Mobile) */}
@@ -1181,7 +1435,7 @@ export function App() {
         onSelectTerm={handleSelectGlossaryTerm}
       />
 
-      {/* Rounds Map (Canopy & Roots) / Case Director / Pacing & Pocket Glossary Modal */}
+      {/* Rounds Map (Canopy & Roots) / Case Director / Guidance Level Modal */}
       <SkillTreeGlossaryModal
         open={drawerState.open}
         initialTab={drawerState.tab}
@@ -1199,12 +1453,34 @@ export function App() {
         onSelectTerm={handleSelectGlossaryTerm}
       />
 
-      {/* Top-Layer 1-Click Medical Hint Card (renders above both workspace AND open modals) */}
+      {/* BYOK Conversation AI Admin Settings (Gemini / OpenAI / Offline) */}
+      <AdminAiSettingsModal
+        open={aiModalOpen}
+        user={user}
+        aiConfig={aiConfig}
+        saving={aiSaving}
+        authError={authError}
+        needsStandaloneBrowser={needsStandaloneBrowser}
+        onClose={() => setAiModalOpen(false)}
+        onSignIn={() => {
+          void handleSignIn();
+        }}
+        onSaveConfig={handleSaveAiConfig}
+      />
+
+      {/* Top-Layer 3-Depth Medical Hint Card (renders above both workspace AND open modals) */}
       <GlossaryTooltipPopover
         term={activeGlossaryTerm}
+        termMastery={
+          activeGlossaryTerm
+            ? playerState.term_mastery?.[activeGlossaryTerm.term.toLowerCase()]
+            : undefined
+        }
+        onOpenScienceLab={(conceptId) => handleOpenScienceLab(conceptId)}
         onDismiss={() => setActiveGlossaryTerm(null)}
       />
     </div>
+    </GlossaryMasteryContext.Provider>
   );
 }
 

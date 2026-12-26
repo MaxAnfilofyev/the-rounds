@@ -57,6 +57,43 @@
       "static_note": null,
       "greeting": "Hi... my ear feels kind of full, like water got stuck in it, and it was thumping last night when I tried to sleep.",
       "fallback_reply": "Hmm, I'm not totally sure about that. It mostly just feels tight inside my right ear and hurts when I swallow or lay my head down.",
+      "language_register": "child",
+      "responsiveness": "responsive",
+      "knows": [
+        "Right ear hurts deep inside, feels full and muffled like under a blanket",
+        "Hurts worse when lying flat on his pillow; touching outside of ear does not hurt",
+        "Had a runny nose all week at school, minimal cough, no sore throat",
+        "No swimming recently; pillow was dry with no fluid leaking"
+      ],
+      "does_not_know": [
+        "Exact medication names, doses, or times Mom gave ibuprofen",
+        "Allergy history or past medical details",
+        "Exact number of days since symptoms started"
+      ],
+      "can_do": [
+        "Point to which ear hurts",
+        "Describe how the pain feels in simple kid words",
+        "Hold still while Marina looks inside his ears"
+      ],
+      "cannot_do": [
+        "Provide accurate medication timelines",
+        "Give medical consent or understand clinical jargon"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "mostly",
+        "distortions": ["Vague about exact number of days; says 'like water got stuck' even though he has not been swimming"]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond naturally as a 7-year-old. If Marina uses big medical words, gently react like a kid ('do you mean the hurting part?').",
+        "stage_2": "Stay in kid-friendly language; gently look confused if Marina uses heavy jargon without explaining.",
+        "stage_3": "Even in advanced rounds, Leo is a 7-year-old child—respond plainly and show mild confusion at jargon."
+      },
+      "disclosure_by_stage": {
+        "stage_1": "Answer warmly and directly when asked about pain, side, cold, or swimming.",
+        "stage_2": "Only give the detail asked for; do not volunteer extra symptoms.",
+        "stage_3": "Brief, tired answers; Marina must ask targeted questions."
+      },
       "suggested_prompts": [
         {
           "id": "leo_side",
@@ -97,6 +134,46 @@
       "static_note": null,
       "greeting": "Thanks for fitting us in. He's usually bouncing off the walls, so when he woke up crying at 2 a.m. holding his ear, I knew something was off.",
       "fallback_reply": "Let me think—he's been eating a little less since yesterday evening, mostly sipping apple juice, and he's fully up to date on his vaccines.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "speaks_for": "patient_leo",
+      "knows": [
+        "Runny nose started 5 days ago (Monday)",
+        "Right ear tugging began Thursday night (~36 hours ago); woke crying at 2 a.m. feeling warm",
+        "Gave children's ibuprofen at 5:00 a.m. (~4 hours ago); gave NO ear drops",
+        "NKDA — tolerated amoxicillin at age 4 with no rash or GI upset",
+        "No ear tubes, no ear infection in over 2 years, up to date on vaccines",
+        "Decreased appetite since last evening but drinking apple juice well"
+      ],
+      "does_not_know": [
+        "Leo's exact temperature in degrees today (did not own a thermometer)",
+        "Exact weight in kg (estimates ~53 lbs / 24 kg loosely)",
+        "Medical diagnosis or antibiotic dosing calculations"
+      ],
+      "can_do": [
+        "Confirm history, home medications, allergies, and prior ear infections",
+        "Comfort Leo during the exam",
+        "Agree to a shared-decision safety-net plan"
+      ],
+      "cannot_do": [
+        "Provide objective vital signs or ear exam findings",
+        "Decide between outer vs. middle ear infection"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": ["Omits the 5:00 a.m. ibuprofen dose unless Marina specifically asks about home medicines"]
+      },
+      "terminology_expectation": {
+        "stage_1": "Use warm everyday parent language. When Marina uses plain terms, respond clearly; if Marina uses clinical words, briefly echo what they mean.",
+        "stage_2": "Use everyday adult language; politely ask what unfamiliar medical jargon means if Marina drops it unexplained.",
+        "stage_3": "Realistic anxious caregiver; expects clear plain-language explanations when speaking to her."
+      },
+      "disclosure_by_stage": {
+        "stage_1": "Share full timeline and allergy info eagerly when asked; reveal ibuprofen only when asked about medicines.",
+        "stage_2": "Answer only the specific question asked without bundling unrelated history.",
+        "stage_3": "Slightly rushed and worried; requires explicit follow-up questions to uncover ibuprofen timing and prior amoxicillin tolerance."
+      },
       "suggested_prompts": [
         {
           "id": "elena_timeline",
@@ -138,6 +215,41 @@
       "page_cost_minutes": 2,
       "greeting": "Clinic Pharmacy pager connected. Send a concise clinical question—standard turnaround is 2 simulated minutes.",
       "fallback_reply": "PharmD Samir: Happy to double-check weight-based dosing once you have a confirmed weight and allergy check on the chart. Ping me if you want pediatric amoxicillin or watchful-waiting details.",
+      "language_register": "clinical",
+      "responsiveness": "responsive",
+      "knows": [
+        "First-line high-dose amoxicillin for uncomplicated AOM with NKDA: 80–90 mg/kg/day divided BID (24 kg ≈ 1,000 mg BID, 5–7 days for age ≥6)",
+        "AAP watchful-waiting criteria for children ≥2 years with unilateral non-severe AOM (otalgia <48h, temp <39 °C) and 48–72h safety net",
+        "Importance of weight-based analgesia (ibuprofen or acetaminophen) immediately and checking antipyretic masking",
+        "Topical antibiotic drops do not cross an intact tympanic membrane"
+      ],
+      "does_not_know": [
+        "Physical exam findings unless Marina shares them",
+        "Whether the ear drum is perforated or intact unless Marina reports otoscopy",
+        "Patient weight or allergies unless Marina confirms them"
+      ],
+      "can_do": [
+        "Verify weight-based pediatric antibiotic and analgesia dosing",
+        "Review allergy safety and watchful-waiting eligibility"
+      ],
+      "cannot_do": [
+        "Examine the patient or look in the ear canal",
+        "Commit to a final diagnosis for Marina"
+      ],
+      "reliability": {
+        "completeness": "full",
+        "accuracy": "accurate"
+      },
+      "terminology_expectation": {
+        "stage_1": "Accept plain English warmly, and naturally mirror it back using clinical shorthand (e.g., AOM, NKDA, BID, antipyretic) once in context.",
+        "stage_2": "If Marina asks vaguely (e.g., 'what dose?'), ask for age, weight in kg, allergies, and laterality/severity.",
+        "stage_3": "Expect concise clinical SBAR-style paging with age/weight, allergy status, tympanic membrane findings, and question."
+      },
+      "disclosure_by_stage": {
+        "stage_1": "Offer clear weight-based guidance with short clinical term echoes.",
+        "stage_2": "Give dosing rules after confirming missing safety inputs (weight/NKDA).",
+        "stage_3": "Concise clinical pager response; flag missing safety anchors before committing to a regimen."
+      },
       "suggested_prompts": [
         {
           "id": "samir_dosing",
@@ -167,6 +279,25 @@
       "availability_label": "Off Shift · Notes Only",
       "persona_prompt": null,
       "note_timestamp": "08:42 · Shift Ended at 09:00",
+      "language_register": "clinical",
+      "responsiveness": "unresponsive",
+      "reliability": {
+        "completeness": "minimal",
+        "accuracy": "mostly",
+        "distortions": ["Rushed morning handoff; omitted laterality and did not ask about home ibuprofen"]
+      },
+      "knows": [
+        "Patient Leo Alvarez, age 7, accompanied by mother Elena",
+        "Cold symptoms earlier this week and rough night with ear trouble",
+        "Thermometer battery failed mid-intake so vitals are blank"
+      ],
+      "does_not_know": [
+        "Which ear hurts (laterality omitted)",
+        "Morning ibuprofen dose",
+        "Otoscopic findings"
+      ],
+      "can_do": ["Provide static 08:42 triage note"],
+      "cannot_do": ["Reply live (off shift since 09:00)"],
       "static_note": "08:42 Triage Handoff (Walk-In Room 2): 7yo Leo Alvarez accompanied by mother Elena. Mom reports cold symptoms earlier this week and a rough night with poor sleep. Family mentioned 'ear trouble' at check-in desk, did not specify laterality. Triage thermometer battery failed mid-intake—left vital signs sheet completely blank for Marina to collect fresh in room. No home meds documented at front desk."
     }
   ],

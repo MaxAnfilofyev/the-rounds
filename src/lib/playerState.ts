@@ -7,6 +7,7 @@ import type {
   PlayerState,
   ScaffoldingOverride,
   SkillNodeState,
+  TermMasteryEntry,
 } from '../types/rounds';
 
 export const PLAYER_STATE_STORAGE_KEY = 'the_rounds_player_state_v1';
@@ -189,6 +190,7 @@ export function createDefaultPlayerState(): PlayerState {
   return {
     skills,
     concepts,
+    term_mastery: {},
     scaffolding_override: 'auto',
     pinned_quick_tools: ['vitals_bp', 'vitals_temp', 'otoscope'],
     custom_order_sets: [],
@@ -240,6 +242,77 @@ export function evaluateSkillDecay(
   };
 }
 
+export function hydratePlayerState(
+  parsed: Partial<PlayerState> | null | undefined,
+): PlayerState {
+  const fallback = createDefaultPlayerState();
+  if (!parsed || typeof parsed !== 'object') return fallback;
+
+  const mergedSkills: Record<string, SkillNodeState> = { ...fallback.skills };
+  if (parsed.skills && typeof parsed.skills === 'object') {
+    for (const [id, value] of Object.entries(parsed.skills)) {
+      if (value && typeof value === 'object') {
+        mergedSkills[id] = evaluateSkillDecay({
+          ...createDefaultSkill(),
+          ...value,
+        });
+      }
+    }
+  }
+
+  const mergedConcepts: Record<string, ConceptNodeState> = { ...fallback.concepts };
+  if (parsed.concepts && typeof parsed.concepts === 'object') {
+    for (const [id, value] of Object.entries(parsed.concepts)) {
+      if (value && typeof value === 'object') {
+        mergedConcepts[id] = {
+          ...createDefaultConcept(),
+          ...value,
+        };
+      }
+    }
+  }
+
+  const mergedTermMastery: Record<string, TermMasteryEntry> = {};
+  if (parsed.term_mastery && typeof parsed.term_mastery === 'object') {
+    for (const [key, value] of Object.entries(parsed.term_mastery)) {
+      if (value && typeof value === 'object') {
+        mergedTermMastery[key.toLowerCase()] = {
+          lookup_count: Number(value.lookup_count) || 0,
+          last_clicked_at:
+            typeof value.last_clicked_at === 'string' ? value.last_clicked_at : null,
+          used_count: Number(value.used_count) || 0,
+        };
+      }
+    }
+  }
+
+  const validOverride: ScaffoldingOverride =
+    parsed.scaffolding_override === 'guided' ||
+    parsed.scaffolding_override === 'freeform' ||
+    parsed.scaffolding_override === 'auto'
+      ? parsed.scaffolding_override
+      : 'auto';
+
+  return {
+    skills: mergedSkills,
+    concepts: mergedConcepts,
+    term_mastery: mergedTermMastery,
+    scaffolding_override: validOverride,
+    pinned_quick_tools: Array.isArray(parsed.pinned_quick_tools)
+      ? parsed.pinned_quick_tools
+      : fallback.pinned_quick_tools,
+    custom_order_sets: Array.isArray(parsed.custom_order_sets)
+      ? parsed.custom_order_sets
+      : [],
+    pocket_glossary: Array.isArray(parsed.pocket_glossary)
+      ? parsed.pocket_glossary
+      : [],
+    completed_cases: Array.isArray(parsed.completed_cases)
+      ? parsed.completed_cases
+      : [],
+  };
+}
+
 export function loadPlayerState(): PlayerState {
   const fallback = createDefaultPlayerState();
   if (typeof window === 'undefined') return fallback;
@@ -252,55 +325,7 @@ export function loadPlayerState(): PlayerState {
     }
 
     const parsed = JSON.parse(raw) as Partial<PlayerState>;
-    const mergedSkills: Record<string, SkillNodeState> = { ...fallback.skills };
-    if (parsed.skills && typeof parsed.skills === 'object') {
-      for (const [id, value] of Object.entries(parsed.skills)) {
-        if (value && typeof value === 'object') {
-          mergedSkills[id] = evaluateSkillDecay({
-            ...createDefaultSkill(),
-            ...value,
-          });
-        }
-      }
-    }
-
-    const mergedConcepts: Record<string, ConceptNodeState> = { ...fallback.concepts };
-    if (parsed.concepts && typeof parsed.concepts === 'object') {
-      for (const [id, value] of Object.entries(parsed.concepts)) {
-        if (value && typeof value === 'object') {
-          mergedConcepts[id] = {
-            ...createDefaultConcept(),
-            ...value,
-          };
-        }
-      }
-    }
-
-    const validOverride: ScaffoldingOverride =
-      parsed.scaffolding_override === 'guided' ||
-      parsed.scaffolding_override === 'freeform' ||
-      parsed.scaffolding_override === 'auto'
-        ? parsed.scaffolding_override
-        : 'auto';
-
-    const hydrated: PlayerState = {
-      skills: mergedSkills,
-      concepts: mergedConcepts,
-      scaffolding_override: validOverride,
-      pinned_quick_tools: Array.isArray(parsed.pinned_quick_tools)
-        ? parsed.pinned_quick_tools
-        : fallback.pinned_quick_tools,
-      custom_order_sets: Array.isArray(parsed.custom_order_sets)
-        ? parsed.custom_order_sets
-        : [],
-      pocket_glossary: Array.isArray(parsed.pocket_glossary)
-        ? parsed.pocket_glossary
-        : [],
-      completed_cases: Array.isArray(parsed.completed_cases)
-        ? parsed.completed_cases
-        : [],
-    };
-    return hydrated;
+    return hydratePlayerState(parsed);
   } catch {
     return fallback;
   }
@@ -412,23 +437,99 @@ export function logGlossaryTerm(
   state: PlayerState,
   termEntry: GlossaryTerm,
 ): PlayerState {
-  const alreadyLogged = state.pocket_glossary.some(
-    (item) => item.term.toLowerCase() === termEntry.term.toLowerCase(),
+  return recordTermLookup(state, termEntry);
+}
+
+export function recordTermLookup(
+  state: PlayerState,
+  termEntry: GlossaryTerm,
+): PlayerState {
+  const nowIso = new Date().toISOString();
+  const key = termEntry.term.toLowerCase();
+  const existing = state.term_mastery[key] ?? {
+    lookup_count: 0,
+    last_clicked_at: null,
+    used_count: 0,
+  };
+
+  const nextMastery: Record<string, TermMasteryEntry> = {
+    ...state.term_mastery,
+    [key]: {
+      ...existing,
+      lookup_count: existing.lookup_count + 1,
+      last_clicked_at: nowIso,
+    },
+  };
+
+  // Move looked-up term to the front of pocket_glossary ("Recently looked up")
+  const filtered = state.pocket_glossary.filter(
+    (item) => item.term.toLowerCase() !== key,
   );
-  if (alreadyLogged) return state;
+  const nextGlossary = [
+    {
+      term: termEntry.term,
+      plain_english: termEntry.plain_english,
+      roots: termEntry.roots,
+      collected_at: nowIso,
+    },
+    ...filtered,
+  ].slice(0, 60);
 
   const nextState: PlayerState = {
     ...state,
-    pocket_glossary: [
-      {
-        ...termEntry,
-        collected_at: new Date().toISOString(),
-      },
-      ...state.pocket_glossary,
-    ],
+    term_mastery: nextMastery,
+    pocket_glossary: nextGlossary,
   };
   savePlayerState(nextState);
   return nextState;
+}
+
+export function recordTermUsage(
+  state: PlayerState,
+  terms: GlossaryTerm[],
+): PlayerState {
+  if (!terms.length) return state;
+  let next = state;
+  const nextMastery: Record<string, TermMasteryEntry> = { ...state.term_mastery };
+  const conceptsToApply: string[] = [];
+
+  for (const t of terms) {
+    const key = t.term.toLowerCase();
+    const existing = nextMastery[key] ?? {
+      lookup_count: 0,
+      last_clicked_at: null,
+      used_count: 0,
+    };
+    nextMastery[key] = {
+      ...existing,
+      used_count: existing.used_count + 1,
+    };
+    if (t.concept_id) {
+      conceptsToApply.push(t.concept_id);
+    }
+  }
+
+  next = {
+    ...next,
+    term_mastery: nextMastery,
+  };
+
+  if (conceptsToApply.length > 0) {
+    next = recordConceptsBatch(next, Array.from(new Set(conceptsToApply)), 'applied');
+  } else {
+    savePlayerState(next);
+  }
+  return next;
+}
+
+export function getFadedTermKeys(state: PlayerState): Set<string> {
+  const faded = new Set<string>();
+  for (const [key, entry] of Object.entries(state.term_mastery || {})) {
+    if (entry.used_count >= 1) {
+      faded.add(key.toLowerCase());
+    }
+  }
+  return faded;
 }
 
 export function togglePinnedQuickTool(

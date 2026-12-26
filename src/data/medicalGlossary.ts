@@ -1,13 +1,31 @@
-import type { GlossaryTerm } from '../types/rounds';
+import type { GlossaryReferenceLink, GlossaryTerm } from '../types/rounds';
 
 export interface GlossaryEntryWithAliases extends GlossaryTerm {
   aliases?: string[];
 }
 
+const OTITIS_REFERENCES: GlossaryReferenceLink[] = [
+  { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Otitis' },
+  {
+    label: 'WebMD',
+    url: 'https://www.webmd.com/cold-and-flu/ear-infection/understanding-otitis-media-basics',
+  },
+  {
+    label: 'Mayo Clinic',
+    url: 'https://www.mayoclinic.org/diseases-conditions/ear-infections/symptoms-causes/syc-20351616?p=1',
+  },
+  {
+    label: 'OpenEvidence',
+    url: 'https://www.openevidence.com/ask/3329b8bd-2db7-494d-933d-52f195ed5a12',
+  },
+  { label: 'Grokipedia', url: 'https://grokipedia.com/page/Otitis' },
+];
+
 /**
  * Comprehensive built-in clinical, anatomical, pharmacological, and scientific
  * dictionary so Marina can tap any medical term anywhere in The Rounds for an
- * instant plain-English explanation + Greek/Latin root breakdown.
+ * instant plain-English explanation, root-word breakdown, optional Science Lab
+ * deep-dive link, and curated external health references.
  */
 export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
   {
@@ -16,22 +34,40 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'A sudden middle-ear infection with trapped fluid and an inflamed, bulging eardrum—often following a viral cold.',
     roots: 'acutus (Latin: sharp/sudden) + ot- (ear) + -itis (inflammation) + media (middle)',
+    concept_id: 'eustachian_drainage',
+    references: OTITIS_REFERENCES,
   },
   {
     term: 'otitis externa',
     plain_english:
       'Infection of the outer ear canal ("swimmer’s ear"), causing sharp pain when pressing the tragus or pulling the outer ear.',
     roots: 'ot- (Greek: ear) + -itis (inflammation) + externa (Latin: outer)',
+    concept_id: 'tympanic_landmarks',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Otitis_externa' },
+      {
+        label: 'Mayo Clinic',
+        url: 'https://www.mayoclinic.org/diseases-conditions/swimmers-ear/symptoms-causes/syc-20351682',
+      },
+      {
+        label: 'MedlinePlus',
+        url: 'https://medlineplus.gov/search/?query=otitis%20externa',
+      },
+    ],
   },
   {
     term: 'otitis',
     plain_english: 'Inflammation or infection of the ear.',
     roots: 'ot- (Greek: ear) + -itis (Greek: inflammation)',
+    concept_id: 'eustachian_drainage',
+    references: OTITIS_REFERENCES,
   },
   {
     term: 'otalgia',
     plain_english: 'Ear pain or earache, often worse when lying flat as fluid pressure rises.',
     roots: 'ot- (Greek: ear) + -algia (Greek: pain)',
+    concept_id: 'hydrostatic_ear_pressure',
+    references: OTITIS_REFERENCES.slice(0, 3),
   },
   {
     term: 'tympanic membrane',
@@ -39,6 +75,14 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'The thin, water-tight eardrum separating the outer ear canal from the air-filled middle ear space.',
     roots: 'tympanon (Greek: kettledrum) + membrana (Latin: thin skin)',
+    concept_id: 'tympanic_landmarks',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Eardrum' },
+      {
+        label: 'MedlinePlus',
+        url: 'https://medlineplus.gov/search/?query=tympanic%20membrane',
+      },
+    ],
   },
   {
     term: 'erythema',
@@ -51,12 +95,22 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'An abnormal collection of fluid trapped inside a body cavity, such as behind the eardrum.',
     roots: 'ex- (Latin: out) + fundere (Latin: to pour)',
+    concept_id: 'tympanic_landmarks',
   },
   {
     term: 'pyrexia',
     aliases: ['febrile'],
     plain_english: 'Fever—an elevated core body temperature set higher by immune signaling.',
     roots: 'pyr- (Greek: fire/heat) + -exia (condition) · febris (Latin: fever)',
+    concept_id: 'immune_pyrexia',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Fever' },
+      {
+        label: 'Mayo Clinic',
+        url: 'https://www.mayoclinic.org/diseases-conditions/fever/symptoms-causes/syc-20352759',
+      },
+      { label: 'MedlinePlus', url: 'https://medlineplus.gov/fever.html' },
+    ],
   },
   {
     term: 'antipyretic',
@@ -64,18 +118,29 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'A fever-reducing medicine (like ibuprofen or acetaminophen) that lowers the brain’s temperature set-point temporarily.',
     roots: 'anti- (Greek: against) + pyr- (Greek: fire/fever)',
+    concept_id: 'antipyretic_masking',
   },
   {
     term: 'analgesia',
     aliases: ['analgesic'],
     plain_english: 'Pain relief—using medication or care to calm pain signals without causing unconsciousness.',
     roots: 'an- (Greek: without) + -algia (Greek: pain)',
+    concept_id: 'antipyretic_masking',
   },
   {
     term: 'eustachian',
     plain_english:
       'The narrow drainage tube linking the middle ear to the back of the throat; equalizes pressure and clogs easily after colds.',
     roots: 'Named for 16th-century anatomist Bartolomeo Eustachi',
+    concept_id: 'eustachian_drainage',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Eustachian_tube' },
+      {
+        label: 'MedlinePlus',
+        url: 'https://medlineplus.gov/search/?query=eustachian%20tube',
+      },
+      { label: 'Grokipedia', url: 'https://grokipedia.com/page/Eustachian_tube' },
+    ],
   },
   {
     term: 'otorrhea',
@@ -87,6 +152,13 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'A serious spread of middle-ear infection into the honeycombed mastoid bone behind the ear, causing redness, swelling, and tenderness.',
     roots: 'mastos (Greek: breast-shaped) + -oeides (resembling) + -itis (inflammation)',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Mastoiditis' },
+      {
+        label: 'MedlinePlus',
+        url: 'https://medlineplus.gov/ency/article/001034.htm',
+      },
+    ],
   },
   {
     term: 'mastoid',
@@ -112,6 +184,7 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     aliases: ['otoscopy', 'otoscopic'],
     plain_english: 'A lighted magnifying scope used to look down the ear canal at the eardrum.',
     roots: 'ot- (Greek: ear) + -skopein (Greek: to look/examine)',
+    concept_id: 'tympanic_landmarks',
   },
   {
     term: 'speculum',
@@ -123,6 +196,7 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'A quick painless air-puff test that measures how flexibly the eardrum moves (stiff when fluid sits behind it).',
     roots: 'tympanon (Greek: drum) + -metria (Greek: measurement)',
+    concept_id: 'acoustic_impedance',
   },
   {
     term: 'stethoscope',
@@ -185,6 +259,7 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     term: 'tachycardia',
     plain_english: 'A faster-than-normal heart rate—commonly rises with fever, pain, anxiety, or dehydration.',
     roots: 'tachys (Greek: swift) + kardia (Greek: heart)',
+    concept_id: 'immune_pyrexia',
   },
   {
     term: 'hypotension',
@@ -222,6 +297,7 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     term: 'supine',
     plain_english: 'Lying flat on one’s back facing upward.',
     roots: 'supinus (Latin: lying back)',
+    concept_id: 'hydrostatic_ear_pressure',
   },
   {
     term: 'oropharynx',
@@ -265,23 +341,35 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'A widely used, child-safe oral penicillin-family antibiotic that disrupts bacterial cell walls.',
     roots: 'Amino-hydroxy-penicillin (beta-lactam antibiotic class)',
+    concept_id: 'beta_lactam_pharmacology',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Amoxicillin' },
+      { label: 'MedlinePlus', url: 'https://medlineplus.gov/druginfo/meds/a685001.html' },
+      {
+        label: 'Mayo Clinic',
+        url: 'https://www.mayoclinic.org/drugs-supplements/amoxicillin-oral-route/description/drg-20075356',
+      },
+    ],
   },
   {
     term: 'beta-lactam',
     plain_english:
       'A chemical ring structure found in penicillins like amoxicillin that jams bacterial cell-wall assembly enzymes.',
     roots: 'Beta (2nd carbon position) + lactam (cyclic amide ring)',
+    concept_id: 'bacterial_vs_viral_cell',
   },
   {
     term: 'peptidoglycan',
     plain_english:
       'The tough mesh armor wrapped around bacterial cells—absent in human cells and viruses, making it an ideal antibiotic target.',
     roots: 'peptos (Greek: digested/peptide chain) + glykys (Greek: sweet/sugar)',
+    concept_id: 'bacterial_vs_viral_cell',
   },
   {
     term: 'capsid',
     plain_english: 'The protective protein shell enclosing a virus’s genetic material (no bacterial cell wall).',
     roots: 'capsa (Latin: box or case)',
+    concept_id: 'bacterial_vs_viral_cell',
   },
   {
     term: 'ciprofloxacin',
@@ -297,17 +385,28 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     term: 'topical',
     plain_english: 'Applied directly onto a body surface (like skin or ear canal) rather than swallowed into the bloodstream.',
     roots: 'topos (Greek: place/local surface)',
+    concept_id: 'beta_lactam_pharmacology',
   },
   {
     term: 'ibuprofen',
     aliases: ['nsaid'],
     plain_english: 'A non-steroidal anti-inflammatory medicine (NSAID) that eases pain, swelling, and fever for ~4–6 hours.',
     roots: 'Isobutyl-propanoic-phenolic acid',
+    concept_id: 'antipyretic_masking',
+    references: [
+      { label: 'Wikipedia', url: 'https://en.wikipedia.org/wiki/Ibuprofen' },
+      { label: 'MedlinePlus', url: 'https://medlineplus.gov/druginfo/meds/a682159.html' },
+      {
+        label: 'Mayo Clinic',
+        url: 'https://www.mayoclinic.org/drugs-supplements/ibuprofen-oral-route/description/drg-20070602',
+      },
+    ],
   },
   {
     term: 'acetaminophen',
     plain_english: 'A gentle fever and pain reliever (Tylenol / paracetamol) dosed by weight in children.',
     roots: 'N-acetyl-para-aminophenol',
+    concept_id: 'antipyretic_masking',
   },
   {
     term: 'prostaglandins',
@@ -315,43 +414,51 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
     plain_english:
       'Local chemical messenger molecules that trigger pain sensitivity, swelling, and the brain’s fever signal.',
     roots: 'First isolated in 1935; lipid signaling hormones',
+    concept_id: 'immune_pyrexia',
   },
   {
     term: 'cyclooxygenase',
     aliases: ['cox'],
     plain_english: 'The enzyme that builds prostaglandins; ibuprofen temporarily blocks COX to calm fever and pain.',
     roots: 'kyklos (Greek: ring) + oxygen + -ase (enzyme)',
+    concept_id: 'antipyretic_masking',
   },
   {
     term: 'hypothalamus',
     plain_english: 'A small deep-brain control center that regulates body temperature like a built-in thermostat.',
     roots: 'hypo- (Greek: under) + thalamos (Greek: inner chamber)',
+    concept_id: 'immune_pyrexia',
   },
   {
     term: 'hydrostatic',
     plain_english: 'Pressure created by the weight and height of a resting fluid column (rises in head vessels when lying flat).',
     roots: 'hydor (Greek: water/fluid) + statikos (standing still)',
+    concept_id: 'hydrostatic_ear_pressure',
   },
   {
     term: 'acoustic impedance',
     plain_english: 'Resistance a medium offers to passing sound waves; liquid behind an eardrum stiffens it and reflects sound.',
     roots: 'akoustikos (Greek: hearing) + impedire (Latin: to hinder)',
+    concept_id: 'acoustic_impedance',
   },
   {
     term: 'ossicles',
     plain_english: 'The three tiniest bones in the human body (malleus, incus, stapes) relaying vibrations across the middle ear.',
     roots: 'ossiculum (Latin: little bone)',
+    concept_id: 'acoustic_impedance',
   },
   {
     term: 'osmotic',
     plain_english: 'Driven by water moving across a membrane toward higher solute concentration—which bursts wall-less bacteria.',
     roots: 'osmos (Greek: push or thrust)',
+    concept_id: 'bacterial_vs_viral_cell',
   },
   {
     term: 'mucosa',
     aliases: ['mucosal'],
     plain_english: 'The moist, blood-vessel-rich inner lining of passages like the nose, throat, and middle ear.',
     roots: 'mucus (Latin: protective lining fluid)',
+    concept_id: 'eustachian_drainage',
   },
   {
     term: 'nkda',
@@ -443,6 +550,28 @@ export const CORE_MEDICAL_GLOSSARY: GlossaryEntryWithAliases[] = [
 ];
 
 /**
+ * Returns curated external reference links for a term, falling back to
+ * reliable multi-source search/article URLs so we link out rather than
+ * regenerating encyclopedic content from scratch.
+ */
+export function getTermReferences(term: GlossaryTerm): GlossaryReferenceLink[] {
+  if (term.references && term.references.length > 0) {
+    return term.references;
+  }
+  const slug = term.term
+    .trim()
+    .split(/\s+/)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+    .join('_');
+  const query = encodeURIComponent(term.term.trim());
+  return [
+    { label: 'Wikipedia', url: `https://en.wikipedia.org/wiki/${encodeURIComponent(slug)}` },
+    { label: 'MedlinePlus', url: `https://medlineplus.gov/search/?query=${query}` },
+    { label: 'Grokipedia', url: `https://grokipedia.com/page/${encodeURIComponent(slug)}` },
+  ];
+}
+
+/**
  * Merges case-specific glossary terms with the global CORE_MEDICAL_GLOSSARY
  * and expands aliases into a lookup table + compiled matcher for GlossaryText.
  */
@@ -456,12 +585,15 @@ export function buildUnifiedGlossary(caseTerms: GlossaryTerm[] = []): {
   for (const core of CORE_MEDICAL_GLOSSARY) {
     canonicalByKey.set(core.term.toLowerCase(), core);
   }
-  // Case-specific terms override/extend core definitions while preserving core aliases
+  // Case-specific terms override/extend core definitions while preserving core aliases & metadata
   for (const ct of caseTerms) {
     const key = ct.term.toLowerCase();
     const existing = canonicalByKey.get(key);
     canonicalByKey.set(key, {
+      ...existing,
       ...ct,
+      concept_id: ct.concept_id ?? existing?.concept_id,
+      references: ct.references ?? existing?.references,
       aliases: existing?.aliases,
     });
   }
@@ -474,6 +606,8 @@ export function buildUnifiedGlossary(caseTerms: GlossaryTerm[] = []): {
       term: entry.term,
       plain_english: entry.plain_english,
       roots: entry.roots,
+      concept_id: entry.concept_id,
+      references: entry.references,
     };
     const key = entry.term.toLowerCase();
     lookupMap.set(key, canonical);
@@ -499,12 +633,41 @@ export function buildUnifiedGlossary(caseTerms: GlossaryTerm[] = []): {
     .sort((a, b) => b.length - a.length);
 
   return {
-    canonicalTerms: Array.from(canonicalByKey.values()).map(({ term, plain_english, roots }) => ({
-      term,
-      plain_english,
-      roots,
-    })),
+    canonicalTerms: Array.from(canonicalByKey.values()).map(
+      ({ term, plain_english, roots, concept_id, references }) => ({
+        term,
+        plain_english,
+        roots,
+        concept_id,
+        references,
+      }),
+    ),
     lookupMap,
     matcherRegex: new RegExp(`\\b(${escaped.join('|')})\\b`, 'gi'),
   };
+}
+
+/**
+ * Detects canonical medical terms used inside Marina's free-text messages
+ * so click-fade mastery and linked science concepts advance automatically.
+ */
+export function detectMedicalTermsInText(
+  text: string,
+  caseTerms: GlossaryTerm[] = [],
+): GlossaryTerm[] {
+  if (!text.trim()) return [];
+  const { lookupMap, matcherRegex } = buildUnifiedGlossary(caseTerms);
+  if (!matcherRegex) return [];
+  const matches = text.match(matcherRegex) ?? [];
+  const seen = new Set<string>();
+  const found: GlossaryTerm[] = [];
+  for (const m of matches) {
+    const canonical = lookupMap.get(m.toLowerCase());
+    if (!canonical) continue;
+    const key = canonical.term.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    found.push(canonical);
+  }
+  return found;
 }

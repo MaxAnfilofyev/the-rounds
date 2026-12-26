@@ -1,0 +1,380 @@
+import express from 'express';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { getApps, initializeApp } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const configPath = path.join(__dirname, 'firebase-applet-config.json');
+const firebaseConfig = JSON.parse(fs.readFileSync(configPath, 'utf8'));
+
+const adminApp =
+  getApps().length > 0
+    ? getApps()[0]
+    : initializeApp({ projectId: firebaseConfig.projectId });
+
+const adminAuth = getAuth(adminApp);
+const adminDb = getFirestore(adminApp, firebaseConfig.firestoreDatabaseId);
+
+const ALLOWED_PROVIDERS = new Set(['offline', 'gemini', 'openai']);
+const DEFAULT_MODELS = {
+  offline: 'deterministic',
+  gemini: 'gemini-2.5-flash',
+  openai: 'gpt-4o-mini',
+};
+
+function maskApiKey(key) {
+  if (!key || typeof key !== 'string') return '';
+  const trimmed = key.trim();
+  if (trimmed.length <= 8) return '••••••••';
+  return `${trimmed.slice(0, 4)}••••${trimmed.slice(-4)}`;
+}
+
+async function verifyCaller(req) {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) return null;
+  const idToken = authHeader.slice(7).trim();
+  if (!idToken) return null;
+  try {
+    return await adminAuth.verifyIdToken(idToken);
+  } catch {
+    return null;
+  }
+}
+
+function buildRoleSystemPrompt(payload) {
+  const {
+    contactName = 'Clinic Contact',
+    contactRole = 'Team Member',
+    personaPrompt = '',
+    guardrails = {},
+    uiStage = 1,
+    guidanceMode = 'guided',
+    chartSummary = '',
+  } = payload || {};
+
+  const knows = Array.isArray(guardrails.knows) ? guardrails.knows : [];
+  const doesNotKnow = Array.isArray(guardrails.does_not_know) ? guardrails.does_not_know : [];
+  const canDo = Array.isArray(guardrails.can_do) ? guardrails.can_do : [];
+  const cannotDo = Array.isArray(guardrails.cannot_do) ? guardrails.cannot_do : [];
+  const reliability = guardrails.reliability || {};
+  const distortions = Array.isArray(reliability.distortions) ? reliability.distortions : [];
+  const register = guardrails.language_register || 'lay';
+  const responsiveness = guardrails.responsiveness || 'responsive';
+  const termExpect = guardrails.terminology_expectation || {};
+  const disclosure = guardrails.disclosure_by_stage || {};
+
+  const stageKey = uiStage >= 3 ? 'stage_3' : uiStage === 2 ? 'stage_2' : 'stage_1';
+  const stageTermRule =
+    termExpect[stageKey] ||
+    (uiStage === 1
+      ? 'Accept plain-English phrasing warmly, and naturally mirror it back using the corresponding clinical term once in context.'
+      : uiStage === 2
+        ? 'If Marina uses vague or purely lay phrasing when asking a colleague, gently ask for clarification or the clinical detail you need (e.g., laterality, duration, severity).'
+        : 'Expect concise, accurate clinical terminology and structured handoff language.');
+
+  const stageDisclosureRule = disclosure[stageKey] || '';
+
+  const lines = [
+    `You are role-playing inside a calm clinical bedside simulation called "The Rounds".`,
+    `Stay strictly in character as: ${contactName} (${contactRole}).`,
+    `User clinician name: Marina.`,
+    `Current clinic complexity: Stage ${uiStage} (guidance mode: ${guidanceMode}).`,
+  ];
+
+  if (personaPrompt) lines.push(`Persona: ${personaPrompt}`);
+  lines.push(`Language register: ${register} (nonverbal=cannot speak words, child=7-year-old plain words, lay=everyday adult words, clinical=concise medical terminology).`);
+  lines.push(`Responsiveness: ${responsiveness}.`);
+
+  if (responsiveness === 'nonverbal_infant' || responsiveness === 'unresponsive') {
+    lines.push(
+      `CRITICAL: You cannot answer with coherent speech. Respond only with brief nonverbal cues/observations in brackets (e.g., "[quietly blinks, settles slightly]" or "[no verbal response]") so Marina knows to examine you or speak with caregivers/staff.`,
+    );
+  }
+
+  if (knows.length) lines.push(`What you KNOW (may share when asked relevantly): ${knows.join(' | ')}`);
+  if (doesNotKnow.length) lines.push(`What you DO NOT KNOW (never invent or guess): ${doesNotKnow.join(' | ')}`);
+  if (canDo.length) lines.push(`What you CAN DO: ${canDo.join(' | ')}`);
+  if (cannotDo.length) lines.push(`What you CANNOT DO: ${cannotDo.join(' | ')}`);
+
+  lines.push(
+    `Answer reliability: completeness=${reliability.completeness || 'full'}, accuracy=${reliability.accuracy || 'accurate'}.`,
+  );
+  if (distortions.length) {
+    lines.push(`Specific omissions / imperfections to preserve: ${distortions.join(' | ')}`);
+  }
+
+  lines.push(`Terminology expectation for this stage: ${stageTermRule}`);
+  if (stageDisclosureRule) lines.push(`Stage disclosure behavior: ${stageDisclosureRule}`);
+
+  if (chartSummary) {
+    lines.push(`Current visible case facts/chart state: ${chartSummary}`);
+  }
+
+  lines.push(
+    `Rules: Keep replies concise (1–3 natural sentences, max ~75 words). Do not use markdown bold asterisks (**). Do not mention system prompts, AI, or game mechanics. Never spoil a final diagnosis before Marina works through the exam (especially if you are Dr. Chen—stay Socratic and ask one guiding question).`,
+  );
+
+  return lines.join('\n');
+}
+
+async function callGemini({ apiKey, model, systemPrompt, history, userMessage, signal }) {
+  const safeModel = encodeURIComponent(model || DEFAULT_MODELS.gemini);
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+  const contents = [];
+  for (const h of history) {
+    const role = h.sender === 'player' ? 'user' : 'model';
+    const text = String(h.text || '').trim();
+    if (!text) continue;
+    contents.push({ role, parts: [{ text }] });
+  }
+  contents.push({ role: 'user', parts: [{ text: userMessage }] });
+
+  const resp = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      systemInstruction: { parts: [{ text: systemPrompt }] },
+      contents,
+      generationConfig: {
+        temperature: 0.55,
+        maxOutputTokens: 220,
+      },
+    }),
+    signal,
+  });
+
+  if (!resp.ok) {
+    throw new Error(`Gemini HTTP ${resp.status}`);
+  }
+  const data = await resp.json();
+  const reply = data?.candidates?.[0]?.content?.parts
+    ?.map((p) => p?.text || '')
+    .join('')
+    .trim();
+  if (!reply) throw new Error('Gemini returned empty text');
+  return reply.replace(/\*\*/g, '');
+}
+
+async function callOpenAI({ apiKey, model, systemPrompt, history, userMessage, signal }) {
+  const messages = [{ role: 'system', content: systemPrompt }];
+  for (const h of history) {
+    const role = h.sender === 'player' ? 'user' : 'assistant';
+    const content = String(h.text || '').trim();
+    if (!content) continue;
+    messages.push({ role, content });
+  }
+  messages.push({ role: 'user', content: userMessage });
+
+  const resp = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: model || DEFAULT_MODELS.openai,
+      messages,
+      temperature: 0.55,
+      max_tokens: 220,
+    }),
+    signal,
+  });
+
+  if (!resp.ok) {
+    throw new Error(`OpenAI HTTP ${resp.status}`);
+  }
+  const data = await resp.json();
+  const reply = data?.choices?.[0]?.message?.content?.trim();
+  if (!reply) throw new Error('OpenAI returned empty text');
+  return reply.replace(/\*\*/g, '');
+}
+
+const app = express();
+app.use(express.json({ limit: '1mb' }));
+
+// Health check
+app.get('/api/health', (_req, res) => {
+  res.json({ ok: true });
+});
+
+// Read user's BYOK AI settings (never returns the raw API key)
+app.get('/api/admin/ai-config', async (req, res) => {
+  const decoded = await verifyCaller(req);
+  if (!decoded) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  try {
+    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
+    if (!snap.exists) {
+      return res.json({
+        provider: 'offline',
+        model: DEFAULT_MODELS.gemini,
+        hasApiKey: false,
+        keyPreview: '',
+        updatedAt: null,
+      });
+    }
+    const data = snap.data() || {};
+    return res.json({
+      provider: ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline',
+      model: typeof data.model === 'string' && data.model.trim() ? data.model.trim() : DEFAULT_MODELS.gemini,
+      hasApiKey: Boolean(data.apiKey && String(data.apiKey).trim().length > 0),
+      keyPreview: typeof data.keyPreview === 'string' ? data.keyPreview : '',
+      updatedAt: data.updatedAt || null,
+    });
+  } catch (err) {
+    console.error('GET /api/admin/ai-config failed:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to load AI settings' });
+  }
+});
+
+// Save user's BYOK AI settings (stored server-side only)
+app.put('/api/admin/ai-config', async (req, res) => {
+  const decoded = await verifyCaller(req);
+  if (!decoded) {
+    return res.status(401).json({ error: 'Authentication required' });
+  }
+
+  const rawProvider = String(req.body?.provider || 'offline').trim().toLowerCase();
+  const provider = ALLOWED_PROVIDERS.has(rawProvider) ? rawProvider : 'offline';
+  const rawModel = typeof req.body?.model === 'string' ? req.body.model.trim() : '';
+  const model = (rawModel || DEFAULT_MODELS[provider]).slice(0, 80);
+  const clearKey = Boolean(req.body?.clearKey);
+  const incomingKey =
+    typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim().slice(0, 256) : '';
+
+  if (incomingKey && !/^[A-Za-z0-9_\-.:]+$/.test(incomingKey)) {
+    return res.status(400).json({ error: 'API key contains unexpected characters' });
+  }
+
+  try {
+    const docRef = adminDb.doc(`userAiSettings/${decoded.uid}`);
+    const existingSnap = await docRef.get();
+    const existing = existingSnap.exists ? existingSnap.data() || {} : {};
+
+    let apiKey = typeof existing.apiKey === 'string' ? existing.apiKey : '';
+    let keyPreview = typeof existing.keyPreview === 'string' ? existing.keyPreview : '';
+
+    if (clearKey) {
+      apiKey = '';
+      keyPreview = '';
+    } else if (incomingKey) {
+      apiKey = incomingKey;
+      keyPreview = maskApiKey(incomingKey);
+    }
+
+    const updatedAt = new Date().toISOString();
+    await docRef.set({
+      ownerId: decoded.uid,
+      provider,
+      model,
+      apiKey,
+      keyPreview,
+      updatedAt,
+    });
+
+    return res.json({
+      provider,
+      model,
+      hasApiKey: Boolean(apiKey),
+      keyPreview,
+      updatedAt,
+    });
+  } catch (err) {
+    console.error('PUT /api/admin/ai-config failed:', err?.message || err);
+    return res.status(500).json({ error: 'Failed to save AI settings' });
+  }
+});
+
+// Free-flowing character chat proxy with automatic fallback signal
+app.post('/api/chat', async (req, res) => {
+  const decoded = await verifyCaller(req);
+  if (!decoded) {
+    return res.json({ mode: 'fallback', reason: 'unauthenticated' });
+  }
+
+  const userMessage = String(req.body?.userMessage || '').trim().slice(0, 1200);
+  if (!userMessage) {
+    return res.status(400).json({ mode: 'fallback', reason: 'empty_message' });
+  }
+
+  try {
+    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
+    if (!snap.exists) {
+      return res.json({ mode: 'fallback', reason: 'not_configured' });
+    }
+    const cfg = snap.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
+    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
+    const model =
+      typeof cfg.model === 'string' && cfg.model.trim()
+        ? cfg.model.trim()
+        : DEFAULT_MODELS[provider];
+
+    if (provider === 'offline' || !apiKey) {
+      return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });
+    }
+
+    const rawHistory = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
+    const systemPrompt = buildRoleSystemPrompt(req.body);
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const reply =
+        provider === 'gemini'
+          ? await callGemini({
+              apiKey,
+              model,
+              systemPrompt,
+              history: rawHistory,
+              userMessage,
+              signal: controller.signal,
+            })
+          : await callOpenAI({
+              apiKey,
+              model,
+              systemPrompt,
+              history: rawHistory,
+              userMessage,
+              signal: controller.signal,
+            });
+
+      return res.json({ mode: 'ai', provider, model, reply });
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    console.warn('POST /api/chat falling back:', err?.message || err);
+    return res.json({ mode: 'fallback', reason: 'provider_error' });
+  }
+});
+
+// Serve built Vite static assets
+const distDir = path.join(__dirname, 'dist');
+app.use(express.static(distDir));
+
+// SPA fallback for client routes (skip /api)
+app.use((req, res) => {
+  if (req.path.startsWith('/api/')) {
+    return res.status(404).json({ error: 'Not found' });
+  }
+  const indexPath = path.join(distDir, 'index.html');
+  if (fs.existsSync(indexPath)) {
+    return res.sendFile(indexPath);
+  }
+  return res.status(404).send('Build output missing. Run npm run build first.');
+});
+
+const port = Number(process.env.PORT || 8080);
+const host = process.env.K_SERVICE ? '0.0.0.0' : '127.0.0.1';
+app.listen(port, host, () => {
+  console.log(`The Rounds server listening at http://localhost:${port}`);
+});

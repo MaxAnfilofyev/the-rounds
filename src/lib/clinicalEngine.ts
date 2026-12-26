@@ -10,9 +10,69 @@ import type {
  * Matches a free-text question against a contact's clinical prompt bank.
  * Preserves realistic clinic interview behavior (lay phrasing, omits until asked).
  */
+export function applyTerminologyCoaching(
+  contact: CaseContact,
+  question: string,
+  baseReply: string,
+  uiStage: 1 | 2 | 3 = 1,
+): string {
+  // Only clinical colleagues adjust expectations toward medical terminology
+  if (contact.language_register !== 'clinical') return baseReply;
+  const low = question.toLowerCase();
+
+  const clinicalChecks: { plain: string[]; term: string; mirror: string; clarify: string }[] = [
+    {
+      plain: ['ear pain', 'earache', 'ear hurts', 'sore ear'],
+      term: 'otalgia',
+      mirror: ' (we often chart ear pain as otalgia)',
+      clarify: ' Quick clinical check—which side is the otalgia on, and is it acute?',
+    },
+    {
+      plain: ['fever medicine', 'pain medicine', 'tylenol', 'motrin', 'advil'],
+      term: 'antipyretic',
+      mirror: ' (antipyretic/analgesia)',
+      clarify: ' Next page, note the exact antipyretic dose and timing.',
+    },
+    {
+      plain: ['eardrum', 'ear drum'],
+      term: 'tympanic membrane',
+      mirror: ' (tympanic membrane)',
+      clarify: ' Specify whether the tympanic membrane is intact, bulging, or erythematous.',
+    },
+    {
+      plain: ['fluid leaking', 'ear leaking', 'pus coming out', 'drainage'],
+      term: 'otorrhea',
+      mirror: ' (otorrhea)',
+      clarify: ' Clarify whether otorrhea is present so we know if topical drops can reach the middle ear.',
+    },
+    {
+      plain: ['no allergies', 'not allergic'],
+      term: 'nkda',
+      mirror: ' (NKDA)',
+      clarify: ' Confirm NKDA and weight in kg before final dosing.',
+    },
+  ];
+
+  for (const check of clinicalChecks) {
+    const usedPlain = check.plain.some((p) => low.includes(p));
+    const usedClinical = low.includes(check.term);
+    if (usedPlain && !usedClinical) {
+      if (uiStage === 1) {
+        return `${baseReply}${check.mirror}`;
+      }
+      if (uiStage === 2) {
+        return `${baseReply}${check.clarify}`;
+      }
+      return `${baseReply} For future handoffs, try using concise terms like "${check.term}" with laterality and weight.`;
+    }
+  }
+  return baseReply;
+}
+
 export function resolveContactReply(
   contact: CaseContact,
   question: string,
+  uiStage: 1 | 2 | 3 = 1,
 ): { reply: string; clueTag?: string; timeCost: number; matchedPrompt?: ContactDialogPrompt } {
   const normalized = question.toLowerCase();
   const prompts = contact.suggested_prompts ?? [];
@@ -37,17 +97,19 @@ export function resolveContactReply(
 
   if (bestPrompt && bestScore > 0) {
     return {
-      reply: bestPrompt.response,
+      reply: applyTerminologyCoaching(contact, question, bestPrompt.response, uiStage),
       clueTag: bestPrompt.clue_tag,
       timeCost: bestPrompt.time_cost_minutes ?? defaultCost,
       matchedPrompt: bestPrompt,
     };
   }
 
+  const fallback =
+    contact.fallback_reply ??
+    "I'm not sure about that detail—feel free to ask me about the symptoms, timeline, or medicines.";
+
   return {
-    reply:
-      contact.fallback_reply ??
-      "I'm not sure about that detail—feel free to ask me about the symptoms, timeline, or medicines.",
+    reply: applyTerminologyCoaching(contact, question, fallback, uiStage),
     timeCost: defaultCost,
   };
 }

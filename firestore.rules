@@ -1,0 +1,117 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection playerProgress/{userId} (ID: Firebase Auth UID)
+//     -> fields:
+//       ownerId: string (required, immutable, == request.auth.uid, size <= 128)
+//       skills: map (required, size <= 50)
+//       concepts: map (required, size <= 50)
+//       term_mastery: map (required, size <= 500)
+//       scaffolding_override: string (required, 'auto' | 'guided' | 'freeform')
+//       pinned_quick_tools: list (required, size <= 12)
+//       custom_order_sets: list (required, size <= 20)
+//       pocket_glossary: list (required, size <= 60)
+//       completed_cases: list (required, size <= 50)
+//       updatedAt: string (required, ISO timestamp, size <= 64)
+//   Collection userAiSettings/{userId} (ID: Firebase Auth UID)
+//     -> fields: ownerId, provider, model, apiKey, keyPreview, updatedAt (server-only via Admin SDK)
+//
+// Access Matrix:
+//   playerProgress/{userId}:
+//     get, list, delete: owner only (request.auth.uid == userId)
+//     create: owner only, ownerId == userId, valid schema/bounds
+//     update: owner only, ownerId immutable, valid schema/bounds
+//   userAiSettings/{userId}:
+//     read, write: denied to all browser clients (Admin SDK only)
+//   All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidPlayerProgress(data, userId) {
+      return hasRequiredFields([
+          'ownerId',
+          'skills',
+          'concepts',
+          'term_mastery',
+          'scaffolding_override',
+          'pinned_quick_tools',
+          'custom_order_sets',
+          'pocket_glossary',
+          'completed_cases',
+          'updatedAt'
+        ])
+        && hasOnlyAllowedFields([
+          'ownerId',
+          'skills',
+          'concepts',
+          'term_mastery',
+          'scaffolding_override',
+          'pinned_quick_tools',
+          'custom_order_sets',
+          'pocket_glossary',
+          'completed_cases',
+          'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId == userId
+        && data.ownerId.size() <= 128
+        && data.skills is map
+        && data.skills.size() <= 50
+        && data.concepts is map
+        && data.concepts.size() <= 50
+        && data.term_mastery is map
+        && data.term_mastery.size() <= 500
+        && data.scaffolding_override is string
+        && (data.scaffolding_override == 'auto'
+          || data.scaffolding_override == 'guided'
+          || data.scaffolding_override == 'freeform')
+        && data.pinned_quick_tools is list
+        && data.pinned_quick_tools.size() <= 12
+        && data.custom_order_sets is list
+        && data.custom_order_sets.size() <= 20
+        && data.pocket_glossary is list
+        && data.pocket_glossary.size() <= 60
+        && data.completed_cases is list
+        && data.completed_cases.size() <= 50
+        && data.updatedAt is string
+        && data.updatedAt.size() > 0
+        && data.updatedAt.size() <= 64;
+    }
+
+    match /playerProgress/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isOwner(userId)
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidPlayerProgress(request.resource.data, userId);
+      allow update: if isOwner(userId)
+        && areImmutableFieldsUnchanged(['ownerId'])
+        && isValidPlayerProgress(request.resource.data, userId);
+    }
+
+    // Server-only BYOK AI provider configuration and API keys (managed exclusively by Admin SDK in server.js)
+    match /userAiSettings/{userId} {
+      allow read, write: if false;
+    }
+  }
+}
