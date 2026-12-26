@@ -8,231 +8,180 @@ export interface CatalogItem {
   minStage: 1 | 2 | 3;
   timeCostMinutes: number;
   description: string;
-  /** Result shown when ordered in Stage 2+ Labs/Imaging or Rx */
   orderResult?: {
     summary: string;
     detail: string;
     status: 'normal' | 'abnormal' | 'info';
   };
-  /** Links to Case #1 rx_options id when category === 'rx' */
   rxId?: string;
 }
 
-export interface TeamMemberChip {
-  id: string;
-  shortRole: string;
-  name: string;
-  availability: 'live' | 'paged' | 'notes_only';
-  availabilityLabel: string;
-  caveat: string;
-  canDelegate: boolean;
-}
-
-export const TEAM_DELEGATION_ROSTER: TeamMemberChip[] = [
-  {
-    id: 'team_ma',
-    shortRole: 'MA',
-    name: 'Jordan (Medical Assistant)',
-    availability: 'live',
-    availabilityLabel: 'Live',
-    caveat: 'Handles routine vitals & literal orders; watch for incomplete scope.',
-    canDelegate: true,
-  },
-  {
-    id: 'team_er_rn',
-    shortRole: 'ER RN',
-    name: 'Devon, RN (Shift Nurse)',
-    availability: 'live',
-    availabilityLabel: 'Live',
-    caveat: 'Fast parallel labs & meds; may anchor on initial triage label under pressure.',
-    canDelegate: true,
-  },
-  {
-    id: 'team_icu_rn',
-    shortRole: 'ICU RN',
-    name: 'Priya, CCRN (ICU Nurse)',
-    availability: 'paged',
-    availabilityLabel: 'Paged',
-    caveat: 'High reliability, proactive trend flagging; async 2m turnaround.',
-    canDelegate: true,
-  },
-  {
-    id: 'team_triage_rn',
-    shortRole: 'Triage RN',
-    name: 'Chloe Vance, RN',
-    availability: 'notes_only',
-    availabilityLabel: 'Notes Only',
-    caveat: 'Off shift since 09:00 — static handoff note only.',
-    canDelegate: false,
-  },
-];
-
 export const UNIFIED_CATALOG: CatalogItem[] = [
-  // Stage 1 Core Bedside Tools (also in Stage 2+ catalog)
+  // Stage 1 Starter Tools (Plain-language names per UI_SPEC §3)
   {
-    id: 'inspection_general',
-    shortLabel: 'Inspect',
-    label: 'Head, Neck & Oral Inspection',
+    id: 'stethoscope',
+    shortLabel: 'Stethoscope',
+    label: 'Listen with Stethoscope (Lungs & Heart)',
     category: 'exams',
     minStage: 1,
     timeCostMinutes: 2,
-    description: 'Check mastoid bone, press tragus, and inspect oropharynx with penlight.',
-  },
-  {
-    id: 'vitals_temp',
-    shortLabel: 'Temp',
-    label: 'Thermometer (Temperature)',
-    category: 'exams',
-    minStage: 1,
-    timeCostMinutes: 1,
-    description: 'Measure oral temperature to evaluate fever severity.',
+    description: 'Listen to Leo’s breathing and heartbeat alongside a normal baseline.',
   },
   {
     id: 'vitals_bp',
-    shortLabel: 'BP / Wt',
-    label: 'BP Cuff, Pulse & Weight',
+    shortLabel: 'BP Cuff',
+    label: 'BP Cuff, Pulse & Scale Weight',
     category: 'exams',
     minStage: 1,
     timeCostMinutes: 2,
-    description: 'Check pediatric blood pressure, radial pulse, RR, SpO₂, and scale weight.',
+    description: 'Check blood pressure, pulse, breathing rate, oxygen, and weight.',
   },
   {
     id: 'otoscope',
-    shortLabel: 'Otoscope',
-    label: 'Otoscope (Right & Left Ears)',
+    shortLabel: 'Ear Scope',
+    label: 'Ear Scope (Right & Left Ear Exam)',
     category: 'exams',
     minStage: 1,
     timeCostMinutes: 3,
-    description: 'Compare healthy baseline left drum against symptomatic right drum.',
+    description: 'Look closely inside both ears to compare the eardrums side by side.',
   },
   {
-    id: 'stethoscope',
-    shortLabel: 'Stetho',
-    label: 'Stethoscope (Lungs & Heart)',
+    id: 'vitals_temp',
+    shortLabel: 'Thermometer',
+    label: 'Oral Thermometer (Body Temperature)',
+    category: 'exams',
+    minStage: 1,
+    timeCostMinutes: 1,
+    description: 'Check oral temperature to confirm fever severity.',
+  },
+  {
+    id: 'inspection_general',
+    shortLabel: 'Head & Neck',
+    label: 'Head, Throat & Behind-Ear Check',
     category: 'exams',
     minStage: 1,
     timeCostMinutes: 2,
-    description: 'Auscultate bilateral lung fields and precordium with baseline toggle.',
+    description: 'Check behind both ears, press outer ear flap, and look in the throat.',
   },
 
-  // Stage 2+ Point-of-Care & Labs
+  // Stage 2+ Point-of-Care & Lab Tests
   {
     id: 'rapid_strep',
-    shortLabel: 'Rapid Strep',
-    label: 'Rapid Strep Antigen Swab',
+    shortLabel: 'Strep Swab',
+    label: 'Rapid Strep Throat Swab',
     category: 'labs',
     minStage: 2,
     timeCostMinutes: 3,
-    description: 'Point-of-care throat swab for Group A Streptococcus.',
+    description: 'Quick throat swab to check for strep bacteria.',
     orderResult: {
-      summary: 'Negative for Group A Strep',
-      detail: 'Rapid streptococcal antigen screen negative. Matches non-exudative oropharynx.',
+      summary: 'Negative for Strep',
+      detail: 'Rapid strep antigen test is negative, matching the clear throat exam.',
       status: 'normal',
     },
   },
   {
     id: 'urine_dipstick',
-    shortLabel: 'UA Dip',
-    label: 'Urinalysis Dipstick',
+    shortLabel: 'Urine Test',
+    label: 'Quick Urine Dipstick',
     category: 'labs',
     minStage: 2,
     timeCostMinutes: 3,
-    description: 'Point-of-care urine dipstick for leukocyte esterase, nitrites, ketones.',
+    description: 'Checks hydration and rules out urinary infection.',
     orderResult: {
-      summary: 'UA negative (no nitrites / leukocytes)',
-      detail: 'Specific gravity 1.016 (well-hydrated), negative nitrites, negative leukocyte esterase.',
+      summary: 'Normal urine test (well hydrated)',
+      detail: 'Normal hydration markers; no signs of urinary infection.',
       status: 'normal',
     },
   },
   {
     id: 'cbc_bmp',
-    shortLabel: 'CBC / BMP',
-    label: 'CBC & Basic Metabolic Panel',
+    shortLabel: 'Blood Panel',
+    label: 'Routine Blood Count & Chemistry (CBC / BMP)',
     category: 'labs',
     minStage: 2,
     timeCostMinutes: 5,
-    description: 'Venipuncture lab panel evaluating WBC, hemoglobin, and electrolytes.',
+    description: 'Blood draw checking white blood cells and electrolytes.',
     orderResult: {
-      summary: 'WBC 12.4 k/µL (mildly elevated); BMP normal',
-      detail: 'Mild reactive leukocytosis consistent with localized acute infection; electrolytes and renal function completely normal. (Unnecessary venipuncture in uncomplicated AOM.)',
+      summary: 'Mildly elevated white blood cells (12.4); chemistry normal',
+      detail: 'Mild reactive white-cell bump consistent with local infection; blood draw is generally unnecessary for uncomplicated ear infections.',
       status: 'info',
     },
   },
 
-  // Stage 2+ Imaging & Specialty
+  // Stage 2+ Imaging & Ear Pressure Test
   {
     id: 'tympanometry',
-    shortLabel: 'Tympano',
-    label: 'Pneumatic Tympanometry',
+    shortLabel: 'Ear Pressure',
+    label: 'Ear Pressure Test (Tympanometry)',
     category: 'imaging',
     minStage: 2,
     timeCostMinutes: 3,
-    description: 'Measures tympanic membrane compliance and middle-ear effusion pressure.',
+    description: 'Measures eardrum movement to confirm trapped fluid behind the drum.',
     orderResult: {
-      summary: 'Right Type B (flat) · Left Type A (normal)',
-      detail: 'Right ear shows flat Type B tympanogram confirming impaired drum mobility from middle-ear effusion; left ear shows crisp normal Type A peak.',
+      summary: 'Right drum stiff (Type B fluid) · Left drum normal (Type A)',
+      detail: 'Flat Type B right-ear reading confirms trapped middle-ear effusion; healthy Type A left-ear baseline.',
       status: 'abnormal',
     },
   },
   {
     id: 'chest_xray',
     shortLabel: 'Chest X-Ray',
-    label: 'Chest X-Ray (PA & Lateral)',
+    label: 'Chest X-Ray',
     category: 'imaging',
     minStage: 2,
     timeCostMinutes: 6,
-    description: 'Radiograph to evaluate focal pulmonary consolidation.',
+    description: 'X-ray picture of the lungs to check for pneumonia.',
     orderResult: {
-      summary: 'Clear lungs; no infiltrate or effusion',
-      detail: 'Cardiomediastinal silhouette normal, lungs well-expanded and clear. Adds 6 simulated minutes and radiation without shifting the diagnosis.',
+      summary: 'Clear lungs; no pneumonia',
+      detail: 'Lungs are completely clear. Adds 6 simulated minutes and radiation without changing the ear diagnosis.',
       status: 'normal',
     },
   },
 
-  // Stage 2+ Medications & Formulary
+  // Stage 2+ Medications & Treatments
   {
     id: 'rx_analgesia',
-    shortLabel: 'Analgesia',
-    label: 'Weight-Based Analgesia (Ibuprofen / Acetaminophen)',
+    shortLabel: 'Pain Relief',
+    label: 'Weight-Based Pain & Fever Relief (Ibuprofen / Acetaminophen)',
     category: 'rx',
     minStage: 2,
     timeCostMinutes: 1,
-    description: 'Immediate pain & fever control dosed for 24.0 kg.',
+    description: 'Immediate ear pain & fever comfort dosed for 24.0 kg.',
     rxId: 'rx_analgesia',
   },
   {
     id: 'rx_amoxicillin',
     shortLabel: 'Amoxicillin',
-    label: 'Amoxicillin High-Dose Oral Suspension',
+    label: 'Amoxicillin Liquid (First-Line Ear Antibiotic)',
     category: 'rx',
     minStage: 2,
     timeCostMinutes: 1,
-    description: '80–90 mg/kg/day divided BID × 5–7 days (first-line for AOM with NKDA).',
+    description: '80–90 mg/kg/day twice daily for 5–7 days (safe with no drug allergies).',
     rxId: 'rx_amoxicillin',
   },
   {
     id: 'rx_watchful_safety',
-    shortLabel: 'Safety-Net',
-    label: '48h Watchful Waiting Safety-Net Rx',
+    shortLabel: 'Watch & Wait',
+    label: '48-Hour Watch & Wait + Safety-Net Prescription',
     category: 'rx',
     minStage: 2,
     timeCostMinutes: 1,
-    description: 'Shared-decision observation with backup Rx and return precautions.',
+    description: 'Shared decision to monitor for 48 hours with clear return precautions.',
     rxId: 'rx_watchful_safety',
   },
   {
     id: 'rx_ear_drops',
     shortLabel: 'Ear Drops',
-    label: 'Ciprofloxacin / Dexamethasone Ear Drops',
+    label: 'Antibiotic Ear Drops (Outer Canal)',
     category: 'rx',
     minStage: 3,
     timeCostMinutes: 1,
-    description: 'Topical fluoroquinolone/steroid drops for external canal infection.',
+    description: 'Treats outer ear canal infections (swimmer’s ear)—cannot cross an intact eardrum.',
     rxId: 'rx_ear_drops',
   },
 ];
 
-export interface PresetOrderSet {
+export interface RoutineTestBundle {
   id: string;
   name: string;
   description: string;
@@ -240,25 +189,25 @@ export interface PresetOrderSet {
   timeCostMinutes: number;
 }
 
-export const PRESET_ORDER_SETS: PresetOrderSet[] = [
+export const ROUTINE_TEST_BUNDLES: RoutineTestBundle[] = [
   {
-    id: 'os_pcp_intake',
-    name: 'Pediatric Intake Vitals Bundle',
-    description: 'Runs Thermometer + BP Cuff / Pulse / Weight together.',
+    id: 'bundle_basic_checks',
+    name: 'Basic Intake Vital Signs Bundle',
+    description: 'Measures Oral Temperature + Blood Pressure, Pulse & Weight together.',
     itemIds: ['vitals_temp', 'vitals_bp'],
     timeCostMinutes: 2,
   },
   {
-    id: 'os_ear_workup',
-    name: 'Focused Ear & Airway Exam',
-    description: 'Head/Neck Inspection + Bilateral Otoscope + Stethoscope.',
+    id: 'bundle_ear_airway',
+    name: 'Complete Ear & Breathing Check',
+    description: 'Runs Head & Neck Check + Ear Scope + Listen with Stethoscope.',
     itemIds: ['inspection_general', 'otoscope', 'stethoscope'],
     timeCostMinutes: 5,
   },
   {
-    id: 'os_aom_treatment',
-    name: 'Uncomplicated AOM Discharge Set',
-    description: 'Queues Weight-Based Analgesia + High-Dose Amoxicillin into SOAP Plan.',
+    id: 'bundle_ear_comfort',
+    name: 'Ear Infection Comfort & First-Line Plan',
+    description: 'Adds Weight-Based Pain Relief + Amoxicillin to Living Case Notes.',
     itemIds: ['rx_analgesia', 'rx_amoxicillin'],
     timeCostMinutes: 1,
   },

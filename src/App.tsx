@@ -1,26 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-  AlertCircle,
-  FileText,
-  FlaskConical,
-  MessageSquare,
-  Stethoscope,
-  TrendingUp,
-  X,
-} from 'lucide-react';
+import { X } from 'lucide-react';
 import case001Data from './data/cases/pcp_001_otitis.json';
-import {
-  TEAM_DELEGATION_ROSTER,
-  UNIFIED_CATALOG,
-  type CatalogItem,
-  type TeamMemberChip,
-} from './data/catalogItems';
+import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
 import type {
-  AttendingMessage,
-  CaseContact,
   CaseFile,
   ChartFinding,
-  ChatMessage,
   GlossaryTerm,
   OrderSetDefinition,
   PlayerState,
@@ -38,46 +22,94 @@ import {
   togglePinnedQuickTool,
 } from './lib/playerState';
 import {
+  evaluateToolRationale,
   generateSocraticReply,
   resolveContactReply,
 } from './lib/clinicalEngine';
 import { auscultationSynth } from './lib/auscultationAudio';
 import { TopLedgerStrip, type UiStageTier } from './components/TopLedgerStrip';
-import { BedsideViewTab } from './components/BedsideViewTab';
-import { CommsPeopleTab } from './components/CommsPeopleTab';
-import { LabsImagingTab } from './components/LabsImagingTab';
-import { PriorRecordTab } from './components/PriorRecordTab';
-import { SoapNoteTab } from './components/SoapNoteTab';
-import { SocraticAttendingPane } from './components/SocraticAttendingPane';
+import {
+  CASE_CAST,
+  CommunicationsTeamPanel,
+  type ActiveDelegationJob,
+  type CastMember,
+  type UnifiedThreadMessage,
+} from './components/CommunicationsTeamPanel';
+import {
+  ActiveViewPanel,
+  type ActiveLensId,
+} from './components/ActiveViewPanel';
+import { LivingCaseNotesPanel } from './components/LivingCaseNotesPanel';
 import { HybridBottomDock } from './components/HybridBottomDock';
 import { CatalogChestModal } from './components/CatalogChestModal';
-import { ToolExecutionModal } from './components/ToolExecutionModal';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
-import { ModalDialog } from './components/ModalDialog';
+import type { PortraitId } from './components/BotanicalVisuals';
 
 const CASE_FILE = case001Data as unknown as CaseFile;
 
-type EhrTabId = 'bedside' | 'comms' | 'labs' | 'trends' | 'soap';
-
-function buildInitialThreads(caseFile: CaseFile): Record<string, ChatMessage[]> {
-  const initial: Record<string, ChatMessage[]> = {};
-  for (const contact of caseFile.contacts) {
-    if (contact.availability === 'notes_only') {
-      initial[contact.id] = [];
-    } else {
-      initial[contact.id] = [
-        {
-          id: `greet-${contact.id}`,
-          sender: contact.availability === 'text_page' ? 'system' : 'contact',
-          authorName: contact.name,
-          text: contact.greeting ?? '',
-          timestamp: '09:00',
-        },
-      ];
-    }
-  }
-  return initial;
+function buildInitialThreads(): Record<string, UnifiedThreadMessage[]> {
+  return {
+    attending_chen: [
+      {
+        id: 'att-welcome',
+        sender: 'contact',
+        authorName: 'Dr. Chen',
+        speakerPortrait: 'attending_chen',
+        timestamp: '09:00',
+        text: "Good morning, Marina. Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with Leo & Mom or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.",
+      },
+    ],
+    family_leo_mom: [
+      {
+        id: 'fam-mom-0',
+        sender: 'contact',
+        authorName: 'Mom (Elena)',
+        speakerPortrait: 'family_leo_mom',
+        timestamp: '09:00',
+        text: "Thanks for fitting us in. He's usually bouncing off the walls, so waking up crying at 2 a.m. holding his ear told me something was off.",
+      },
+      {
+        id: 'fam-leo-0',
+        sender: 'contact',
+        authorName: 'Leo',
+        speakerPortrait: 'family_leo_mom',
+        timestamp: '09:00',
+        text: 'My ear feels kind of full, like water got stuck inside, and it thumps when I lie down.',
+      },
+    ],
+    ma_jordan: [
+      {
+        id: 'ma-0',
+        sender: 'contact',
+        authorName: 'Nurse Jordan (MA)',
+        speakerPortrait: 'ma_jordan',
+        timestamp: '09:00',
+        text: "I'm outside Room 2 and available. Once you've demonstrated a basic check, tap any unlocked Delegate chip above and I'll run it in parallel while you stay with Leo.",
+      },
+    ],
+    rn_chloe: [],
+    pharm_samir: [
+      {
+        id: 'pharm-0',
+        sender: 'system',
+        authorName: 'Clinic Pharmacy',
+        speakerPortrait: 'pharm_samir',
+        timestamp: '09:00',
+        text: 'On-call clinic pharmacist pager connected (2 simulated min turnaround). Ask about weight-based dosing or watch-and-wait rules.',
+      },
+    ],
+    icu_priya: [
+      {
+        id: 'icu-0',
+        sender: 'contact',
+        authorName: 'Priya, RN',
+        speakerPortrait: 'icu_priya',
+        timestamp: '09:00',
+        text: 'Standing by for parallel vital trends and repeat checks. Tap a delegation chip above to keep me working while you examine Leo.',
+      },
+    ],
+  };
 }
 
 function buildInitialSoap(): SoapDraft {
@@ -93,18 +125,6 @@ function buildInitialSoap(): SoapDraft {
   };
 }
 
-function buildInitialAttendingMessages(): AttendingMessage[] {
-  return [
-    {
-      id: 'att-welcome',
-      sender: 'attending',
-      tag: 'socratic',
-      timestamp: '09:00',
-      text: "Good morning, Marina. Room 2 is a fresh intake—Chloe's triage thermometer died before she went off shift, so the vital signs sheet is completely blank. Use your Bottom Hotbar (keys 1–5) to run bedside checks and check Comms & People for Leo's story. What's the first clue you want on the chart?",
-    },
-  ];
-}
-
 function formatSimTime(minutesElapsed: number): string {
   const totalMins = 9 * 60 + minutesElapsed;
   const hh = String(Math.floor(totalMins / 60)).padStart(2, '0');
@@ -115,52 +135,49 @@ function formatSimTime(minutesElapsed: number): string {
 export function App() {
   const [playerState, setPlayerState] = useState<PlayerState>(() => loadPlayerState());
 
-  // Progressive disclosure tier (defaults to Case #1 Stage 1 PCP Solo)
+  // Progressive disclosure tier (defaults to Stage 1 PCP Solo)
   const [uiStage, setUiStage] = useState<UiStageTier>(1);
 
-  // Center Stage Tabs & Collapsible Attending Rail
-  const [activeTab, setActiveTab] = useState<EhrTabId>('bedside');
-  const [railCollapsed, setRailCollapsed] = useState(false);
+  // Left Panel (Unified Communications & Team)
+  const [activeCastId, setActiveCastId] = useState<PortraitId>('family_leo_mom');
+  const [threads, setThreads] = useState<Record<string, UnifiedThreadMessage[]>>(() =>
+    buildInitialThreads(),
+  );
+  const [isPaging, setIsPaging] = useState(false);
+  const [activeJobs, setActiveJobs] = useState<ActiveDelegationJob[]>([]);
+
+  // Center Panel (Competing Lenses + Equipped Bottom Dock Tool)
+  const [activeLens, setActiveLens] = useState<ActiveLensId>('bedside');
+  const [equippedToolId, setEquippedToolId] = useState<string>('otoscope');
 
   // Fresh Intake Blank Case State
   const [minutesUsed, setMinutesUsed] = useState(0);
   const [measuredVitals, setMeasuredVitals] = useState<Record<string, string>>({});
   const [findings, setFindings] = useState<ChartFinding[]>([]);
+  const [recordedNoteIds, setRecordedNoteIds] = useState<Set<string>>(() => new Set());
   const [spottedCues, setSpottedCues] = useState<string[]>([]);
 
-  // Multi-Contact Comms State
-  const [activeContactId, setActiveContactId] = useState<string>(
-    CASE_FILE.contacts[0].id,
-  );
-  const [threads, setThreads] = useState<Record<string, ChatMessage[]>>(() =>
-    buildInitialThreads(CASE_FILE),
-  );
-  const [isPaging, setIsPaging] = useState(false);
-  const [readTriageNote, setReadTriageNote] = useState(false);
-
-  // SOAP Note Workspace State
+  // Right Panel (Living Case Notes — Always Visible)
   const [soapDraft, setSoapDraft] = useState<SoapDraft>(() => buildInitialSoap());
 
-  // Socratic Attending State
-  const [attendingMessages, setAttendingMessages] = useState<AttendingMessage[]>(
-    () => buildInitialAttendingMessages(),
-  );
+  // Non-modal inline Dr. Chen prompts (Explain-to-Unlock & Second-Opinion)
+  const [pendingRationaleGate, setPendingRationaleGate] =
+    useState<ToolMasteryGate | null>(null);
+  const [rationaleError, setRationaleError] = useState<string | null>(null);
+  const [pendingSecondOpinionTools, setPendingSecondOpinionTools] =
+    useState<string[] | null>(null);
 
-  // Bottom Dock Overlays & Stage 3-4 Delegation State
-  const [catalogChestOpen, setCatalogChestOpen] = useState(false);
-  const [orderSetsOpen, setOrderSetsOpen] = useState(false);
-  const [activeDelegateId, setActiveDelegateId] = useState<string | null>(null);
-
-  // Active Tool Modal, Glossary Popover, Skill Tree Modal, Second-Opinion & Debrief
-  const [activeToolGate, setActiveToolGate] = useState<ToolMasteryGate | null>(null);
+  // Secondary Overlays (Catalog Chest, Routine Bundles, Skill Tree, Glossary, Final Debrief)
+  const [catalogOpen, setCatalogOpen] = useState(false);
+  const [bundlesOpen, setBundlesOpen] = useState(false);
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [drawerState, setDrawerState] = useState<{
     open: boolean;
     tab: 'skills' | 'glossary';
   }>({ open: false, tab: 'skills' });
-  const [secondOpinionOpen, setSecondOpinionOpen] = useState(false);
   const [debriefOpen, setDebriefOpen] = useState(false);
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
+  const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
 
   useEffect(() => {
     return () => {
@@ -168,46 +185,53 @@ export function App() {
     };
   }, []);
 
-  // Keep active tab valid when switching down progressive disclosure tiers
-  const handleChangeUiStage = (nextStage: UiStageTier) => {
-    setUiStage(nextStage);
-    if (nextStage === 1) {
-      setOrderSetsOpen(false);
-      setActiveDelegateId(null);
-      if (activeTab === 'labs' || activeTab === 'trends') {
-        setActiveTab('bedside');
-      }
-    } else if (nextStage === 2) {
-      setActiveDelegateId(null);
-      if (activeTab === 'trends') {
-        setActiveTab('bedside');
-      }
-    }
-  };
-
-  const appendAttending = useCallback(
+  const appendToThread = useCallback(
     (
-      text: string,
-      tag: AttendingMessage['tag'] = 'socratic',
+      castId: PortraitId,
+      msg: Omit<UnifiedThreadMessage, 'id' | 'timestamp'>,
       elapsed?: number,
     ) => {
-      setAttendingMessages((prev) => [
+      setThreads((prev) => ({
         ...prev,
-        {
-          id: `att-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-          sender: 'attending',
-          tag,
-          text,
-          timestamp: formatSimTime(elapsed ?? minutesUsed),
-        },
-      ]);
+        [castId]: [
+          ...(prev[castId] ?? []),
+          {
+            ...msg,
+            id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            timestamp: formatSimTime(elapsed ?? minutesUsed),
+          },
+        ],
+      }));
     },
     [minutesUsed],
   );
 
+  const handleChangeUiStage = (nextStage: UiStageTier) => {
+    setUiStage(nextStage);
+    if (nextStage === 1) {
+      setBundlesOpen(false);
+      if (activeLens === 'labs') setActiveLens('bedside');
+      if (activeCastId === 'ma_jordan' || activeCastId === 'icu_priya') {
+        setActiveCastId('family_leo_mom');
+      }
+    } else if (nextStage === 2) {
+      if (activeCastId === 'icu_priya') setActiveCastId('ma_jordan');
+    }
+  };
+
   const handleSelectGlossaryTerm = (term: GlossaryTerm) => {
     setActiveGlossaryTerm(term);
     setPlayerState((prev) => logGlossaryTerm(prev, term));
+  };
+
+  const handleLogStoryClue = (clue: string) => {
+    setSoapDraft((prev) => {
+      if (prev.subjectivePinned.includes(clue)) return prev;
+      return {
+        ...prev,
+        subjectivePinned: [...prev.subjectivePinned, clue],
+      };
+    });
   };
 
   const handleToggleCue = (cueId: string) => {
@@ -216,92 +240,155 @@ export function App() {
     );
   };
 
-  const handleCompleteTool = ({
-    gate,
-    passedRationale,
-    matchedTerms,
-    attendingNote,
-  }: {
-    gate: ToolMasteryGate;
-    passedRationale: boolean;
-    matchedTerms: string[];
-    attendingNote: string;
-  }) => {
-    const alreadyDone = findings.some((f) => f.toolId === gate.tool_id);
-    const nextMin = alreadyDone ? minutesUsed : minutesUsed + gate.time_cost_minutes;
-    setMinutesUsed(nextMin);
-
-    if (gate.vital_keys && gate.vital_keys.length > 0) {
-      setMeasuredVitals((prev) => {
-        const updated = { ...prev };
-        for (const k of gate.vital_keys!) {
-          if (CASE_FILE.patient.vitals[k]) {
-            updated[k] = CASE_FILE.patient.vitals[k];
-          }
-        }
-        return updated;
-      });
-    }
-
-    if (!alreadyDone) {
-      setFindings((prev) => [
-        {
-          toolId: gate.tool_id,
-          label: gate.label,
-          summary: gate.finding_summary,
-          detail: gate.finding_detail,
-          status: gate.status,
-          measuredAtMin: nextMin,
-        },
-        ...prev,
-      ]);
-
-      setPlayerState((prev) =>
-        recordSkillPractice(prev, gate.tool_id, {
-          passedRationale,
-          matchedTerms,
-          thresholdCases: gate.mastery_threshold_cases,
-        }),
-      );
-    }
-
-    appendAttending(attendingNote, alreadyDone ? 'guidance' : 'mastery', nextMin);
-    setActiveToolGate(null);
+  const handleRecordBedsideCues = () => {
+    const selected = CASE_FILE.sensory_media.bedside_cues.filter((c) =>
+      spottedCues.includes(c.id),
+    );
+    selected.forEach((c) => handleLogStoryClue(`Bedside observation: ${c.label} — ${c.clinical_note}`));
   };
 
-  // Unified handler for clicking or key-pressing any Minecraft Hotbar / Catalog Chest item
-  const handleActivateCatalogItem = useCallback(
+  // Records a bedside tool directly into Right Panel (Living Case Notes)
+  const commitToolFinding = useCallback(
+    (
+      gate: ToolMasteryGate,
+      options: { passedRationale: boolean; matchedTerms: string[]; teachingNote: string },
+    ) => {
+      const alreadyDone = findings.some((f) => f.toolId === gate.tool_id);
+      const nextMin = alreadyDone ? minutesUsed : minutesUsed + gate.time_cost_minutes;
+      setMinutesUsed(nextMin);
+
+      if (gate.vital_keys && gate.vital_keys.length > 0) {
+        setMeasuredVitals((prev) => {
+          const updated = { ...prev };
+          for (const k of gate.vital_keys!) {
+            if (CASE_FILE.patient.vitals[k]) {
+              updated[k] = CASE_FILE.patient.vitals[k];
+            }
+          }
+          return updated;
+        });
+      }
+
+      if (!alreadyDone) {
+        setFindings((prev) => [
+          {
+            toolId: gate.tool_id,
+            label: gate.label,
+            summary: gate.finding_summary,
+            detail: gate.finding_detail,
+            status: gate.status,
+            measuredAtMin: nextMin,
+          },
+          ...prev,
+        ]);
+        setRecordedNoteIds((prev) => new Set(prev).add(gate.tool_id));
+
+        setPlayerState((prev) =>
+          recordSkillPractice(prev, gate.tool_id, {
+            passedRationale: options.passedRationale,
+            matchedTerms: options.matchedTerms,
+            thresholdCases: gate.mastery_threshold_cases,
+          }),
+        );
+      }
+
+      appendToThread(
+        'attending_chen',
+        {
+          sender: 'contact',
+          authorName: 'Dr. Chen',
+          speakerPortrait: 'attending_chen',
+          text: options.teachingNote,
+          variant: alreadyDone ? 'normal' : 'mastery',
+        },
+        nextMin,
+      );
+    },
+    [appendToThread, findings, minutesUsed],
+  );
+
+  const handlePerformAndRecordTool = (gate: ToolMasteryGate) => {
+    const alreadyDone = findings.some((f) => f.toolId === gate.tool_id);
+    const skill = playerState.skills[gate.tool_id];
+    const needsRationale =
+      !alreadyDone &&
+      ((skill?.effective_level ?? 1) === 2 || Boolean(skill?.refresher_reason));
+
+    if (needsRationale) {
+      // Non-modal inline Explain-to-Unlock directly inside Dr. Chen's Left Panel thread!
+      setPendingRationaleGate(gate);
+      setRationaleError(null);
+      setActiveCastId('attending_chen');
+      return;
+    }
+
+    commitToolFinding(gate, {
+      passedRationale: true,
+      matchedTerms: [],
+      teachingNote: alreadyDone
+        ? `Re-checked ${gate.label}: ${gate.finding_summary}.`
+        : `Recorded ${gate.label} (${gate.finding_summary}) to Living Case Notes. ${gate.patient_specific_rationale}`,
+    });
+  };
+
+  const handleSubmitRationale = (answer: string) => {
+    if (!pendingRationaleGate) return;
+    const evaluation = evaluateToolRationale(pendingRationaleGate, answer);
+    if (!evaluation.passed) {
+      setRationaleError(evaluation.feedback);
+      return;
+    }
+    const gate = pendingRationaleGate;
+    setPendingRationaleGate(null);
+    setRationaleError(null);
+
+    appendToThread('attending_chen', {
+      sender: 'player',
+      authorName: 'Marina',
+      text: answer.trim(),
+    });
+    commitToolFinding(gate, {
+      passedRationale: true,
+      matchedTerms: evaluation.matchedClinicalTerms,
+      teachingNote: `${evaluation.feedback} Recorded ${gate.label} (${gate.finding_summary}) to Living Case Notes.`,
+    });
+  };
+
+  // Equipping/running any item from Bottom Dock Hotbar or Catalog Chest
+  const handleEquipOrRunItem = useCallback(
     (item: CatalogItem) => {
-      // 1. Core Stage 1 bedside tool -> open micro-step / mastery gate modal
+      // 1. Bedside exam tool -> equip into Center Panel's Focused Exam lens (no modal!)
       const gate = CASE_FILE.tool_mastery_gates.find((g) => g.tool_id === item.id);
       if (gate) {
-        setActiveTab('bedside');
-        setActiveToolGate(gate);
+        setEquippedToolId(gate.tool_id);
+        setActiveLens('focused');
         return;
       }
 
-      // 2. Rx formulary item -> toggle in SOAP Plan and focus SOAP
+      // 2. Medication / Care option -> queue straight into Right Panel Action Plan
       if (item.category === 'rx' && item.rxId) {
         setSoapDraft((prev) => {
           const exists = prev.selectedRxIds.includes(item.rxId!);
           return {
             ...prev,
-            planCategory: prev.planCategory || 'medication',
+            planCategory:
+              prev.planCategory ||
+              (item.rxId === 'rx_watchful_safety' ? 'watchful_waiting' : 'medication'),
             selectedRxIds: exists
               ? prev.selectedRxIds
               : [...prev.selectedRxIds, item.rxId!],
           };
         });
-        setActiveTab('soap');
-        appendAttending(
-          `Queued ${item.label} in your SOAP Plan. Make sure NKDA and Leo's weight (24.0 kg) are confirmed before signing.`,
-          'guidance',
-          minutesUsed,
-        );
+        appendToThread('attending_chen', {
+          sender: 'contact',
+          authorName: 'Dr. Chen',
+          speakerPortrait: 'attending_chen',
+          text: `Added ${item.shortLabel} to your Action Plan. Double-check drug allergies and Leo's 24.0 kg weight before finishing.`,
+        });
         return;
       }
 
-      // 3. Stage 2+ Lab or Imaging order -> record result in Labs & Imaging tab
+      // 3. Lab or Scan -> result in Center Panel's Lab & Test Results lens
       if (item.orderResult) {
         const alreadyOrdered = findings.some((f) => f.toolId === item.id);
         const nextMin = alreadyOrdered ? minutesUsed : minutesUsed + item.timeCostMinutes;
@@ -319,22 +406,26 @@ export function App() {
             ...prev,
           ]);
         }
-        if (uiStage >= 2) setActiveTab('labs');
-        appendAttending(
-          `${item.label} resulted (${item.orderResult.summary}). Ask yourself: did that order shift your differential compared to bedside otoscopy?`,
-          'socratic',
+        if (uiStage >= 2) setActiveLens('labs');
+        appendToThread(
+          'attending_chen',
+          {
+            sender: 'contact',
+            authorName: 'Dr. Chen',
+            speakerPortrait: 'attending_chen',
+            text: `${item.label} returned: ${item.orderResult.summary}. Did it add new information beyond your Ear Scope exam?`,
+          },
           nextMin,
         );
       }
     },
-    [appendAttending, findings, minutesUsed, uiStage],
+    [appendToThread, findings, minutesUsed, uiStage],
   );
 
-  const handleRunOrderSet = (name: string, itemIds: string[], timeCost: number) => {
+  const handleRunBundle = (name: string, itemIds: string[], timeCost: number) => {
     const nextMin = minutesUsed + timeCost;
     setMinutesUsed(nextMin);
 
-    const addedLabels: string[] = [];
     const newVitals: Record<string, string> = {};
     const newFindings: ChartFinding[] = [];
     const newRxIds: string[] = [];
@@ -356,24 +447,10 @@ export function App() {
             status: gate.status,
             measuredAtMin: nextMin,
           });
-          addedLabels.push(gate.label);
         }
       } else {
         const cat = UNIFIED_CATALOG.find((c) => c.id === id);
-        if (cat?.rxId) {
-          newRxIds.push(cat.rxId);
-          addedLabels.push(cat.shortLabel);
-        } else if (cat?.orderResult && !findings.some((f) => f.toolId === cat.id)) {
-          newFindings.push({
-            toolId: cat.id,
-            label: cat.label,
-            summary: cat.orderResult.summary,
-            detail: cat.orderResult.detail,
-            status: cat.orderResult.status,
-            measuredAtMin: nextMin,
-          });
-          addedLabels.push(cat.shortLabel);
-        }
+        if (cat?.rxId) newRxIds.push(cat.rxId);
       }
     }
 
@@ -391,90 +468,156 @@ export function App() {
       }));
     }
 
-    setOrderSetsOpen(false);
-    appendAttending(
-      `Executed CPOE Order Set "${name}" (+${timeCost}m): ${
-        addedLabels.length ? addedLabels.join(', ') : 'all items already on chart'
-      }. Review every line carefully—bundled orders save time only when every item fits the patient.`,
-      'guidance',
-      nextMin,
-    );
-  };
-
-  const handleSelectDelegate = (member: TeamMemberChip) => {
-    const nextId = activeDelegateId === member.id ? null : member.id;
-    setActiveDelegateId(nextId);
-    if (nextId) {
-      appendAttending(
-        `${member.name} (${member.availabilityLabel}): ${member.caveat}`,
-        member.availability === 'notes_only' ? 'refresher' : 'guidance',
-        minutesUsed,
-      );
-    }
-  };
-
-  const handleRunWildGoose = (label: string, findingText: string, costMinutes: number) => {
-    const nextMin = minutesUsed + costMinutes;
-    setMinutesUsed(nextMin);
-    setFindings((prev) => [
+    setBundlesOpen(false);
+    appendToThread(
+      'attending_chen',
       {
-        toolId: `wg-${Date.now()}`,
-        label,
-        summary: 'Normal / unrelated to ear complaint',
-        detail: findingText,
-        status: 'normal',
-        measuredAtMin: nextMin,
-        isWildGoose: true,
+        sender: 'contact',
+        authorName: 'Dr. Chen',
+        speakerPortrait: 'attending_chen',
+        text: `Ran Routine Test Bundle "${name}" (+${timeCost}m) and logged findings directly into Living Case Notes.`,
       },
-      ...prev,
-    ]);
-    appendAttending(
-      `You checked ${label} (+${costMinutes}m)—completely normal. Notice how tangential checks gently consume visit minutes without shifting the differential.`,
-      'socratic',
       nextMin,
     );
   };
 
-  const handleSelectContact = (contactId: string) => {
-    setActiveContactId(contactId);
-    const contact = CASE_FILE.contacts.find((c) => c.id === contactId);
-    if (contact?.availability === 'notes_only' && !readTriageNote) {
-      setReadTriageNote(true);
-    }
+  // Inline delegation executed inside a teammate's conversation panel with parallel badge on portrait
+  const handleRunDelegation = (
+    member: CastMember,
+    task: NonNullable<CastMember['delegateTasks']>[number],
+  ) => {
+    setActiveJobs((prev) => [
+      ...prev,
+      {
+        taskId: task.id,
+        memberId: member.id,
+        label: task.label,
+        remainingMin: task.durationMin,
+      },
+    ]);
+
+    appendToThread(member.id, {
+      sender: 'player',
+      authorName: 'Marina',
+      text: `Could you handle "${task.label}" for Leo while I continue my exam?`,
+    });
+
+    window.setTimeout(() => {
+      const nextMin = minutesUsed + task.durationMin;
+      setMinutesUsed(nextMin);
+      setActiveJobs((prev) => prev.filter((j) => j.taskId !== task.id));
+
+      const gate = CASE_FILE.tool_mastery_gates.find((g) => g.tool_id === task.skillId);
+      if (gate) {
+        if (gate.vital_keys) {
+          setMeasuredVitals((prev) => {
+            const copy = { ...prev };
+            gate.vital_keys!.forEach((k) => {
+              if (CASE_FILE.patient.vitals[k]) copy[k] = CASE_FILE.patient.vitals[k];
+            });
+            return copy;
+          });
+        }
+        if (!findings.some((f) => f.toolId === gate.tool_id)) {
+          setFindings((prev) => [
+            {
+              toolId: gate.tool_id,
+              label: `${gate.label} (via ${member.shortName})`,
+              summary: gate.finding_summary,
+              detail: gate.finding_detail,
+              status: gate.status,
+              measuredAtMin: nextMin,
+            },
+            ...prev,
+          ]);
+        }
+        appendToThread(
+          member.id,
+          {
+            sender: 'contact',
+            authorName: member.shortName,
+            speakerPortrait: member.id,
+            text: `Done! Logged "${gate.finding_summary}" straight into Living Case Notes.`,
+          },
+          nextMin,
+        );
+      } else {
+        appendToThread(
+          member.id,
+          {
+            sender: 'contact',
+            authorName: member.shortName,
+            speakerPortrait: member.id,
+            text: 'Verified: Leo has NKDA and weighs 24.0 kg — safe for weight-based ibuprofen/acetaminophen and high-dose amoxicillin (80–90 mg/kg/day BID).',
+            clueTag: 'Pharmacy verified: 24.0 kg weight + NKDA confirmed safe for first-line amoxicillin',
+          },
+          nextMin,
+        );
+      }
+    }, 950);
   };
 
-  const handleSendContactMessage = (contact: CaseContact, text: string) => {
-    const resolved = resolveContactReply(contact, text);
-    const playerMsg: ChatMessage = {
-      id: `p-${Date.now()}`,
+  const handleSendCastMessage = (member: CastMember, text: string) => {
+    appendToThread(member.id, {
       sender: 'player',
       authorName: 'Marina',
       text,
-      timestamp: formatSimTime(minutesUsed),
-    };
+    });
 
-    setThreads((prev) => ({
-      ...prev,
-      [contact.id]: [...(prev[contact.id] ?? []), playerMsg],
-    }));
+    // Dr. Chen (Attending Coach — No Time Cost)
+    if (member.id === 'attending_chen') {
+      const talkedToFamily = (threads.family_leo_mom ?? []).some(
+        (m) => m.sender === 'player',
+      );
+      const talkedToPharm = (threads.pharm_samir ?? []).some(
+        (m) => m.sender === 'player',
+      );
+      const reply = generateSocraticReply(CASE_FILE, text, {
+        findings,
+        pinnedClues: soapDraft.subjectivePinned,
+        readTriageNote: true,
+        talkedToMom: talkedToFamily,
+        talkedToPharmacist: talkedToPharm,
+        checkedCuesCount: spottedCues.length,
+      });
+      appendToThread('attending_chen', {
+        sender: 'contact',
+        authorName: 'Dr. Chen',
+        speakerPortrait: 'attending_chen',
+        text: reply,
+      });
+      return;
+    }
 
-    const deliverReply = () => {
+    // Unified Family Bedside Chat (routes intelligently between Leo & Mom Elena!)
+    if (member.id === 'family_leo_mom') {
+      const low = text.toLowerCase();
+      const momContact = CASE_FILE.contacts.find((c) => c.id === 'mom_elena')!;
+      const leoContact = CASE_FILE.contacts.find((c) => c.id === 'patient_leo')!;
+      const askMom =
+        low.includes('med') ||
+        low.includes('ibuprofen') ||
+        low.includes('allerg') ||
+        low.includes('when') ||
+        low.includes('timeline') ||
+        low.includes('fever') ||
+        low.includes('home') ||
+        low.includes('past');
+      const speaker = askMom ? momContact : leoContact;
+      const resolved = resolveContactReply(speaker, text);
       const nextMin = minutesUsed + resolved.timeCost;
       setMinutesUsed(nextMin);
-      const replyMsg: ChatMessage = {
-        id: `c-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-        sender: 'contact',
-        authorName: contact.name,
-        text: resolved.reply,
-        timestamp: formatSimTime(nextMin),
-        clueTag: resolved.clueTag,
-      };
-      setThreads((prev) => ({
-        ...prev,
-        [contact.id]: [...(prev[contact.id] ?? []), replyMsg],
-      }));
-      setIsPaging(false);
-
+      appendToThread(
+        'family_leo_mom',
+        {
+          sender: 'contact',
+          authorName: askMom ? 'Mom (Elena)' : 'Leo',
+          speakerPortrait: 'family_leo_mom',
+          text: resolved.reply,
+          clueTag: resolved.clueTag,
+        },
+        nextMin,
+      );
       if (resolved.clueTag) {
         setPlayerState((prev) =>
           recordSkillPractice(prev, 'interview_timeline', {
@@ -483,53 +626,80 @@ export function App() {
           }),
         );
       }
-    };
-
-    if (contact.availability === 'text_page') {
-      setIsPaging(true);
-      window.setTimeout(deliverReply, 650);
-    } else {
-      deliverReply();
+      return;
     }
-  };
 
-  const handlePinClue = (clue: string) => {
-    setSoapDraft((prev) => {
-      if (prev.subjectivePinned.includes(clue)) return prev;
-      return {
-        ...prev,
-        subjectivePinned: [...prev.subjectivePinned, clue],
-      };
-    });
-  };
+    // Clinic Pharmacist (Async Page · 2 min)
+    if (member.id === 'pharm_samir') {
+      const pharmContact = CASE_FILE.contacts.find((c) => c.id === 'pharm_samir')!;
+      const resolved = resolveContactReply(pharmContact, text);
+      setIsPaging(true);
+      window.setTimeout(() => {
+        const nextMin = minutesUsed + resolved.timeCost;
+        setMinutesUsed(nextMin);
+        setIsPaging(false);
+        appendToThread(
+          'pharm_samir',
+          {
+            sender: 'contact',
+            authorName: 'Samir Patel, PharmD',
+            speakerPortrait: 'pharm_samir',
+            text: resolved.reply,
+            clueTag: resolved.clueTag,
+          },
+          nextMin,
+        );
+      }, 650);
+      return;
+    }
 
-  const handleAskAttending = (questionText: string) => {
-    const talkedToMom = (threads['mom_elena'] ?? []).some((m) => m.sender === 'player');
-    const talkedToPharm = (threads['pharm_samir'] ?? []).some((m) => m.sender === 'player');
-
-    setAttendingMessages((prev) => [
-      ...prev,
+    // Nurse Jordan (MA) / Priya (ICU RN)
+    const nextMin = minutesUsed + 1;
+    setMinutesUsed(nextMin);
+    appendToThread(
+      member.id,
       {
-        id: `p-att-${Date.now()}`,
-        sender: 'player',
-        text: questionText,
-        timestamp: formatSimTime(minutesUsed),
+        sender: 'contact',
+        authorName: member.shortName,
+        speakerPortrait: member.id,
+        text:
+          member.id === 'ma_jordan'
+            ? 'Leo was quiet and leaning toward his right side when I brought them back. Let me know if you want me to run any unlocked basic checks via the chips above.'
+            : 'Leo’s fever is breaking back through four hours after his 5 a.m. ibuprofen, while his pulse and breathing stay stable. Ready to run parallel checks whenever you tap a task above.',
       },
-    ]);
+      nextMin,
+    );
+  };
 
-    const reply = generateSocraticReply(CASE_FILE, questionText, {
-      findings,
-      pinnedClues: soapDraft.subjectivePinned,
-      readTriageNote,
-      talkedToMom,
-      talkedToPharmacist: talkedToPharm,
-      checkedCuesCount: spottedCues.length,
-    });
-    appendAttending(reply, 'socratic', minutesUsed);
+  const handleRunWildGoose = (label: string, findingText: string, costMin: number) => {
+    const nextMin = minutesUsed + costMin;
+    setMinutesUsed(nextMin);
+    setFindings((prev) => [
+      {
+        toolId: `wg-${Date.now()}`,
+        label,
+        summary: 'Normal / unrelated to ear pain',
+        detail: findingText,
+        status: 'normal',
+        measuredAtMin: nextMin,
+        isWildGoose: true,
+      },
+      ...prev,
+    ]);
+    appendToThread(
+      'attending_chen',
+      {
+        sender: 'contact',
+        authorName: 'Dr. Chen',
+        speakerPortrait: 'attending_chen',
+        text: `Checked ${label} (+${costMin}m)—reassuringly normal. Keep an eye on visit time when exploring low-yield systems.`,
+      },
+      nextMin,
+    );
   };
 
   const finalizeAndOpenDebrief = (skippedTools: string[]) => {
-    setSecondOpinionOpen(false);
+    setPendingSecondOpinionTools(null);
     setMissedCriticalTools(skippedTools);
 
     let updated = playerState;
@@ -537,7 +707,7 @@ export function App() {
       updated = flagSkillForRefresher(
         updated,
         toolId,
-        `Skipped ${toolId} before signing Case #1 (${CASE_FILE.case_id}); re-verify rationale once to restore autonomy.`,
+        `Skipped ${toolId} before finishing Case #1; one quick rationale check restores full autonomy.`,
       );
     }
 
@@ -567,40 +737,19 @@ export function App() {
       minutes_used: minutesUsed,
     });
     setPlayerState(updated);
-
-    if (skippedTools.length > 0) {
-      appendAttending(
-        `Before we wrap up: you finalized without performing ${skippedTools.join(' and ')}. I placed a gentle 1-question refresher flag on ${skippedTools[0]}—no rank lost, just a quick calibration next time.`,
-        'refresher',
-        minutesUsed,
-      );
-    } else {
-      appendAttending(
-        `Strong, methodical fresh-intake workup, Marina. Let's walk through the two-panel physiological debrief together.`,
-        'mastery',
-        minutesUsed,
-      );
-    }
-
     setDebriefOpen(true);
   };
 
   const handleAttemptFinalize = () => {
-    const performed = new Set(findings.map((f) => f.toolId));
+    const doneIds = new Set(findings.map((f) => f.toolId));
     const missing: string[] = [];
-    if (!performed.has(CASE_FILE.second_opinion_nudge.trigger_if_missed_tool)) {
-      missing.push(CASE_FILE.second_opinion_nudge.trigger_if_missed_tool);
-    }
-    if (
-      CASE_FILE.second_opinion_nudge.secondary_missed_tool &&
-      !performed.has(CASE_FILE.second_opinion_nudge.secondary_missed_tool)
-    ) {
-      missing.push(CASE_FILE.second_opinion_nudge.secondary_missed_tool);
-    }
+    if (!doneIds.has('otoscope')) missing.push('otoscope');
+    if (!doneIds.has('vitals_temp')) missing.push('vitals_temp');
 
     if (missing.length > 0) {
-      setMissedCriticalTools(missing);
-      setSecondOpinionOpen(true);
+      // Non-modal Second-Opinion Pause surfaced directly in Dr. Chen's panel!
+      setPendingSecondOpinionTools(missing);
+      setActiveCastId('attending_chen');
     } else {
       finalizeAndOpenDebrief([]);
     }
@@ -611,16 +760,23 @@ export function App() {
     setMinutesUsed(0);
     setMeasuredVitals({});
     setFindings([]);
+    setRecordedNoteIds(new Set());
     setSpottedCues([]);
-    setThreads(buildInitialThreads(CASE_FILE));
+    setThreads(buildInitialThreads());
     setSoapDraft(buildInitialSoap());
-    setAttendingMessages(buildInitialAttendingMessages());
-    setActiveContactId(CASE_FILE.contacts[0].id);
-    setReadTriageNote(false);
+    setActiveCastId('family_leo_mom');
+    setActiveLens('bedside');
+    setEquippedToolId('otoscope');
+    setPendingRationaleGate(null);
+    setPendingSecondOpinionTools(null);
     setMissedCriticalTools([]);
+    setBundlesOpen(false);
     setDebriefOpen(false);
-    setOrderSetsOpen(false);
-    setActiveTab('bedside');
+  };
+
+  const handleSaveAndExit = () => {
+    setSaveStatusText('Saved ✓');
+    window.setTimeout(() => setSaveStatusText(null), 1600);
   };
 
   const handleSimulateDecay = (skillId: string) => {
@@ -628,52 +784,37 @@ export function App() {
       flagSkillForRefresher(
         prev,
         skillId,
-        `Simulated spaced-review decay on ${skillId}: answer one patient-specific rationale prompt to restore full autonomy.`,
+        `Refresher queued on ${skillId}: explain why this check matters for Leo once to restore autonomy.`,
       ),
     );
-    appendAttending(
-      `Quick heads-up: I placed a clinical refresher flag on ${skillId}. Notice the Top Strip decay pill lit up in ochre—click the hotbar slot to test the 1-question refresher.`,
-      'refresher',
-      minutesUsed,
-    );
+    appendToThread('attending_chen', {
+      sender: 'contact',
+      authorName: 'Dr. Chen',
+      speakerPortrait: 'attending_chen',
+      text: `Quick heads-up: I placed an amber refresher dot on ${skillId}. Next time you record that check, I'll ask one quick "why" question.`,
+      variant: 'refresher',
+    });
   };
 
-  const activeRefresherCount = Object.values(playerState.skills).filter(
-    (s) => Boolean(s.refresher_reason),
+  const activeRefresherCount = Object.values(playerState.skills).filter((s) =>
+    Boolean(s.refresher_reason),
   ).length;
-
-  const activeContact =
-    CASE_FILE.contacts.find((c) => c.id === activeContactId) ?? CASE_FILE.contacts[0];
-  const anchorContext =
-    activeTab === 'bedside'
-      ? `Bedside · ${Object.keys(measuredVitals).length}/6 vitals`
-      : activeTab === 'comms'
-        ? `Comms · ${activeContact.name}`
-        : activeTab === 'labs'
-          ? 'Labs & Imaging'
-          : activeTab === 'trends'
-            ? 'Prior Record · Handoff'
-            : `SOAP Note · ${soapDraft.differentials.filter((d) => d.status === 'active').length} active dx`;
-
   const completedIds = new Set(findings.map((f) => f.toolId));
-  const labImagingCount = findings.filter((f) =>
-    UNIFIED_CATALOG.some(
-      (c) => c.id === f.toolId && (c.category === 'labs' || c.category === 'imaging'),
-    ),
-  ).length;
-  const showSecondOpinionInRail =
-    activeTab === 'soap' &&
-    (!completedIds.has('otoscope') || !completedIds.has('vitals_temp'));
-  const activeDelegate =
-    TEAM_DELEGATION_ROSTER.find((m) => m.id === activeDelegateId) ?? null;
+
+  const visibleHotbarIds =
+    uiStage === 1
+      ? ['stethoscope', 'vitals_bp', 'otoscope', 'vitals_temp', 'inspection_general']
+      : playerState.pinned_quick_tools.slice(0, 6);
+  const slotIdx = visibleHotbarIds.indexOf(equippedToolId);
+  const equippedSlotNumber = slotIdx >= 0 ? slotIdx + 1 : null;
 
   return (
-    <div className="rounds-viewport">
+    <div className="rounds-frame">
       <a href="#ehr-main" className="skip-link visually-hidden">
-        Skip to patient chart
+        Skip to active examination view
       </a>
 
-      {/* ZONE 1: Slim Top Strip (Context, Budget & Ledger Chrome) */}
+      {/* ZONE 1: Slim Context Top Strip */}
       <TopLedgerStrip
         caseFile={CASE_FILE}
         uiStage={uiStage}
@@ -681,260 +822,111 @@ export function App() {
         minutesUsed={minutesUsed}
         glossaryCount={playerState.pocket_glossary.length}
         activeRefresherCount={activeRefresherCount}
+        saveStatusText={saveStatusText}
         onOpenGlossary={() => setDrawerState({ open: true, tab: 'glossary' })}
         onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
-        onResetCase={handleRestartCase}
+        onSaveAndReset={handleSaveAndExit}
       />
 
-      {/* ZONE 2 & ZONE 3: Center EHR Stage + Collapsible Right Attending Rail */}
-      <div
-        className={`stage-body ${railCollapsed ? 'stage-body--rail-collapsed' : ''}`}
-      >
-        <main id="ehr-main" className="folio-pane" tabIndex={-1}>
-          {/* Compact Patient Header Strip */}
-          <div className="chart-header">
-            <div>
-              <div className="chart-patient-line">
-                <h2 className="case-patient-name">{CASE_FILE.patient.name}</h2>
-                <span className="case-demographics">
-                  {CASE_FILE.patient.age}y ({CASE_FILE.patient.pronouns}) · {CASE_FILE.case_id}
-                </span>
-              </div>
-              <p className="case-chief-complaint">
-                &ldquo;{CASE_FILE.patient.chief_complaint}&rdquo;
-              </p>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
-              <span
-                className={`meta-chip meta-chip--mono ${
-                  measuredVitals.temp ? 'meta-chip--warn' : ''
-                }`}
-              >
-                T: {measuredVitals.temp ? '38.6°C' : '—'}
-              </span>
-              <span
-                className={`meta-chip meta-chip--mono ${
-                  measuredVitals.bp ? 'meta-chip--jade' : ''
-                }`}
-              >
-                BP: {measuredVitals.bp ? '98/62' : '—'}
-              </span>
-              <span
-                className={`meta-chip meta-chip--mono ${
-                  measuredVitals.weight ? 'meta-chip--jade' : ''
-                }`}
-              >
-                Wt: {measuredVitals.weight ?? '—'}
-              </span>
-            </div>
-          </div>
-
-          {/* Progressive Disclosure Chart Tabs:
-              Stage 1: Bedside, Comms, SOAP
-              Stage 2: + Labs & Imaging
-              Stage 3-4: + Trends / Handoff (Prior Record) */}
-          <div className="ehr-tablist" role="tablist" aria-label="Digital Case Folder">
-            <button
-              id="tab-bedside"
-              role="tab"
-              type="button"
-              className="ehr-tab"
-              aria-selected={activeTab === 'bedside'}
-              aria-controls="panel-bedside"
-              onClick={() => setActiveTab('bedside')}
-            >
-              <Stethoscope size={14} aria-hidden="true" />
-              <span>Bedside</span>
-              <span className="tab-count">{findings.length - labImagingCount}</span>
-            </button>
-
-            <button
-              id="tab-comms"
-              role="tab"
-              type="button"
-              className="ehr-tab"
-              aria-selected={activeTab === 'comms'}
-              aria-controls="panel-comms"
-              onClick={() => setActiveTab('comms')}
-            >
-              <MessageSquare size={14} aria-hidden="true" />
-              <span>Comms &amp; People</span>
-              <span className="tab-count">{CASE_FILE.contacts.length}</span>
-            </button>
-
-            {uiStage >= 2 && (
-              <button
-                id="tab-labs"
-                role="tab"
-                type="button"
-                className="ehr-tab"
-                aria-selected={activeTab === 'labs'}
-                aria-controls="panel-labs"
-                onClick={() => setActiveTab('labs')}
-              >
-                <FlaskConical size={14} aria-hidden="true" />
-                <span>Labs &amp; Imaging</span>
-                <span className="tab-count">{labImagingCount}</span>
-              </button>
-            )}
-
-            {uiStage >= 3 && (
-              <button
-                id="tab-trends"
-                role="tab"
-                type="button"
-                className="ehr-tab"
-                aria-selected={activeTab === 'trends'}
-                aria-controls="panel-trends"
-                onClick={() => setActiveTab('trends')}
-              >
-                <TrendingUp size={14} aria-hidden="true" />
-                <span>Trends / Handoff</span>
-              </button>
-            )}
-
-            <button
-              id="tab-soap"
-              role="tab"
-              type="button"
-              className="ehr-tab"
-              aria-selected={activeTab === 'soap'}
-              aria-controls="panel-soap"
-              onClick={() => setActiveTab('soap')}
-            >
-              <FileText size={14} aria-hidden="true" />
-              <span>SOAP Note</span>
-              <span className="tab-count">
-                {soapDraft.differentials.filter((d) => d.status === 'active').length}
-              </span>
-            </button>
-          </div>
-
-          {/* Active Center Stage Panel */}
-          <div
-            id={`panel-${activeTab}`}
-            role="tabpanel"
-            aria-labelledby={`tab-${activeTab}`}
-            className="ehr-tabpanel"
-          >
-            {activeTab === 'bedside' && (
-              <BedsideViewTab
-                caseFile={CASE_FILE}
-                uiStage={uiStage}
-                measuredVitals={measuredVitals}
-                findings={findings}
-                spottedCues={spottedCues}
-                onToggleCue={handleToggleCue}
-                onRunWildGoose={handleRunWildGoose}
-                onSelectTerm={handleSelectGlossaryTerm}
-              />
-            )}
-
-            {activeTab === 'comms' && (
-              <CommsPeopleTab
-                caseFile={CASE_FILE}
-                activeContactId={activeContactId}
-                onSelectContact={handleSelectContact}
-                threads={threads}
-                pinnedClues={soapDraft.subjectivePinned}
-                isPaging={isPaging}
-                onSendMessage={handleSendContactMessage}
-                onPinClue={handlePinClue}
-                onSelectTerm={handleSelectGlossaryTerm}
-              />
-            )}
-
-            {activeTab === 'labs' && uiStage >= 2 && (
-              <LabsImagingTab
-                caseFile={CASE_FILE}
-                findings={findings}
-                onOpenCatalogChest={() => setCatalogChestOpen(true)}
-                onSelectTerm={handleSelectGlossaryTerm}
-              />
-            )}
-
-            {activeTab === 'trends' && uiStage >= 3 && (
-              <PriorRecordTab
-                caseFile={CASE_FILE}
-                measuredVitals={measuredVitals}
-                onSelectTerm={handleSelectGlossaryTerm}
-              />
-            )}
-
-            {activeTab === 'soap' && (
-              <SoapNoteTab
-                caseFile={CASE_FILE}
-                measuredVitals={measuredVitals}
-                findings={findings}
-                soapDraft={soapDraft}
-                onChangeSoap={setSoapDraft}
-                onAttemptFinalize={handleAttemptFinalize}
-                onSelectTerm={handleSelectGlossaryTerm}
-              />
-            )}
-          </div>
-        </main>
-
-        {/* ZONE 3: Collapsible Socratic Attending Right Rail */}
-        <SocraticAttendingPane
+      {/* NON-MODAL 3-PANEL WORKSPACE: Left (Comms & Team) | Center (Active View) | Right (Living Case Notes) */}
+      <div className="three-panel-grid">
+        <CommunicationsTeamPanel
           caseFile={CASE_FILE}
           uiStage={uiStage}
-          collapsed={railCollapsed}
-          onToggleCollapse={() => setRailCollapsed((prev) => !prev)}
-          anchorContext={anchorContext}
-          showSecondOpinionBanner={showSecondOpinionInRail}
-          activeDelegate={activeDelegate}
-          activeRefresherCount={activeRefresherCount}
-          messages={attendingMessages}
-          onAskAttending={handleAskAttending}
-          onRequestNudge={() =>
-            handleAskAttending('Can you nudge me on what to focus on next?')
-          }
+          playerState={playerState}
+          activeCastId={activeCastId}
+          onSelectCast={setActiveCastId}
+          threads={threads}
+          loggedStoryClues={soapDraft.subjectivePinned}
+          isPaging={isPaging}
+          activeJobs={activeJobs}
+          pendingRationaleGate={pendingRationaleGate}
+          rationaleError={rationaleError}
+          pendingSecondOpinionTools={pendingSecondOpinionTools}
+          onSubmitRationale={handleSubmitRationale}
+          onCancelRationale={() => {
+            setPendingRationaleGate(null);
+            setRationaleError(null);
+          }}
+          onSecondOpinionAction={(action) => {
+            if (action === 'back') {
+              setPendingSecondOpinionTools(null);
+              setEquippedToolId('otoscope');
+              setActiveLens('focused');
+            } else {
+              finalizeAndOpenDebrief(pendingSecondOpinionTools ?? []);
+            }
+          }}
+          onSendMessage={handleSendCastMessage}
+          onLogClue={handleLogStoryClue}
+          onRunDelegation={handleRunDelegation}
           onSelectTerm={handleSelectGlossaryTerm}
-          onJumpToBedside={() => setActiveTab('bedside')}
-          onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
+        />
+
+        <ActiveViewPanel
+          caseFile={CASE_FILE}
+          uiStage={uiStage}
+          playerState={playerState}
+          activeLens={activeLens}
+          onChangeLens={setActiveLens}
+          equippedToolId={equippedToolId}
+          equippedSlotNumber={equippedSlotNumber}
+          measuredVitals={measuredVitals}
+          findings={findings}
+          recordedNoteIds={recordedNoteIds}
+          spottedCues={spottedCues}
+          onToggleCue={handleToggleCue}
+          onRecordBedsideCues={handleRecordBedsideCues}
+          onPerformAndRecordTool={handlePerformAndRecordTool}
+          onRecordLabToNotes={(f) => {
+            setRecordedNoteIds((prev) => new Set(prev).add(f.toolId));
+            handleLogStoryClue(`${f.label}: ${f.summary}`);
+          }}
+          onRunWildGoose={handleRunWildGoose}
+          onOpenCatalog={() => setCatalogOpen(true)}
+          onSelectTerm={handleSelectGlossaryTerm}
+        />
+
+        <LivingCaseNotesPanel
+          caseFile={CASE_FILE}
+          measuredVitals={measuredVitals}
+          findings={findings}
+          soapDraft={soapDraft}
+          onChangeSoap={setSoapDraft}
+          onAttemptFinalize={handleAttemptFinalize}
+          onSelectTerm={handleSelectGlossaryTerm}
         />
       </div>
 
-      {/* ZONE 4: Minecraft Hotbar × Civilization Command Bottom Dock */}
+      {/* ZONE 5: Balanced Full-Width Wooden-Parchment Tool & Catalog Bottom Dock */}
       <HybridBottomDock
-        caseFile={CASE_FILE}
         uiStage={uiStage}
         playerState={playerState}
+        equippedToolId={equippedToolId}
         findings={findings}
         selectedRxIds={soapDraft.selectedRxIds}
-        activeDelegateId={activeDelegateId}
-        orderSetsOpen={orderSetsOpen}
-        onSelectDelegate={handleSelectDelegate}
-        onActivateCatalogItem={handleActivateCatalogItem}
-        onOpenCatalogChest={() => setCatalogChestOpen(true)}
-        onToggleOrderSets={() => setOrderSetsOpen((prev) => !prev)}
-        onRunOrderSet={handleRunOrderSet}
-        onCreateCustomOrderSet={(setDef: OrderSetDefinition) =>
+        bundlesOpen={bundlesOpen}
+        onEquipOrRunItem={handleEquipOrRunItem}
+        onOpenCatalog={() => setCatalogOpen(true)}
+        onToggleBundles={() => setBundlesOpen((prev) => !prev)}
+        onRunBundle={handleRunBundle}
+        onCreateCustomBundle={(setDef: OrderSetDefinition) =>
           setPlayerState((prev) => addCustomOrderSet(prev, setDef))
         }
       />
 
-      {/* 1-Click Root-Word Terminology Popover */}
+      {/* 1-Click Root-Word Medical Term Tooltip Popover */}
       {activeGlossaryTerm && (
         <div
           className="term-popover-card"
           role="region"
           aria-label={`Root-word definition for ${activeGlossaryTerm.term}`}
         >
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: '0.5rem',
-            }}
-          >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
             <strong
               style={{
                 fontFamily: 'var(--font-serif)',
-                fontSize: '1.1rem',
+                fontSize: '1.08rem',
                 textTransform: 'capitalize',
                 color: 'var(--ink)',
               }}
@@ -947,98 +939,33 @@ export function App() {
               aria-label="Dismiss root-word tooltip"
               onClick={() => setActiveGlossaryTerm(null)}
             >
-              <X size={15} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
             </button>
           </div>
-          <p style={{ margin: '0.3rem 0 0.4rem', fontSize: '0.84rem' }}>
+          <p style={{ margin: '0.28rem 0 0.35rem', fontSize: '0.83rem' }}>
             {activeGlossaryTerm.plain_english}
           </p>
-          <div
-            style={{
-              fontFamily: 'var(--font-mono)',
-              fontSize: '0.74rem',
-              color: 'var(--jade)',
-              fontWeight: 600,
-            }}
-          >
+          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '0.73rem', color: 'var(--jade)', fontWeight: 600 }}>
             {activeGlossaryTerm.roots}
           </div>
-          <div style={{ marginBlockStart: '0.35rem', fontSize: '0.72rem', color: 'var(--ink-subtle)' }}>
-            Logged automatically to your Pocket Glossary.
+          <div style={{ marginBlockStart: '0.3rem', fontSize: '0.71rem', color: 'var(--ink-subtle)' }}>
+            Logged automatically to Pocket Glossary.
           </div>
         </div>
       )}
 
-      {/* Searchable Inventory Chest (Stage 2+ All Exams, Labs & Rx) */}
+      {/* Searchable All Tests & Labs / Hotbar Customization Dialog */}
       <CatalogChestModal
-        open={catalogChestOpen}
+        open={catalogOpen}
         playerState={playerState}
         completedIds={completedIds}
         selectedRxIds={soapDraft.selectedRxIds}
-        onClose={() => setCatalogChestOpen(false)}
+        onClose={() => setCatalogOpen(false)}
         onTogglePin={(itemId) =>
           setPlayerState((prev) => togglePinnedQuickTool(prev, itemId))
         }
-        onActivateItem={handleActivateCatalogItem}
+        onActivateItem={handleEquipOrRunItem}
       />
-
-      {/* Tool Micro-Step & Explain-to-Unlock Mastery Modal */}
-      <ToolExecutionModal
-        open={Boolean(activeToolGate)}
-        caseFile={CASE_FILE}
-        gate={activeToolGate}
-        skillState={
-          activeToolGate ? playerState.skills[activeToolGate.tool_id] : undefined
-        }
-        alreadyDoneInCase={
-          activeToolGate ? completedIds.has(activeToolGate.tool_id) : false
-        }
-        onClose={() => setActiveToolGate(null)}
-        onCompleteTool={handleCompleteTool}
-        onSelectTerm={handleSelectGlossaryTerm}
-      />
-
-      {/* Non-Blocking Second-Opinion Safety Net */}
-      <ModalDialog
-        open={secondOpinionOpen}
-        onClose={() => setSecondOpinionOpen(false)}
-        title="Second-Opinion Safety Net"
-        subtitle="Optional Attending pause before discharge — never locks your chart."
-        footer={
-          <>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => finalizeAndOpenDebrief(missedCriticalTools)}
-            >
-              Proceed to Debrief Anyway
-            </button>
-            <button
-              type="button"
-              className="btn btn--primary"
-              onClick={() => {
-                setSecondOpinionOpen(false);
-                setActiveTab('bedside');
-              }}
-            >
-              Go Back to Bedside View
-            </button>
-          </>
-        }
-      >
-        <div className="debrief-box debrief-box--ochre">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--ochre)', fontWeight: 700 }}>
-            <AlertCircle size={18} aria-hidden="true" />
-            <span>Dr. Maya Lin · Quick Pause</span>
-          </div>
-          <p style={{ margin: '0.45rem 0 0', fontSize: '0.92rem' }}>
-            {CASE_FILE.second_opinion_nudge.nudge_message}
-          </p>
-          <p style={{ margin: '0.45rem 0 0', fontSize: '0.8rem', color: 'var(--ink-muted)' }}>
-            Unchecked low-cost items: <code>{missedCriticalTools.join(', ')}</code>. You can still discharge now if you choose, and we will flag a quick refresher for next time.
-          </p>
-        </div>
-      </ModalDialog>
 
       {/* Two-Panel Deterministic Vector SVG Debrief Modal */}
       <DebriefModal
@@ -1053,7 +980,7 @@ export function App() {
         onSelectTerm={handleSelectGlossaryTerm}
       />
 
-      {/* Rounds Map / Skill Tree & Passive Pocket Glossary Modal */}
+      {/* Rounds Map / Skill Tree & Pocket Glossary Modal */}
       <SkillTreeGlossaryModal
         open={drawerState.open}
         initialTab={drawerState.tab}
@@ -1068,5 +995,8 @@ export function App() {
     </div>
   );
 }
+
+// Keep CASE_CAST referenced cleanly for future multi-case hooks
+void CASE_CAST;
 
 export default App;

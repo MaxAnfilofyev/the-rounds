@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, Layers, RotateCcw } from 'lucide-react';
+import { BookOpen, Leaf, Save } from 'lucide-react';
 import type { CaseFile } from '../types/rounds';
 
 export type UiStageTier = 1 | 2 | 3;
@@ -11,9 +11,10 @@ interface TopLedgerStripProps {
   minutesUsed: number;
   glossaryCount: number;
   activeRefresherCount: number;
+  saveStatusText: string | null;
   onOpenGlossary: () => void;
   onOpenSkillTree: () => void;
-  onResetCase: () => void;
+  onSaveAndReset: () => void;
 }
 
 export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
@@ -23,102 +24,102 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   minutesUsed,
   glossaryCount,
   activeRefresherCount,
+  saveStatusText,
   onOpenGlossary,
   onOpenSkillTree,
-  onResetCase,
+  onSaveAndReset,
 }) => {
   const budgetMax = caseFile.budget.time_minutes;
   const pct = Math.min(100, Math.round((minutesUsed / budgetMax) * 100));
   const overBudget = minutesUsed > budgetMax;
-  const isHandoffPreview = uiStage === 3;
+  const isHandoff = uiStage === 3;
 
   return (
     <header className="top-strip">
-      {/* Left: Brand + Case Title + Entry Mode + Stage Disclosure Selector */}
+      {/* Left: Game Title + Stage Selector + Patient & Chief Complaint */}
       <div className="top-strip-left">
-        <h1 className="brand-mark">The Rounds</h1>
-        <span className="strip-divider" aria-hidden="true" />
-        <span className="strip-case-title">{caseFile.title}</span>
-        <span className={`entry-pill ${isHandoffPreview ? 'entry-pill--handoff' : ''}`}>
-          {isHandoffPreview ? 'ICU Handoff' : 'Fresh Intake'}
-        </span>
-        <label htmlFor="stage-chrome-select" className="visually-hidden">
-          Progressive disclosure stage view
-        </label>
-        <select
-          id="stage-chrome-select"
-          className="stage-select"
-          value={uiStage}
-          onChange={(e) => onChangeUiStage(Number(e.target.value) as UiStageTier)}
-          title="Switch progressive disclosure tier (Stage 1 default)"
-        >
-          <option value={1}>Stage 1 · PCP Solo</option>
-          <option value={2}>Stage 2 · Urgent Care</option>
-          <option value={3}>Stage 3–4 · ER / ICU</option>
-        </select>
-      </div>
-
-      {/* Center: Soft Visit-Time Bar */}
-      <div className="top-strip-center">
-        <div
-          className={`budget-meter ${overBudget ? 'budget-meter--over' : ''}`}
-          role="progressbar"
-          aria-label="Soft simulated visit time budget"
-          aria-valuenow={minutesUsed}
-          aria-valuemin={0}
-          aria-valuemax={budgetMax}
-          title="Soft simulated visit budget — never a hard countdown timer"
-        >
-          <div className="budget-track" aria-hidden="true">
-            <div className="budget-fill" style={{ inlineSize: `${pct}%` }} />
-          </div>
-          <span className="budget-label">
-            {minutesUsed} / {budgetMax} min
-          </span>
+        <h1 className="brand-headline">The Rounds • Clinical Rotations</h1>
+        <div className="top-subline">
+          <label htmlFor="stage-tier-select" className="visually-hidden">
+            Clinic Stage
+          </label>
+          <select
+            id="stage-tier-select"
+            className="stage-select"
+            value={uiStage}
+            onChange={(e) => onChangeUiStage(Number(e.target.value) as UiStageTier)}
+          >
+            <option value={1}>Stage 1: Primary Care (Solo)</option>
+            <option value={2}>Stage 2: Urgent Care • Junior Clinician</option>
+            <option value={3}>Stage 3–4: ER / ICU Shift</option>
+          </select>
+          <span aria-hidden="true">•</span>
+          <strong>{caseFile.patient.name}</strong>
+          <span aria-hidden="true">•</span>
+          <span>Age {caseFile.patient.age}</span>
+          <span aria-hidden="true">•</span>
+          <span>Ear Pain &amp; Fever</span>
         </div>
       </div>
 
-      {/* Right: Pocket Glossary + Skill Tree / Decay Pill (lights up ONLY on refresher) */}
-      <div className="top-strip-right">
-        <button
-          type="button"
-          className="btn btn--sm"
-          onClick={onOpenGlossary}
-        >
-          <BookOpen size={14} aria-hidden="true" />
-          <span>Glossary ({glossaryCount})</span>
-        </button>
+      {/* Center: entry_mode Badge + Soft Visit-Time Bar */}
+      <div className="top-strip-center">
+        <span className={`entry-badge ${isHandoff ? 'entry-badge--handoff' : ''}`}>
+          {isHandoff ? 'Prior Workup / Handoff' : 'Fresh Intake'}
+        </span>
 
-        <button
-          type="button"
-          className={`decay-pill ${activeRefresherCount > 0 ? 'decay-pill--lit' : ''}`}
-          onClick={onOpenSkillTree}
-          title={
-            activeRefresherCount > 0
-              ? `${activeRefresherCount} skill node(s) flagged for a quick Attending refresher`
-              : 'Open Rounds Map & Skill Tree (no refreshers due)'
-          }
+        <div
+          className={`visit-meter ${!overBudget ? 'visit-meter--calm' : ''}`}
+          role="progressbar"
+          aria-label="Soft simulated visit time"
+          aria-valuenow={minutesUsed}
+          aria-valuemin={0}
+          aria-valuemax={budgetMax}
         >
-          {activeRefresherCount > 0 ? (
-            <span className="decay-dot" aria-hidden="true" />
-          ) : (
-            <Layers size={14} aria-hidden="true" />
-          )}
+          <div className="visit-meter-head">
+            <span>
+              Visit Time: <strong>{String(minutesUsed).padStart(2, '0')} / {budgetMax} min</strong>
+            </span>
+            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.68rem', color: overBudget ? 'var(--ochre)' : 'var(--ink-subtle)' }}>
+              {pct}%
+            </span>
+          </div>
+          <div className="visit-meter-track" aria-hidden="true">
+            <div className="visit-meter-fill" style={{ inlineSize: `${pct}%` }} />
+          </div>
+        </div>
+      </div>
+
+      {/* Right: Pocket Glossary + Rounds Map & Skill Tree + Save & Exit */}
+      <div className="top-strip-right">
+        <button type="button" className="btn btn--sm" onClick={onOpenGlossary}>
+          <BookOpen size={13} aria-hidden="true" />
           <span>
-            {activeRefresherCount > 0
-              ? `Refresher (${activeRefresherCount})`
-              : 'Skill Tree'}
+            Pocket Glossary ({glossaryCount} {glossaryCount === 1 ? 'word' : 'words'})
           </span>
         </button>
 
         <button
           type="button"
-          className="btn btn--sm btn--ghost"
-          onClick={onResetCase}
-          aria-label="Reset case to blank fresh intake"
-          title="Reset case"
+          className={`btn btn--sm ${activeRefresherCount > 0 ? 'btn--decay-lit' : ''}`}
+          onClick={onOpenSkillTree}
         >
-          <RotateCcw size={14} aria-hidden="true" />
+          <span>
+            {activeRefresherCount > 0
+              ? `Skill Tree • ${activeRefresherCount} Refresher`
+              : 'Rounds Map & Skill Tree'}
+          </span>
+          <Leaf size={13} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          className="btn btn--sm"
+          onClick={onSaveAndReset}
+          title="Progress auto-saves to localStorage; click to save snapshot & restart fresh"
+        >
+          <Save size={13} aria-hidden="true" />
+          <span>{saveStatusText ?? 'Save & Exit'}</span>
         </button>
       </div>
     </header>

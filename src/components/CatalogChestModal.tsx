@@ -20,10 +20,10 @@ interface CatalogChestModalProps {
 
 const CATEGORIES: { id: 'all' | CatalogCategory; label: string }[] = [
   { id: 'all', label: 'All' },
-  { id: 'exams', label: 'Physical Exams' },
-  { id: 'labs', label: 'Point-of-Care & Labs' },
-  { id: 'imaging', label: 'Imaging' },
-  { id: 'rx', label: 'Medications & Formulary' },
+  { id: 'exams', label: 'Bedside Exams' },
+  { id: 'labs', label: 'Quick Tests & Labs' },
+  { id: 'imaging', label: 'Scans & Ear Pressure' },
+  { id: 'rx', label: 'Medications & Care' },
 ];
 
 export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
@@ -56,11 +56,11 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
       open={open}
       onClose={onClose}
       wide
-      title="All Exams, Labs & Rx — Inventory Chest"
+      title="All Tests, Labs & Treatments — Customize Hotbar"
       subtitle={`Pin up to 6 favorites to your Bottom Hotbar (${pinnedCount}/6 pinned) or equip/order directly.`}
       footer={
         <button type="button" className="btn btn--primary" onClick={onClose}>
-          Close Chest
+          Done
         </button>
       }
     >
