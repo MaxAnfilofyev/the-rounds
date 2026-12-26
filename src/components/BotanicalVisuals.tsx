@@ -54,7 +54,8 @@ export const LeafSprig: React.FC<{ flip?: boolean; className?: string }> = ({
 
 export type PortraitId =
   | 'attending_chen'
-  | 'family_leo_mom'
+  | 'patient_leo'
+  | 'mom_elena'
   | 'ma_jordan'
   | 'rn_chloe'
   | 'pharm_samir'
@@ -90,24 +91,39 @@ export const CharacterPortrait: React.FC<{ id: PortraitId; size?: number }> = ({
             <path d="M29 34 Q32 36.2 35 34" fill="none" stroke="#112f2b" strokeWidth="1.3" strokeLinecap="round" />
           </>
         );
-      case 'family_leo_mom':
+      case 'patient_leo':
         return (
           <>
             <rect width="64" height="64" rx="10" fill="#e6f2ee" />
-            {/* Mom Elena (right-back) */}
-            <path d="M26 64 C28 50 35 46 44 46 C53 46 58 51 60 64 Z" fill="#5e7f74" stroke="#112f2b" strokeWidth="1.5" />
-            <path d="M32 24 C32 13 53 13 53 27 L52 40 L33 40 Z" fill="#3a2f2a" />
-            <ellipse cx="42.5" cy="28" rx="8.5" ry="9.5" fill="#f1d0ba" stroke="#112f2b" strokeWidth="1.4" />
-            <circle cx="39.5" cy="27.5" r="1.2" fill="#112f2b" />
-            <circle cx="45.5" cy="27.5" r="1.2" fill="#112f2b" />
-            <path d="M40.5 32.5 Q42.5 34 44.5 32.5" fill="none" stroke="#112f2b" strokeWidth="1.2" strokeLinecap="round" />
-            {/* Leo (left-front) */}
-            <path d="M6 64 C7 53 14 49 22 49 C30 49 35 53 37 64 Z" fill="#dfd4be" stroke="#112f2b" strokeWidth="1.5" />
-            <ellipse cx="21.5" cy="36" rx="8.2" ry="8.8" fill="#f4d6c2" stroke="#112f2b" strokeWidth="1.4" />
-            <path d="M13.5 34 C14 25 29 25 29.5 34 C26 30 17 30 13.5 34 Z" fill="#7c593c" stroke="#112f2b" strokeWidth="1.2" />
-            <circle cx="18.8" cy="36.2" r="1.2" fill="#112f2b" />
-            <circle cx="24.2" cy="36.2" r="1.2" fill="#112f2b" />
-            <ellipse cx="16.8" cy="39.2" rx="2.3" ry="1.2" fill="#d97b62" opacity="0.45" />
+            {/* Casual heather-beige sweater */}
+            <path d="M12 64 C14 50 22 46 32 46 C42 46 50 50 52 64 Z" fill="#dfd4be" stroke="#112f2b" strokeWidth="1.6" />
+            <path d="M25 46 Q32 51 39 46" fill="none" stroke="#112f2b" strokeWidth="1.3" />
+            {/* Face & warm flushed cheeks */}
+            <ellipse cx="32" cy="31" rx="11" ry="12" fill="#f2d1bc" stroke="#112f2b" strokeWidth="1.5" />
+            {/* Hair */}
+            <path d="M21 29 C21 15 43 15 43 29 C38 23 26 23 21 29 Z" fill="#4f3728" stroke="#112f2b" strokeWidth="1.3" />
+            <circle cx="28" cy="31.5" r="1.4" fill="#112f2b" />
+            <circle cx="36" cy="31.5" r="1.4" fill="#112f2b" />
+            <ellipse cx="25.5" cy="35.2" rx="2.8" ry="1.4" fill="#d97b62" opacity="0.45" />
+            <ellipse cx="38.5" cy="35.2" rx="2.8" ry="1.4" fill="#d97b62" opacity="0.45" />
+            <path d="M29.5 38 Q32 39.2 34.5 38" fill="none" stroke="#112f2b" strokeWidth="1.3" strokeLinecap="round" />
+          </>
+        );
+      case 'mom_elena':
+        return (
+          <>
+            <rect width="64" height="64" rx="10" fill="#eef3ef" />
+            {/* Cardigan / top */}
+            <path d="M12 64 C14 48 22 44 32 44 C42 44 50 48 52 64 Z" fill="#5e7f74" stroke="#112f2b" strokeWidth="1.6" />
+            <path d="M27 45 L32 54 L37 45" fill="#fbfaf5" stroke="#112f2b" strokeWidth="1.2" />
+            {/* Hair */}
+            <path d="M19 29 C19 13 45 13 45 30 L44 45 L20 45 Z" fill="#3a2f2a" />
+            {/* Face */}
+            <ellipse cx="32" cy="29" rx="10.2" ry="11.2" fill="#f1d0ba" stroke="#112f2b" strokeWidth="1.5" />
+            <path d="M22 25 C26 20 38 20 42 25" fill="none" stroke="#3a2f2a" strokeWidth="2.4" strokeLinecap="round" />
+            <circle cx="28.2" cy="29" r="1.35" fill="#112f2b" />
+            <circle cx="35.8" cy="29" r="1.35" fill="#112f2b" />
+            <path d="M29 34.5 Q32 36.8 35 34.5" fill="none" stroke="#112f2b" strokeWidth="1.3" strokeLinecap="round" />
           </>
         );
       case 'ma_jordan':

@@ -99,22 +99,24 @@ function buildInitialThreads(): Record<string, UnifiedThreadMessage[]> {
         text: "Good morning, Marina. Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with Leo & Mom or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.",
       },
     ],
-    family_leo_mom: [
-      {
-        id: 'fam-mom-0',
-        sender: 'contact',
-        authorName: 'Mom (Elena)',
-        speakerPortrait: 'family_leo_mom',
-        timestamp: '09:00',
-        text: "Thanks for fitting us in. He's usually bouncing off the walls, so waking up crying at 2 a.m. holding his ear told me something was off.",
-      },
+    patient_leo: [
       {
         id: 'fam-leo-0',
         sender: 'contact',
         authorName: 'Leo',
-        speakerPortrait: 'family_leo_mom',
+        speakerPortrait: 'patient_leo',
         timestamp: '09:00',
-        text: 'My ear feels kind of full, like water got stuck inside, and it thumps when I lie down.',
+        text: 'Hi... my ear feels kind of full, like water got stuck inside, and it thumps when I lie down.',
+      },
+    ],
+    mom_elena: [
+      {
+        id: 'fam-mom-0',
+        sender: 'contact',
+        authorName: 'Mom (Elena)',
+        speakerPortrait: 'mom_elena',
+        timestamp: '09:00',
+        text: "Thanks for fitting us in. He's usually bouncing off the walls, so waking up crying at 2 a.m. holding his ear told me something was off.",
       },
     ],
     ma_jordan: [
@@ -186,7 +188,7 @@ export function App() {
   });
 
   // Left Panel (Unified Communications & Team)
-  const [activeCastId, setActiveCastId] = useState<PortraitId>('family_leo_mom');
+  const [activeCastId, setActiveCastId] = useState<PortraitId>('patient_leo');
   const [threads, setThreads] = useState<Record<string, UnifiedThreadMessage[]>>(() =>
     buildInitialThreads(),
   );
@@ -367,7 +369,7 @@ export function App() {
       setBundlesOpen(false);
       if (activeLens === 'labs') setActiveLens('bedside');
       if (activeCastId === 'ma_jordan' || activeCastId === 'icu_priya') {
-        setActiveCastId('family_leo_mom');
+        setActiveCastId('patient_leo');
       }
     } else if (nextStage === 2) {
       if (activeCastId === 'icu_priya') setActiveCastId('ma_jordan');
@@ -863,7 +865,7 @@ export function App() {
     });
 
     if (member.id === 'attending_chen') {
-      const talkedToFamily = (threads.family_leo_mom ?? []).some(
+      const talkedToMom = (threads.mom_elena ?? []).some(
         (m) => m.sender === 'player',
       );
       const talkedToPharm = (threads.pharm_samir ?? []).some(
@@ -873,7 +875,7 @@ export function App() {
         findings,
         pinnedClues: soapDraft.subjectivePinned,
         readTriageNote: true,
-        talkedToMom: talkedToFamily,
+        talkedToMom,
         talkedToPharmacist: talkedToPharm,
         checkedCuesCount: spottedCues.length,
       });
@@ -896,7 +898,7 @@ export function App() {
       return;
     }
 
-    if (member.id === 'family_leo_mom') {
+    if (member.id === 'patient_leo' || member.id === 'mom_elena') {
       setDiscoveredIdentity({
         name: true,
         age: true,
@@ -904,21 +906,8 @@ export function App() {
         chief_complaint: true,
       });
 
-      const low = text.toLowerCase();
-      const momContact = CASE_FILE.contacts.find((c) => c.id === 'mom_elena')!;
-      const leoContact = CASE_FILE.contacts.find((c) => c.id === 'patient_leo')!;
-      const askMom =
-        low.includes('med') ||
-        low.includes('ibuprofen') ||
-        low.includes('allerg') ||
-        low.includes('when') ||
-        low.includes('timeline') ||
-        low.includes('fever') ||
-        low.includes('home') ||
-        low.includes('past') ||
-        low.includes('age') ||
-        low.includes('name');
-      const speaker = askMom ? momContact : leoContact;
+      const speaker = CASE_FILE.contacts.find((c) => c.id === member.id)!;
+      const authorName = member.id === 'mom_elena' ? 'Mom (Elena)' : 'Leo';
       const resolved = resolveContactReply(speaker, text, uiStage);
       const nextMin = minutesUsed + resolved.timeCost;
       setMinutesUsed(nextMin);
@@ -941,11 +930,11 @@ export function App() {
           speaker.persona_prompt ?? '',
         );
         appendToThread(
-          'family_leo_mom',
+          member.id,
           {
             sender: 'contact',
-            authorName: askMom ? 'Mom (Elena)' : 'Leo',
-            speakerPortrait: 'family_leo_mom',
+            authorName,
+            speakerPortrait: member.id,
             text: aiReply ?? resolved.reply,
             clueTag: resolved.clueTag,
           },
@@ -1184,7 +1173,7 @@ export function App() {
     });
     setThreads(buildInitialThreads());
     setSoapDraft(buildInitialSoap());
-    setActiveCastId('family_leo_mom');
+    setActiveCastId('patient_leo');
     setActiveLens('bedside');
     setEquippedToolId('otoscope');
     setMobilePane('room');
