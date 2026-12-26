@@ -69,13 +69,16 @@ export function useSpeechDictation(): SpeechDictationController {
 
   const stop = useCallback(() => {
     const rec = recognitionRef.current;
+    recognitionRef.current = null;
     if (rec) {
+      rec.onresult = null;
+      rec.onerror = null;
+      rec.onend = null;
       try {
-        rec.stop();
+        rec.abort();
       } catch {
         // Ignore if already stopped
       }
-      recognitionRef.current = null;
     }
     setIsListening(false);
   }, []);
@@ -91,12 +94,16 @@ export function useSpeechDictation(): SpeechDictationController {
       }
 
       if (recognitionRef.current) {
+        const prev = recognitionRef.current;
+        recognitionRef.current = null;
+        prev.onresult = null;
+        prev.onerror = null;
+        prev.onend = null;
         try {
-          recognitionRef.current.abort();
+          prev.abort();
         } catch {
           // Ignore
         }
-        recognitionRef.current = null;
       }
 
       setError(null);
@@ -107,6 +114,7 @@ export function useSpeechDictation(): SpeechDictationController {
       rec.continuous = true;
 
       rec.onresult = (event) => {
+        if (recognitionRef.current !== rec) return;
         let finalText = '';
         let interimText = '';
         for (let i = 0; i < event.results.length; i += 1) {

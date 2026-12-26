@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Mic, Square } from 'lucide-react';
 import { useSpeechDictation } from '../lib/useSpeechDictation';
 
@@ -22,6 +22,14 @@ export const DictationMicButton: React.FC<DictationMicButtonProps> = ({
   compact = false,
 }) => {
   const dictation = useSpeechDictation();
+  const prevValueRef = useRef(value);
+
+  useEffect(() => {
+    if (dictation.isListening && prevValueRef.current.trim() !== '' && value === '') {
+      dictation.stop();
+    }
+    prevValueRef.current = value;
+  }, [value, dictation.isListening, dictation.stop]);
 
   const title = dictation.isListening
     ? 'Listening… tap to stop'
