@@ -163,6 +163,8 @@ function createDefaultSkill(overrides?: Partial<SkillNodeState>): SkillNodeState
     stability_days: 5,
     delegation_unlocked: false,
     refresher_reason: null,
+    interpretation_assists: 0,
+    independent_exams: 0,
     ...overrides,
   };
 }
@@ -347,6 +349,7 @@ export function recordSkillPractice(
     passedRationale: boolean;
     matchedTerms?: string[];
     thresholdCases?: number;
+    usedInterpretationAssist?: boolean;
   },
 ): PlayerState {
   const nowIso = new Date().toISOString();
@@ -361,6 +364,8 @@ export function recordSkillPractice(
   let nextPasses = current.rationale_passes;
   let nextStability = current.stability_days || 5;
   let nextRefresher = current.refresher_reason;
+  const nextIndependent =
+    (current.independent_exams ?? 0) + (options.usedInterpretationAssist ? 0 : 1);
 
   // Clearing a refresher immediately restores delegation without re-grinding Level 1
   if (current.refresher_reason && options.passedRationale) {
@@ -396,8 +401,31 @@ export function recordSkillPractice(
     stability_days: nextStability,
     delegation_unlocked: nextLevel === 3 && nextEffective === 3 && !nextRefresher,
     refresher_reason: nextRefresher,
+    interpretation_assists: current.interpretation_assists ?? 0,
+    independent_exams: nextIndependent,
   };
 
+  const nextState: PlayerState = {
+    ...state,
+    skills: {
+      ...state.skills,
+      [skillId]: updatedSkill,
+    },
+  };
+  savePlayerState(nextState);
+  return nextState;
+}
+
+export function recordInterpretationAssist(
+  state: PlayerState,
+  skillId: string,
+): PlayerState {
+  const current = state.skills[skillId] ?? createDefaultSkill();
+  const updatedSkill: SkillNodeState = {
+    ...current,
+    interpretation_assists: (current.interpretation_assists ?? 0) + 1,
+    last_practiced_at: new Date().toISOString(),
+  };
   const nextState: PlayerState = {
     ...state,
     skills: {

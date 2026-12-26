@@ -307,6 +307,8 @@ export interface SkillNodeState {
   stability_days: number;
   delegation_unlocked: boolean;
   refresher_reason: string | null;
+  interpretation_assists?: number;
+  independent_exams?: number;
 }
 
 export interface PocketGlossaryEntry {

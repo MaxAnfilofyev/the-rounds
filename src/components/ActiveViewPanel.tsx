@@ -5,6 +5,7 @@ import {
   ChevronUp,
   Eye,
   FlaskConical,
+  HelpCircle,
   Maximize2,
   Search,
   Stethoscope,
@@ -41,9 +42,16 @@ interface ActiveViewPanelProps {
   findings: ChartFinding[];
   recordedNoteIds: Set<string>;
   spottedCues: string[];
+  revealedInterpretations: Set<string>;
   onToggleCue: (cueId: string) => void;
   onRecordBedsideCues: () => void;
   onPerformAndRecordTool: (gate: ToolMasteryGate) => void;
+  onRequestInterpretation: (
+    toolId: string,
+    revealKey: string,
+    topicLabel: string,
+    interpretationText: string,
+  ) => void;
   onRecordLabToNotes: (finding: ChartFinding) => void;
   onRunWildGoose: (label: string, finding: string, minutes: number) => void;
   onOpenCatalog: () => void;
@@ -71,9 +79,11 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   findings,
   recordedNoteIds,
   spottedCues,
+  revealedInterpretations,
   onToggleCue,
   onRecordBedsideCues,
   onPerformAndRecordTool,
+  onRequestInterpretation,
   onRecordLabToNotes,
   onRunWildGoose,
   onOpenCatalog,
@@ -81,7 +91,6 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   onSelectTerm,
 }) => {
   const [earSide, setEarSide] = useState<'right' | 'left'>('right');
-  const [showLensHint, setShowLensHint] = useState(false);
   const [extraCheckOpen, setExtraCheckOpen] = useState(false);
   const [activeAudio, setActiveAudio] = useState<string | null>(null);
   const [wildGooseInput, setWildGooseInput] = useState('');
@@ -383,11 +392,11 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       {earSide === 'right' ? 'Right Ear Canal & Drum' : 'Left Ear Canal & Drum'}
                     </div>
                     <div className="lens-caption-sub">
-                      {showLensHint
+                      {revealedInterpretations.has(`otoscope:${earSide}`)
                         ? earSide === 'right'
                           ? 'Bulging, red eardrum with amber fluid behind it'
                           : 'Pearly-gray clear eardrum with sharp cone of light'
-                        : 'Ear Exam (click lens to inspect full screen)'}
+                        : 'Unlabelled view — inspect closely or ask Dr. Chen to interpret'}
                     </div>
                   </div>
                 </div>
@@ -409,6 +418,8 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   ([zoneKey, zone]) => {
                     const isPatient = activeAudio === zone.file;
                     const isBase = activeAudio === zone.baseline_comparison;
+                    const revealKey = `stethoscope:${zoneKey}`;
+                    const isInterpreted = revealedInterpretations.has(revealKey);
                     return (
                       <div key={zoneKey} className="box box--jade" style={{ padding: '0.6rem 0.72rem' }}>
                         <strong style={{ fontSize: '0.83rem' }}>
@@ -418,12 +429,23 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                             onSelectTerm={onSelectTerm}
                           />
                         </strong>
-                        <p style={{ margin: '0.15rem 0 0.35rem', fontSize: '0.77rem', color: 'var(--ink-muted)' }}>
-                          <GlossaryText
-                            text={isBase ? zone.baseline_description : zone.patient_description}
-                            terms={caseFile.glossary_terms}
-                            onSelectTerm={onSelectTerm}
-                          />
+                        <p
+                          style={{
+                            margin: '0.15rem 0 0.38rem',
+                            fontSize: '0.77rem',
+                            color: isInterpreted ? 'var(--ink)' : 'var(--ink-muted)',
+                            fontStyle: isInterpreted ? 'normal' : 'italic',
+                          }}
+                        >
+                          {isInterpreted ? (
+                            <GlossaryText
+                              text={isBase ? zone.baseline_description : zone.patient_description}
+                              terms={caseFile.glossary_terms}
+                              onSelectTerm={onSelectTerm}
+                            />
+                          ) : (
+                            'Listen to the patient and compare against the normal baseline to form your own impression.'
+                          )}
                         </p>
                         <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
                           <button
@@ -444,6 +466,23 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                             {isBase ? <VolumeX size={12} aria-hidden="true" /> : <Volume2 size={12} aria-hidden="true" />}
                             <span>{isBase ? 'Stop Baseline' : 'Normal Baseline'}</span>
                           </button>
+                          {!isInterpreted && (
+                            <button
+                              type="button"
+                              className="btn btn--sm btn--ghost"
+                              onClick={() =>
+                                onRequestInterpretation(
+                                  'stethoscope',
+                                  revealKey,
+                                  zone.label,
+                                  `${zone.label}: ${zone.patient_description}`,
+                                )
+                              }
+                            >
+                              <HelpCircle size={12} aria-hidden="true" />
+                              <span>Ask Dr. Chen to interpret</span>
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
@@ -464,18 +503,47 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   </p>
                 </div>
 
-                <div className="box box--jade">
-                  <p className="section-kicker" style={{ color: 'var(--jade)' }}>
-                    Why This Matters Now
-                  </p>
-                  <p style={{ margin: '0.15rem 0 0', fontSize: '0.82rem' }}>
-                    <GlossaryText
-                      text={equippedGate.patient_specific_rationale}
-                      terms={caseFile.glossary_terms}
-                      onSelectTerm={onSelectTerm}
-                    />
-                  </p>
-                </div>
+                {(() => {
+                  const hideRationaleByDefault =
+                    uiStage >= 2 || (toolSkill?.level ?? 1) >= 2;
+                  const rationaleRevealKey = `rationale:${equippedGate.tool_id}`;
+                  const showRationale =
+                    !hideRationaleByDefault ||
+                    revealedInterpretations.has(rationaleRevealKey);
+                  return (
+                    <div className="box box--jade">
+                      <p className="section-kicker" style={{ color: 'var(--jade)' }}>
+                        Why This Matters Now
+                      </p>
+                      {showRationale ? (
+                        <p style={{ margin: '0.15rem 0 0', fontSize: '0.82rem' }}>
+                          <GlossaryText
+                            text={equippedGate.patient_specific_rationale}
+                            terms={caseFile.glossary_terms}
+                            onSelectTerm={onSelectTerm}
+                          />
+                        </p>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn--sm btn--ghost"
+                          style={{ marginBlockStart: '0.2rem', paddingInline: 0 }}
+                          onClick={() =>
+                            onRequestInterpretation(
+                              equippedGate.tool_id,
+                              rationaleRevealKey,
+                              equippedPlainName,
+                              equippedGate.patient_specific_rationale,
+                            )
+                          }
+                        >
+                          <HelpCircle size={12} aria-hidden="true" />
+                          <span>Ask Dr. Chen why this matters</span>
+                        </button>
+                      )}
+                    </div>
+                  );
+                })()}
 
                 {toolDone && (
                   <div
@@ -516,19 +584,29 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
               <div className="equipped-footer-note">
                 Equipped: <strong>{equippedPlainName}</strong>
                 {equippedSlotNumber ? ` (Hotbar [${equippedSlotNumber}])` : ''}
-                {equippedGate.tool_id === 'otoscope' && (
-                  <>
-                    {' '}·{' '}
-                    <button
-                      type="button"
-                      className="btn btn--ghost btn--sm"
-                      style={{ minBlockSize: '20px', padding: '0 0.25rem', fontSize: '0.71rem' }}
-                      onClick={() => setShowLensHint((prev) => !prev)}
-                    >
-                      {showLensHint ? 'Hide visual hint' : 'Show visual hint'}
-                    </button>
-                  </>
-                )}
+                {equippedGate.tool_id === 'otoscope' &&
+                  !revealedInterpretations.has(`otoscope:${earSide}`) && (
+                    <>
+                      {' '}·{' '}
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        style={{ minBlockSize: '20px', padding: '0 0.25rem', fontSize: '0.71rem' }}
+                        onClick={() =>
+                          onRequestInterpretation(
+                            'otoscope',
+                            `otoscope:${earSide}`,
+                            earSide === 'right' ? 'Right Ear Exam' : 'Left Ear Exam',
+                            earSide === 'right'
+                              ? 'Right Ear Exam: Bulging, red (erythematous) tympanic membrane with amber fluid behind it and a distorted cone of light.'
+                              : 'Left Ear Exam (Baseline): Pearly-gray translucent tympanic membrane with a crisp cone of light and no bulging.',
+                          )
+                        }
+                      >
+                        Ask Dr. Chen to interpret
+                      </button>
+                    </>
+                  )}
               </div>
             </div>
           </div>

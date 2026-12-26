@@ -343,7 +343,10 @@ export const SkillTreeGlossaryModal: React.FC<SkillTreeGlossaryModalProps> = ({
                         color: 'var(--ink-subtle)',
                       }}
                     >
-                      Passes: {node?.rationale_passes ?? 0} · Stability: {node?.stability_days ?? 5}d ·{' '}
+                      Passes: {node?.rationale_passes ?? 0} · Independent:{' '}
+                      {node?.independent_exams ?? 0} · Assists:{' '}
+                      {node?.interpretation_assists ?? 0} · Stability:{' '}
+                      {node?.stability_days ?? 5}d ·{' '}
                       {mastered ? 'Delegation ON' : 'Solo'}
                     </div>
                     {hasRefresher && (

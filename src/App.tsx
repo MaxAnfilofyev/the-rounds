@@ -25,6 +25,7 @@ import {
   loadPlayerState,
   recordCompletedCase,
   recordConceptsBatch,
+  recordInterpretationAssist,
   recordSkillPractice,
   recordTermLookup,
   recordTermUsage,
@@ -216,6 +217,9 @@ export function App() {
   const [findings, setFindings] = useState<ChartFinding[]>([]);
   const [recordedNoteIds, setRecordedNoteIds] = useState<Set<string>>(() => new Set());
   const [spottedCues, setSpottedCues] = useState<string[]>([]);
+  const [revealedInterpretations, setRevealedInterpretations] = useState<Set<string>>(
+    () => new Set(),
+  );
 
   // Right Panel (Living Case Notes — Always Visible)
   const [soapDraft, setSoapDraft] = useState<SoapDraft>(() => buildInitialSoap());
@@ -572,6 +576,37 @@ export function App() {
     );
   };
 
+  const handleRequestInterpretation = useCallback(
+    (
+      toolId: string,
+      revealKey: string,
+      topicLabel: string,
+      interpretationText: string,
+    ) => {
+      setRevealedInterpretations((prev) => {
+        if (prev.has(revealKey)) return prev;
+        const next = new Set(prev);
+        next.add(revealKey);
+        return next;
+      });
+      setPlayerState((prev) => recordInterpretationAssist(prev, toolId));
+      setActiveCastId('attending_chen');
+      appendToThread('attending_chen', {
+        sender: 'player',
+        authorName: playerAuthorName,
+        text: `Dr. Chen, could you help me interpret ${topicLabel}?`,
+      });
+      appendToThread('attending_chen', {
+        sender: 'contact',
+        authorName: 'Dr. Chen',
+        speakerPortrait: 'attending_chen',
+        text: interpretationText,
+      });
+      showMobileToast('Dr. Chen added an interpretation in Talk');
+    },
+    [appendToThread, playerAuthorName, showMobileToast],
+  );
+
   const commitToolFinding = useCallback(
     (
       gate: ToolMasteryGate,
@@ -608,11 +643,17 @@ export function App() {
         setRecordedNoteIds((prev) => new Set(prev).add(gate.tool_id));
         showMobileToast(`Recorded ${gate.label} ✓`);
 
+        const usedAssist = Array.from(revealedInterpretations).some(
+          (k) =>
+            k.startsWith(`${gate.tool_id}:`) || k === `rationale:${gate.tool_id}`,
+        );
+
         setPlayerState((prev) => {
           let next = recordSkillPractice(prev, gate.tool_id, {
             passedRationale: options.passedRationale,
             matchedTerms: options.matchedTerms,
             thresholdCases: gate.mastery_threshold_cases,
+            usedInterpretationAssist: usedAssist,
           });
           const toolConceptMap: Record<string, string[]> = {
             otoscope: ['tympanic_landmarks', 'eustachian_drainage'],
@@ -644,7 +685,7 @@ export function App() {
         nextMin,
       );
     },
-    [appendToThread, findings, minutesUsed, showMobileToast],
+    [appendToThread, findings, minutesUsed, revealedInterpretations, showMobileToast],
   );
 
   const handlePerformAndRecordTool = (gate: ToolMasteryGate) => {
@@ -1284,6 +1325,7 @@ export function App() {
     setFindings([]);
     setRecordedNoteIds(new Set());
     setSpottedCues([]);
+    setRevealedInterpretations(new Set());
     setDiscoveredIdentity({
       name: false,
       age: false,
@@ -1438,9 +1480,11 @@ export function App() {
             findings={findings}
             recordedNoteIds={recordedNoteIds}
             spottedCues={spottedCues}
+            revealedInterpretations={revealedInterpretations}
             onToggleCue={handleToggleCue}
             onRecordBedsideCues={handleRecordBedsideCues}
             onPerformAndRecordTool={handlePerformAndRecordTool}
+            onRequestInterpretation={handleRequestInterpretation}
             onRecordLabToNotes={(f) => {
               setRecordedNoteIds((prev) => new Set(prev).add(f.toolId));
               handleLogStoryClue(`${f.label}: ${f.summary}`);
