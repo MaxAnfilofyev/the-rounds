@@ -220,6 +220,7 @@ export function App() {
   const [revealedInterpretations, setRevealedInterpretations] = useState<Set<string>>(
     () => new Set(),
   );
+  const [loggedFreeBedsideObs, setLoggedFreeBedsideObs] = useState(false);
 
   // Right Panel (Living Case Notes — Always Visible)
   const [soapDraft, setSoapDraft] = useState<SoapDraft>(() => buildInitialSoap());
@@ -574,6 +575,32 @@ export function App() {
     selected.forEach((c) =>
       handleLogStoryClue(`Bedside observation: ${c.label} — ${c.clinical_note}`),
     );
+  };
+
+  const handleLogFreeBedsideObservation = (observationText: string) => {
+    const trimmed = observationText.trim();
+    if (!trimmed) return;
+    handleLogStoryClue(`Bedside observation: ${trimmed}`);
+    if (!revealedInterpretations.has('bedside:cues') && !loggedFreeBedsideObs) {
+      setLoggedFreeBedsideObs(true);
+      setPlayerState((prev) => {
+        const cur = prev.skills.inspection_general;
+        if (!cur) return prev;
+        const next: PlayerState = {
+          ...prev,
+          skills: {
+            ...prev.skills,
+            inspection_general: {
+              ...cur,
+              independent_exams: (cur.independent_exams ?? 0) + 1,
+              last_practiced_at: new Date().toISOString(),
+            },
+          },
+        };
+        savePlayerState(next);
+        return next;
+      });
+    }
   };
 
   const handleRequestInterpretation = useCallback(
@@ -1326,6 +1353,7 @@ export function App() {
     setRecordedNoteIds(new Set());
     setSpottedCues([]);
     setRevealedInterpretations(new Set());
+    setLoggedFreeBedsideObs(false);
     setDiscoveredIdentity({
       name: false,
       age: false,
@@ -1483,6 +1511,7 @@ export function App() {
             revealedInterpretations={revealedInterpretations}
             onToggleCue={handleToggleCue}
             onRecordBedsideCues={handleRecordBedsideCues}
+            onLogFreeBedsideObservation={handleLogFreeBedsideObservation}
             onPerformAndRecordTool={handlePerformAndRecordTool}
             onRequestInterpretation={handleRequestInterpretation}
             onRecordLabToNotes={(f) => {

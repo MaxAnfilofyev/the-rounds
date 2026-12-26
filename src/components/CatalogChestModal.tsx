@@ -6,6 +6,7 @@ import {
   type CatalogCategory,
   type CatalogItem,
 } from '../data/catalogItems';
+import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
 
@@ -72,30 +73,38 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
       <div style={{ display: 'grid', gap: '0.85rem' }}>
         {/* Search + Category Filter Bar */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', alignItems: 'center' }}>
-          <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <label htmlFor="catalog-chest-search" className="visually-hidden">
-              Search exams, labs, imaging, or medications
-            </label>
-            <Search
-              size={15}
-              aria-hidden="true"
-              style={{
-                position: 'absolute',
-                insetInlineStart: '0.68rem',
-                insetBlockStart: '50%',
-                transform: 'translateY(-50%)',
-                color: 'var(--ink-subtle)',
-              }}
-            />
-            <input
-              id="catalog-chest-search"
-              type="search"
-              className="text-input"
-              style={{ paddingInlineStart: '2.1rem' }}
-              placeholder="Search exams, rapid swabs, imaging, amoxicillin…"
+          <div className="input-with-mic" style={{ flex: '1 1 240px' }}>
+            <div style={{ position: 'relative', flex: '1 1 0', minInlineSize: 0 }}>
+              <label htmlFor="catalog-chest-search" className="visually-hidden">
+                Search exams, labs, imaging, or medications
+              </label>
+              <Search
+                size={15}
+                aria-hidden="true"
+                style={{
+                  position: 'absolute',
+                  insetInlineStart: '0.68rem',
+                  insetBlockStart: '50%',
+                  transform: 'translateY(-50%)',
+                  color: 'var(--ink-subtle)',
+                }}
+              />
+              <input
+                id="catalog-chest-search"
+                type="search"
+                className="text-input"
+                style={{ paddingInlineStart: '2.1rem' }}
+                placeholder="Search exams, rapid swabs, imaging, amoxicillin…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoFocus
+              />
+            </div>
+            <DictationMicButton
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              autoFocus
+              onChange={setQuery}
+              ariaLabel="Dictate catalog search"
+              compact
             />
           </div>
 

@@ -24,6 +24,7 @@ import { UNIFIED_CATALOG } from '../data/catalogItems';
 import { auscultationSynth } from '../lib/auscultationAudio';
 import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
 import { LeafSprig } from './BotanicalVisuals';
+import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 import type { LightboxImagePayload } from './ImageLightbox';
 import type { UiStageTier } from './TopLedgerStrip';
@@ -45,6 +46,7 @@ interface ActiveViewPanelProps {
   revealedInterpretations: Set<string>;
   onToggleCue: (cueId: string) => void;
   onRecordBedsideCues: () => void;
+  onLogFreeBedsideObservation: (observationText: string) => void;
   onPerformAndRecordTool: (gate: ToolMasteryGate) => void;
   onRequestInterpretation: (
     toolId: string,
@@ -82,6 +84,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   revealedInterpretations,
   onToggleCue,
   onRecordBedsideCues,
+  onLogFreeBedsideObservation,
   onPerformAndRecordTool,
   onRequestInterpretation,
   onRecordLabToNotes,
@@ -94,6 +97,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   const [extraCheckOpen, setExtraCheckOpen] = useState(false);
   const [activeAudio, setActiveAudio] = useState<string | null>(null);
   const [wildGooseInput, setWildGooseInput] = useState('');
+  const [bedsideObsInput, setBedsideObsInput] = useState('');
 
   const equippedGate =
     caseFile.tool_mastery_gates.find((g) => g.tool_id === equippedToolId) ??
@@ -129,6 +133,14 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
     );
     setWildGooseInput('');
     setExtraCheckOpen(false);
+  };
+
+  const handleBedsideObsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = bedsideObsInput.trim();
+    if (!trimmed) return;
+    onLogFreeBedsideObservation(trimmed);
+    setBedsideObsInput('');
   };
 
   const lensSubtitle =
@@ -236,40 +248,60 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
             )}
 
             <div className="bedside-controls-strip">
-              {/* Compact Visual Clue Chips + Single-Click Record */}
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem', alignItems: 'center' }}>
-                {caseFile.sensory_media.bedside_cues.map((cue) => {
-                  const active = spottedCues.includes(cue.id);
-                  return (
-                    <button
-                      key={cue.id}
-                      type="button"
-                      className={`btn btn--sm ${active ? 'btn--primary' : ''}`}
-                      aria-pressed={active}
-                      onClick={() => onToggleCue(cue.id)}
-                    >
-                      {active && <Check size={11} aria-hidden="true" />}
-                      <span>{cue.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <form
+                style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', flexWrap: 'wrap' }}
+                onSubmit={handleBedsideObsSubmit}
+              >
+                <label htmlFor="bedside-observation-input" className="visually-hidden">
+                  Describe what you notice in the patient photo
+                </label>
+                <div className="input-with-mic" style={{ flex: '1 1 200px' }}>
+                  <input
+                    id="bedside-observation-input"
+                    type="text"
+                    className="text-input"
+                    placeholder="Describe what you notice in the patient photo…"
+                    value={bedsideObsInput}
+                    onChange={(e) => setBedsideObsInput(e.target.value)}
+                  />
+                  <DictationMicButton
+                    value={bedsideObsInput}
+                    onChange={setBedsideObsInput}
+                    ariaLabel="Dictate bedside observation"
+                    compact
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="btn btn--sm btn--primary"
+                  disabled={!bedsideObsInput.trim()}
+                >
+                  <Check size={12} aria-hidden="true" />
+                  <span>Log Observation</span>
+                </button>
+              </form>
 
               <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center', flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className="record-action-btn"
-                  style={{ flex: '1 1 200px', minBlockSize: '33px' }}
-                  disabled={spottedCues.length === 0}
-                  onClick={onRecordBedsideCues}
-                >
-                  <Check size={14} aria-hidden="true" />
-                  <span>
-                    {spottedCues.length === 0
-                      ? 'Tap visual clues to log to Case Notes'
-                      : `Record ${spottedCues.length} Clue${spottedCues.length > 1 ? 's' : ''} to Case Notes`}
-                  </span>
-                </button>
+                {!revealedInterpretations.has('bedside:cues') && (
+                  <button
+                    type="button"
+                    className="btn btn--sm btn--ghost"
+                    onClick={() => {
+                      const summary = caseFile.sensory_media.bedside_cues
+                        .map((c) => `${c.label} (${c.clinical_note})`)
+                        .join('; ');
+                      onRequestInterpretation(
+                        'inspection_general',
+                        'bedside:cues',
+                        'Bedside Observation',
+                        `Take a close look at posture, face, and breathing work: ${summary}. I've opened the guided observation checklist in the Room panel if you'd like to log them directly.`,
+                      );
+                    }}
+                  >
+                    <HelpCircle size={12} aria-hidden="true" />
+                    <span>Ask Dr. Chen what to look for</span>
+                  </button>
+                )}
 
                 <button
                   type="button"
@@ -285,6 +317,42 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   )}
                 </button>
               </div>
+
+              {revealedInterpretations.has('bedside:cues') && (
+                <div style={{ display: 'grid', gap: '0.38rem' }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.32rem', alignItems: 'center' }}>
+                    {caseFile.sensory_media.bedside_cues.map((cue) => {
+                      const active = spottedCues.includes(cue.id);
+                      return (
+                        <button
+                          key={cue.id}
+                          type="button"
+                          className={`btn btn--sm ${active ? 'btn--primary' : ''}`}
+                          aria-pressed={active}
+                          onClick={() => onToggleCue(cue.id)}
+                        >
+                          {active && <Check size={11} aria-hidden="true" />}
+                          <span>{cue.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    className="record-action-btn"
+                    style={{ minBlockSize: '33px' }}
+                    disabled={spottedCues.length === 0}
+                    onClick={onRecordBedsideCues}
+                  >
+                    <Check size={14} aria-hidden="true" />
+                    <span>
+                      {spottedCues.length === 0
+                        ? 'Select guided hints above to log to Case Notes'
+                        : `Record ${spottedCues.length} Hint${spottedCues.length > 1 ? 's' : ''} to Case Notes`}
+                    </span>
+                  </button>
+                </div>
+              )}
 
               {extraCheckOpen && (
                 <div className="box" style={{ padding: '0.52rem 0.65rem', borderStyle: 'dashed' }}>
@@ -303,18 +371,26 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       </button>
                     ))}
                   </div>
-                  <form style={{ display: 'flex', gap: '0.35rem' }} onSubmit={handleWildGooseSubmit}>
+                  <form style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }} onSubmit={handleWildGooseSubmit}>
                     <label htmlFor="bedside-extra-check" className="visually-hidden">
                       Inspect another area
                     </label>
-                    <input
-                      id="bedside-extra-check"
-                      type="text"
-                      className="text-input"
-                      placeholder="Custom check (e.g., skin rash, neck nodes)…"
-                      value={wildGooseInput}
-                      onChange={(e) => setWildGooseInput(e.target.value)}
-                    />
+                    <div className="input-with-mic">
+                      <input
+                        id="bedside-extra-check"
+                        type="text"
+                        className="text-input"
+                        placeholder="Custom check (e.g., skin rash, neck nodes)…"
+                        value={wildGooseInput}
+                        onChange={(e) => setWildGooseInput(e.target.value)}
+                      />
+                      <DictationMicButton
+                        value={wildGooseInput}
+                        onChange={setWildGooseInput}
+                        ariaLabel="Dictate custom area to inspect"
+                        compact
+                      />
+                    </div>
                     <button type="submit" className="btn btn--sm">
                       <Search size={12} aria-hidden="true" />
                       <span>1m</span>

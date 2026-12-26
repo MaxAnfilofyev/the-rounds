@@ -17,6 +17,7 @@ import type {
 } from '../types/rounds';
 import type { ScaffoldingProfile } from '../lib/scaffolding';
 import { LeafSprig } from './BotanicalVisuals';
+import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 import type { VisiblePatientIdentity } from './TopLedgerStrip';
 
@@ -287,16 +288,24 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           {addingNote ? (
             <form
               onSubmit={handleAddStoryNote}
-              style={{ display: 'flex', gap: '0.35rem', marginBlockStart: '0.4rem' }}
+              style={{ display: 'flex', gap: '0.35rem', alignItems: 'center', marginBlockStart: '0.4rem' }}
             >
-              <input
-                type="text"
-                className="text-input"
-                placeholder="Write a symptom or history note in your own words…"
-                value={customClue}
-                onChange={(e) => setCustomClue(e.target.value)}
-                autoFocus
-              />
+              <div className="input-with-mic">
+                <input
+                  type="text"
+                  className="text-input"
+                  placeholder="Write a symptom or history note in your own words…"
+                  value={customClue}
+                  onChange={(e) => setCustomClue(e.target.value)}
+                  autoFocus
+                />
+                <DictationMicButton
+                  value={customClue}
+                  onChange={setCustomClue}
+                  ariaLabel="Dictate symptom or history note"
+                  compact
+                />
+              </div>
               <button type="submit" className="btn btn--sm btn--primary">
                 Add
               </button>
@@ -435,18 +444,26 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
 
           {/* Free-Form Hypothesis + How to Test / Rule Out Form */}
           <form onSubmit={handleAddPossibility} className="freeform-possibility-form">
-            <div style={{ display: 'flex', gap: '0.35rem' }}>
+            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
               <label htmlFor="possibility-freeform-input" className="visually-hidden">
                 Write a competing possibility
               </label>
-              <input
-                id="possibility-freeform-input"
-                type="text"
-                className="text-input"
-                placeholder="Write a possibility (e.g., middle ear infection)…"
-                value={possibilityInput}
-                onChange={(e) => setPossibilityInput(e.target.value)}
-              />
+              <div className="input-with-mic">
+                <input
+                  id="possibility-freeform-input"
+                  type="text"
+                  className="text-input"
+                  placeholder="Write a possibility (e.g., middle ear infection)…"
+                  value={possibilityInput}
+                  onChange={(e) => setPossibilityInput(e.target.value)}
+                />
+                <DictationMicButton
+                  value={possibilityInput}
+                  onChange={setPossibilityInput}
+                  ariaLabel="Dictate competing possibility"
+                  compact
+                />
+              </div>
               <button
                 type="submit"
                 className="btn btn--sm btn--primary"
@@ -459,15 +476,23 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
             <label htmlFor="possibility-test-input" className="visually-hidden">
               How will you test or rule out this possibility?
             </label>
-            <input
-              id="possibility-test-input"
-              type="text"
-              className="text-input"
-              style={{ fontSize: '0.76rem' }}
-              placeholder="How will I test or rule this out? (optional)"
-              value={howToTestInput}
-              onChange={(e) => setHowToTestInput(e.target.value)}
-            />
+            <div className="input-with-mic">
+              <input
+                id="possibility-test-input"
+                type="text"
+                className="text-input"
+                style={{ fontSize: '0.76rem' }}
+                placeholder="How will I test or rule this out? (optional)"
+                value={howToTestInput}
+                onChange={(e) => setHowToTestInput(e.target.value)}
+              />
+              <DictationMicButton
+                value={howToTestInput}
+                onChange={setHowToTestInput}
+                ariaLabel="Dictate how to test or rule out"
+                compact
+              />
+            </div>
           </form>
 
           {/* Tier 1 ('guided') Starter Idea Chips — Fade away in Tier 2 & disappear in Tier 3 */}
@@ -637,15 +662,23 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                   </div>
 
                   {rulingOutId === diff.id && (
-                    <div style={{ display: 'flex', gap: '0.3rem', marginBlockStart: '0.35rem' }}>
-                      <input
-                        type="text"
-                        className="text-input"
-                        placeholder="Why is this ruled out?"
-                        value={ruleOutDraft}
-                        onChange={(e) => setRuleOutDraft(e.target.value)}
-                        autoFocus
-                      />
+                    <div style={{ display: 'flex', gap: '0.3rem', alignItems: 'center', marginBlockStart: '0.35rem' }}>
+                      <div className="input-with-mic">
+                        <input
+                          type="text"
+                          className="text-input"
+                          placeholder="Why is this ruled out?"
+                          value={ruleOutDraft}
+                          onChange={(e) => setRuleOutDraft(e.target.value)}
+                          autoFocus
+                        />
+                        <DictationMicButton
+                          value={ruleOutDraft}
+                          onChange={setRuleOutDraft}
+                          ariaLabel="Dictate rule-out reason"
+                          compact
+                        />
+                      </div>
                       <button
                         type="button"
                         className="btn btn--sm btn--ochre"

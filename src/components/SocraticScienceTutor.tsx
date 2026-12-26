@@ -13,6 +13,7 @@ import {
   type ScienceTutorMessage,
 } from '../lib/scienceTutorEngine';
 import { CharacterPortrait } from './BotanicalVisuals';
+import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 
 interface SocraticScienceTutorProps {
@@ -205,14 +206,22 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         <label htmlFor="science-tutor-input" className="visually-hidden">
           Ask Dr. Noor a science question or share your intuition
         </label>
-        <input
-          id="science-tutor-input"
-          type="text"
-          className="composer-input"
-          placeholder="Ask 'Why does…?' or share your own explanation…"
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-        />
+        <div className="input-with-mic" style={{ flex: '1 1 0' }}>
+          <input
+            id="science-tutor-input"
+            type="text"
+            className="composer-input"
+            placeholder="Ask 'Why does…?' or share your own explanation…"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+          />
+          <DictationMicButton
+            value={draft}
+            onChange={setDraft}
+            ariaLabel="Dictate science question"
+            compact
+          />
+        </div>
         <button type="submit" className="btn btn--primary btn--sm" disabled={!draft.trim()}>
           <Send size={13} aria-hidden="true" />
           <span>Ask</span>

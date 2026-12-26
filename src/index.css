@@ -3382,6 +3382,40 @@ body {
   border-radius: 50%;
 }
 
+.mic-dictate-btn--compact {
+  min-inline-size: 28px;
+  min-block-size: 28px;
+}
+
+.input-with-mic {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.input-with-mic > input,
+.input-with-mic > .text-input,
+.input-with-mic > .composer-input {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.textarea-with-mic {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.textarea-with-mic > textarea,
+.textarea-with-mic > .text-area {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
 .mic-dictate-btn--listening {
   border-color: var(--ochre);
   background: var(--ochre-soft);
@@ -3414,6 +3448,11 @@ body {
   .mic-dictate-btn {
     min-inline-size: 44px;
     min-block-size: 44px;
+  }
+
+  .mic-dictate-btn--compact {
+    min-inline-size: 38px;
+    min-block-size: 38px;
   }
 }
 

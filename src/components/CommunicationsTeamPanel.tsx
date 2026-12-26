@@ -24,6 +24,7 @@ import {
   LeafSprig,
   type PortraitId,
 } from './BotanicalVisuals';
+import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 import type { UiStageTier } from './TopLedgerStrip';
 
@@ -481,18 +482,30 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           </button>
         </div>
 
-        <input
-          type="text"
-          className="text-input"
-          placeholder="Formulate a concise note for Patient's Story…"
-          value={activeCapture.draftText}
-          onChange={(e) =>
-            setActiveCapture((prev) =>
-              prev ? { ...prev, draftText: e.target.value } : null,
-            )
-          }
-          autoFocus
-        />
+        <div className="input-with-mic">
+          <input
+            type="text"
+            className="text-input"
+            placeholder="Formulate a concise note for Patient's Story…"
+            value={activeCapture.draftText}
+            onChange={(e) =>
+              setActiveCapture((prev) =>
+                prev ? { ...prev, draftText: e.target.value } : null,
+              )
+            }
+            autoFocus
+          />
+          <DictationMicButton
+            value={activeCapture.draftText}
+            onChange={(nextText) =>
+              setActiveCapture((prev) =>
+                prev ? { ...prev, draftText: nextText } : null,
+              )
+            }
+            ariaLabel="Dictate concise case note"
+            compact
+          />
+        </div>
 
         <div className="note-capture-actions">
           {scaffolding.noteTakingMode === 'guided' &&
@@ -698,15 +711,23 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               onSelectTerm={onSelectTerm}
             />
           </label>
-          <textarea
-            id="inline-rationale-input"
-            className="text-area"
-            style={{ minBlockSize: '50px' }}
-            placeholder="Plain English passes! Link this check to the patient right now…"
-            value={rationaleDraft}
-            onChange={(e) => setRationaleDraft(e.target.value)}
-            autoFocus
-          />
+          <div className="textarea-with-mic">
+            <textarea
+              id="inline-rationale-input"
+              className="text-area"
+              style={{ minBlockSize: '50px' }}
+              placeholder="Plain English passes! Link this check to the patient right now…"
+              value={rationaleDraft}
+              onChange={(e) => setRationaleDraft(e.target.value)}
+              autoFocus
+            />
+            <DictationMicButton
+              value={rationaleDraft}
+              onChange={setRationaleDraft}
+              ariaLabel="Dictate exam rationale"
+              compact
+            />
+          </div>
           {rationaleError && (
             <p
               role="alert"
