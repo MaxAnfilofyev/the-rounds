@@ -8,6 +8,7 @@ import type {
   GlossaryTerm,
   OrderSetDefinition,
   PlayerState,
+  ScaffoldingOverride,
   SoapDraft,
   ToolMasteryGate,
 } from './types/rounds';
@@ -17,10 +18,13 @@ import {
   loadPlayerState,
   logGlossaryTerm,
   recordCompletedCase,
+  recordConceptsBatch,
   recordSkillPractice,
   resetPlayerState,
+  setScaffoldingOverride,
   togglePinnedQuickTool,
 } from './lib/playerState';
+import type { CaseDirectorRecommendation } from './lib/caseDirector';
 import { computeScaffoldingProfile } from './lib/scaffolding';
 import {
   evaluateToolRationale,
@@ -192,9 +196,10 @@ export function App() {
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
   const [drawerState, setDrawerState] = useState<{
     open: boolean;
-    tab: 'skills' | 'glossary';
+    tab: 'skills' | 'roots' | 'glossary';
   }>({ open: false, tab: 'skills' });
   const [debriefOpen, setDebriefOpen] = useState(false);
+  const [expandDeepDiveOnOpen, setExpandDeepDiveOnOpen] = useState(false);
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
 
@@ -347,13 +352,28 @@ export function App() {
         ]);
         setRecordedNoteIds((prev) => new Set(prev).add(gate.tool_id));
 
-        setPlayerState((prev) =>
-          recordSkillPractice(prev, gate.tool_id, {
+        setPlayerState((prev) => {
+          let next = recordSkillPractice(prev, gate.tool_id, {
             passedRationale: options.passedRationale,
             matchedTerms: options.matchedTerms,
             thresholdCases: gate.mastery_threshold_cases,
-          }),
-        );
+          });
+          const toolConceptMap: Record<string, string[]> = {
+            otoscope: ['tympanic_landmarks', 'eustachian_drainage'],
+            vitals_temp: ['immune_pyrexia', 'antipyretic_masking'],
+            vitals_bp: ['beta_lactam_pharmacology'],
+            stethoscope: ['acoustic_impedance'],
+          };
+          const linkedConcepts = toolConceptMap[gate.tool_id];
+          if (linkedConcepts) {
+            next = recordConceptsBatch(
+              next,
+              linkedConcepts,
+              options.matchedTerms.length > 0 ? 'applied' : 'intuition',
+            );
+          }
+          return next;
+        });
       }
 
       appendToThread(
@@ -797,6 +817,25 @@ export function App() {
       });
     }
 
+    if (CASE_FILE.optional_deep_dive?.concept_ids?.length) {
+      updated = recordConceptsBatch(
+        updated,
+        CASE_FILE.optional_deep_dive.concept_ids,
+        'intuition',
+      );
+    }
+
+    const choseTargetedPlan =
+      soapDraft.selectedRxIds.includes('rx_amoxicillin') ||
+      soapDraft.selectedRxIds.includes('rx_watchful_safety');
+    if (diagnosisMatched && choseTargetedPlan && !soapDraft.selectedRxIds.includes('rx_ear_drops')) {
+      updated = recordConceptsBatch(
+        updated,
+        ['eustachian_drainage', 'beta_lactam_pharmacology'],
+        'applied',
+      );
+    }
+
     updated = recordCompletedCase(updated, {
       case_id: CASE_FILE.case_id,
       completed_at: new Date().toISOString(),
@@ -805,7 +844,54 @@ export function App() {
       minutes_used: minutesUsed,
     });
     setPlayerState(updated);
+    setExpandDeepDiveOnOpen(false);
     setDebriefOpen(true);
+  };
+
+  const handleExploreConcepts = (conceptIds: string[]) => {
+    setPlayerState((prev) => recordConceptsBatch(prev, conceptIds, 'deep_dive'));
+  };
+
+  const handleChangeScaffoldingOverride = (override: ScaffoldingOverride) => {
+    setPlayerState((prev) => setScaffoldingOverride(prev, override));
+  };
+
+  const handleOpenScienceLab = () => {
+    setDrawerState((prev) => ({ ...prev, open: false }));
+    setExpandDeepDiveOnOpen(true);
+    setDebriefOpen(true);
+  };
+
+  const handleDirectorAction = (
+    action: CaseDirectorRecommendation['suggestedActionType'],
+  ) => {
+    setDrawerState((prev) => ({ ...prev, open: false }));
+    if (action === 'open_science_lab') {
+      setExpandDeepDiveOnOpen(true);
+      setDebriefOpen(true);
+      return;
+    }
+    if (action === 'replay_consolidate') {
+      handleRestartCase();
+      return;
+    }
+    if (action === 'preview_stage_2') {
+      handleChangeUiStage(2);
+      return;
+    }
+    if (action === 'preview_stage_3') {
+      handleChangeUiStage(3);
+      return;
+    }
+    // resume_refresher -> focus Dr. Chen or Room 2
+    const activeRefresher = Object.entries(playerState.skills).find(([, s]) =>
+      Boolean(s.refresher_reason),
+    );
+    if (activeRefresher) {
+      const [toolId] = activeRefresher;
+      setEquippedToolId(toolId);
+      setActiveLens('focused');
+    }
   };
 
   const handleAttemptFinalize = () => {
@@ -845,6 +931,7 @@ export function App() {
     setMissedCriticalTools([]);
     setBundlesOpen(false);
     setDebriefOpen(false);
+    setExpandDeepDiveOnOpen(false);
   };
 
   const handleSaveAndExit = () => {
@@ -1048,25 +1135,34 @@ export function App() {
         onActivateItem={handleEquipOrRunItem}
       />
 
-      {/* Two-Panel Deterministic Vector SVG Debrief Modal */}
+      {/* Two-Panel Deterministic Vector SVG Debrief + Optional Science Labs Modal */}
       <DebriefModal
         open={debriefOpen}
         caseFile={CASE_FILE}
+        playerState={playerState}
         findings={findings}
         soapDraft={soapDraft}
         minutesUsed={minutesUsed}
         missedCriticalTools={missedCriticalTools}
-        onClose={() => setDebriefOpen(false)}
+        initialExpandDeepDive={expandDeepDiveOnOpen}
+        onClose={() => {
+          setDebriefOpen(false);
+          setExpandDeepDiveOnOpen(false);
+        }}
         onRestartCase={handleRestartCase}
+        onExploreConcepts={handleExploreConcepts}
         onSelectTerm={handleSelectGlossaryTerm}
       />
 
-      {/* Rounds Map / Skill Tree & Pocket Glossary Modal */}
+      {/* Rounds Map (Canopy & Roots) / Case Director / Pacing & Pocket Glossary Modal */}
       <SkillTreeGlossaryModal
         open={drawerState.open}
         initialTab={drawerState.tab}
         playerState={playerState}
         onClose={() => setDrawerState((prev) => ({ ...prev, open: false }))}
+        onChangeScaffoldingOverride={handleChangeScaffoldingOverride}
+        onDirectorAction={handleDirectorAction}
+        onOpenScienceLab={handleOpenScienceLab}
         onSimulateDecay={handleSimulateDecay}
         onResetState={() => {
           setPlayerState(resetPlayerState());

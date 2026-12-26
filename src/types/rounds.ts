@@ -223,11 +223,42 @@ export interface CaseFile {
       nodes: string[];
     };
   };
+  optional_deep_dive?: {
+    title: string;
+    subtitle: string;
+    concept_ids: string[];
+    physics_model?: {
+      concept_id: string;
+      title: string;
+      prompt: string;
+      takeaway: string;
+    };
+    bio_chem_model?: {
+      concept_id: string;
+      title: string;
+      prompt: string;
+      takeaway: string;
+    };
+  };
   debrief_known_vs_untested: {
     known_proved: string[];
     untested_missing_check: string;
   };
   socratic_hints: string[];
+}
+
+export type ConceptDomain = 'anatomy' | 'biology' | 'chemistry' | 'physics';
+
+export type ConceptDepth = 'unseen' | 'intuition' | 'deep_dive' | 'applied';
+
+export type ScaffoldingOverride = 'auto' | 'guided' | 'freeform';
+
+export interface ConceptNodeState {
+  depth: ConceptDepth;
+  last_seen_at: string | null;
+  stability_days: number;
+  deep_dive_explored: boolean;
+  applied_count: number;
 }
 
 export interface SkillNodeState {
@@ -258,6 +289,8 @@ export interface CompletedCaseSummary {
 
 export interface PlayerState {
   skills: Record<string, SkillNodeState>;
+  concepts: Record<string, ConceptNodeState>;
+  scaffolding_override: ScaffoldingOverride;
   pinned_quick_tools: string[];
   custom_order_sets: OrderSetDefinition[];
   pocket_glossary: PocketGlossaryEntry[];

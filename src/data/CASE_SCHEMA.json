@@ -246,6 +246,32 @@
         }
       }
     },
+    "optional_deep_dive": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "concept_ids": { "type": "array", "items": { "type": "string" } },
+        "physics_model": {
+          "type": "object",
+          "properties": {
+            "concept_id": { "type": "string" },
+            "title": { "type": "string" },
+            "prompt": { "type": "string" },
+            "takeaway": { "type": "string" }
+          }
+        },
+        "bio_chem_model": {
+          "type": "object",
+          "properties": {
+            "concept_id": { "type": "string" },
+            "title": { "type": "string" },
+            "prompt": { "type": "string" },
+            "takeaway": { "type": "string" }
+          }
+        }
+      }
+    },
     "debrief_known_vs_untested": {
       "type": "object",
       "properties": {

@@ -1,7 +1,11 @@
 import type {
   CompletedCaseSummary,
+  ConceptDepth,
+  ConceptDomain,
+  ConceptNodeState,
   GlossaryTerm,
   PlayerState,
+  ScaffoldingOverride,
   SkillNodeState,
 } from '../types/rounds';
 
@@ -13,6 +17,89 @@ export interface SkillTreeMetadata {
   layer: 'foundations' | 'integration';
   description: string;
 }
+
+export interface ConceptMetadata {
+  id: string;
+  label: string;
+  domain: ConceptDomain;
+  plainHook: string;
+  deepQuestion: string;
+  linkedCaseId?: string;
+}
+
+export const CONCEPT_DEPTH_RANK: Record<ConceptDepth, number> = {
+  unseen: 0,
+  intuition: 1,
+  deep_dive: 2,
+  applied: 3,
+};
+
+export const CONCEPT_CATALOG: ConceptMetadata[] = [
+  {
+    id: 'eustachian_drainage',
+    label: 'Eustachian Tube & Middle-Ear Chamber',
+    domain: 'anatomy',
+    plainHook: 'How a narrow tube behind the nose equalizes ear pressure—and clogs after a cold.',
+    deepQuestion: 'Why are young children more prone to middle-ear fluid buildup than adults?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'tympanic_landmarks',
+    label: 'Tympanic Membrane & Cone of Light',
+    domain: 'anatomy',
+    plainHook: 'Reading translucency, landmarks, and bulging curves across the eardrum.',
+    deepQuestion: 'Why does trapped effusion erase the crisp triangle of reflected light?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'hydrostatic_ear_pressure',
+    label: 'Hydrostatic Fluid Pressure & Supine Pain',
+    domain: 'physics',
+    plainHook: 'Why lying flat on a pillow makes a fluid-filled middle ear thump louder at 2 a.m.',
+    deepQuestion: 'How do head-tilt gravity vectors and capillary engorgement elevate pressure behind the drum?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'acoustic_impedance',
+    label: 'Acoustic Impedance & Muffled Sound',
+    domain: 'physics',
+    plainHook: 'Why fluid behind the eardrum makes voices sound "under a blanket."',
+    deepQuestion: 'How does liquid stiffen the eardrum and reflect sound waves instead of transmitting them?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'bacterial_vs_viral_cell',
+    label: 'Bacterial Cell Wall vs. Viral Coat',
+    domain: 'biology',
+    plainHook: 'Why antibiotics clear bacterial ear infections yet cannot touch a plain viral cold.',
+    deepQuestion: 'Which structural target exists on bacteria (peptidoglycan) but is absent on viruses?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'immune_pyrexia',
+    label: 'Immune Fever Cascade & Swelling',
+    domain: 'biology',
+    plainHook: 'How chemical messengers reset the brain’s thermostat during infection.',
+    deepQuestion: 'Why does heart rate naturally speed up slightly with every degree of fever?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'beta_lactam_pharmacology',
+    label: 'Amoxicillin Dosing & Membrane Barriers',
+    domain: 'chemistry',
+    plainHook: 'Why oral amoxicillin reaches the middle ear via blood while ear drops stop at an intact drum.',
+    deepQuestion: 'Why must pediatric antibiotics be scaled to body weight in kilograms?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+  {
+    id: 'antipyretic_masking',
+    label: 'Antipyretic Kinetics & Masked Fevers',
+    domain: 'chemistry',
+    plainHook: 'How a 5:00 a.m. ibuprofen dose lowers temperature for hours without curing the cause.',
+    deepQuestion: 'Why does checking medication timing prevent under-estimating infection severity?',
+    linkedCaseId: 'pcp_001_otitis',
+  },
+];
 
 export const SKILL_TREE_CATALOG: SkillTreeMetadata[] = [
   {
@@ -79,13 +166,30 @@ function createDefaultSkill(overrides?: Partial<SkillNodeState>): SkillNodeState
   };
 }
 
+function createDefaultConcept(overrides?: Partial<ConceptNodeState>): ConceptNodeState {
+  return {
+    depth: 'unseen',
+    last_seen_at: null,
+    stability_days: 7,
+    deep_dive_explored: false,
+    applied_count: 0,
+    ...overrides,
+  };
+}
+
 export function createDefaultPlayerState(): PlayerState {
   const skills: Record<string, SkillNodeState> = {};
   for (const meta of SKILL_TREE_CATALOG) {
     skills[meta.id] = createDefaultSkill();
   }
+  const concepts: Record<string, ConceptNodeState> = {};
+  for (const concept of CONCEPT_CATALOG) {
+    concepts[concept.id] = createDefaultConcept();
+  }
   return {
     skills,
+    concepts,
+    scaffolding_override: 'auto',
     pinned_quick_tools: ['vitals_bp', 'vitals_temp', 'otoscope'],
     custom_order_sets: [],
     pocket_glossary: [],
@@ -160,8 +264,29 @@ export function loadPlayerState(): PlayerState {
       }
     }
 
+    const mergedConcepts: Record<string, ConceptNodeState> = { ...fallback.concepts };
+    if (parsed.concepts && typeof parsed.concepts === 'object') {
+      for (const [id, value] of Object.entries(parsed.concepts)) {
+        if (value && typeof value === 'object') {
+          mergedConcepts[id] = {
+            ...createDefaultConcept(),
+            ...value,
+          };
+        }
+      }
+    }
+
+    const validOverride: ScaffoldingOverride =
+      parsed.scaffolding_override === 'guided' ||
+      parsed.scaffolding_override === 'freeform' ||
+      parsed.scaffolding_override === 'auto'
+        ? parsed.scaffolding_override
+        : 'auto';
+
     const hydrated: PlayerState = {
       skills: mergedSkills,
+      concepts: mergedConcepts,
+      scaffolding_override: validOverride,
       pinned_quick_tools: Array.isArray(parsed.pinned_quick_tools)
         ? parsed.pinned_quick_tools
         : fallback.pinned_quick_tools,
@@ -344,6 +469,69 @@ export function recordCompletedCase(
   const nextState: PlayerState = {
     ...state,
     completed_cases: [summary, ...state.completed_cases.slice(0, 19)],
+  };
+  savePlayerState(nextState);
+  return nextState;
+}
+
+export function recordConceptDepth(
+  state: PlayerState,
+  conceptId: string,
+  targetDepth: ConceptDepth,
+): PlayerState {
+  const nowIso = new Date().toISOString();
+  const current = state.concepts[conceptId] ?? createDefaultConcept();
+  const currentRank = CONCEPT_DEPTH_RANK[current.depth];
+  const targetRank = CONCEPT_DEPTH_RANK[targetDepth];
+  const nextDepth: ConceptDepth = targetRank > currentRank ? targetDepth : current.depth;
+
+  const updated: ConceptNodeState = {
+    depth: nextDepth,
+    last_seen_at: nowIso,
+    stability_days:
+      targetDepth === 'applied'
+        ? Math.min(45, Math.round((current.stability_days || 7) * 1.6))
+        : targetDepth === 'deep_dive'
+          ? Math.max(current.stability_days || 7, 14)
+          : Math.max(current.stability_days || 7, 7),
+    deep_dive_explored:
+      current.deep_dive_explored ||
+      targetDepth === 'deep_dive' ||
+      targetDepth === 'applied',
+    applied_count:
+      targetDepth === 'applied' ? current.applied_count + 1 : current.applied_count,
+  };
+
+  const nextState: PlayerState = {
+    ...state,
+    concepts: {
+      ...state.concepts,
+      [conceptId]: updated,
+    },
+  };
+  savePlayerState(nextState);
+  return nextState;
+}
+
+export function recordConceptsBatch(
+  state: PlayerState,
+  conceptIds: string[],
+  targetDepth: ConceptDepth,
+): PlayerState {
+  let next = state;
+  for (const id of conceptIds) {
+    next = recordConceptDepth(next, id, targetDepth);
+  }
+  return next;
+}
+
+export function setScaffoldingOverride(
+  state: PlayerState,
+  override: ScaffoldingOverride,
+): PlayerState {
+  const nextState: PlayerState = {
+    ...state,
+    scaffolding_override: override,
   };
   savePlayerState(nextState);
   return nextState;

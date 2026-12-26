@@ -522,6 +522,30 @@
       ]
     }
   },
+  "optional_deep_dive": {
+    "title": "Zoom Deeper · Behind Leo’s Symptoms",
+    "subtitle": "Completely optional 60-second interactive models connecting Leo’s earache to fluid physics, microbiology, and pharmacology.",
+    "concept_ids": [
+      "eustachian_drainage",
+      "tympanic_landmarks",
+      "hydrostatic_ear_pressure",
+      "bacterial_vs_viral_cell",
+      "beta_lactam_pharmacology",
+      "antipyretic_masking"
+    ],
+    "physics_model": {
+      "concept_id": "hydrostatic_ear_pressure",
+      "title": "Physics Lab · Why Lying Flat Makes the Ear Thump at 2 a.m.",
+      "prompt": "Drag the head-tilt angle from flat on a pillow (0°) to sitting upright (90°), then toggle between Leo’s swollen Eustachian tube and a healthy open tube.",
+      "takeaway": "When the Eustachian tube swells shut after a cold, trapped fluid cannot vent. Lying flat shifts gravity and venous engorgement toward the head, raising hydrostatic pressure against the pain-sensitive eardrum."
+    },
+    "bio_chem_model": {
+      "concept_id": "bacterial_vs_viral_cell",
+      "title": "Bio & Chem Lab · Why Oral Amoxicillin Works (and Ear Drops Don’t)",
+      "prompt": "Switch between bacteria vs. virus and oral amoxicillin vs. topical ear drops to see which barrier stops drops and which cell structure antibiotics actually target.",
+      "takeaway": "Oral amoxicillin reaches the middle ear through mucosal blood vessels and breaks bacterial peptidoglycan cell walls. Viruses lack cell walls, and ear drops cannot cross an intact eardrum."
+    }
+  },
   "debrief_known_vs_untested": {
     "known_proved": [
       "Post-viral timeline (5-day cold → 36h right deep otalgia) gathered via live multi-contact comms",

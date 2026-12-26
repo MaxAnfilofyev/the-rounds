@@ -140,3 +140,20 @@ The guardrail is **how it surfaces**:
 ```
 
 Rule of thumb: **time decay** quietly schedules callbacks; **missed clinical checks** trigger an immediate, 1-question Attending refresher; and **passing that single refresher** restores delegation without re-grinding Level 1.
+
+---
+
+## 9. Depth-Peeling Spiral & Flow-Aware Case Director
+
+### 9.1 Orthogonal Progression: Canopy (Clinical Craft) × Roots (Deeper Science)
+Marina starts in a tactile, play-like bedside room without heavy science prerequisites and peels deeper layers only when curious or ready:
+1. **Layer 1 — Bedside Craft & Play:** Hands-on observation, listening, and building comfort with starter tools.
+2. **Layer 2 — Anatomy & Clinical Patterns:** Comparing healthy baselines to abnormal clues and ranking competing possibilities.
+3. **Layer 3 — Mechanism & Pharmacology:** Explaining *why* a treatment reaches its target while delegating mastered routine checks.
+4. **Layer 4 — First-Principles Science (Bio / Chem / Physics):** Optional 60-second interactive micro-models inside Case Debriefs (e.g., Eustachian hydrostatic pressure vs. head-tilt angle; bacterial peptidoglycan cell wall vs. viral capsid & intact eardrum barrier).
+
+### 9.2 State & Player Agency (`player_state.json`)
+- **`concepts`:** Tracks Anatomy, Physics, Biology, and Chemistry roots across four non-punitive depth stages (`unseen` → `intuition` → `deep_dive` → `applied`) with `last_seen_at` and `stability_days`.
+- **`scaffolding_override`:** Persisted player pacing toggle (`auto` | `guided` | `freeform`) in the Rounds Map so Marina can let Flow auto-fade training wheels, keep hints on, or play full mystery mode at any time.
+- **Flow-Aware Case Director (`src/lib/caseDirector.ts`):** Recommends the next step using strict priority — (1) calm single-skill refresher if decayed/missed, (2) consolidation after a bumpy round, (3) optional Debrief Science Lab invitation after a clean win, (4) advancing along the 5-case Spiral introducing **at most one new cognitive dimension per rotation**.
+

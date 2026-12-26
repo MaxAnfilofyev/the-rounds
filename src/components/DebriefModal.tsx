@@ -4,9 +4,11 @@ import type {
   CaseFile,
   ChartFinding,
   GlossaryTerm,
+  PlayerState,
   SoapDraft,
 } from '../types/rounds';
 import { matchesOtitisMediaFreeform } from '../lib/clinicalEngine';
+import { DebriefDeepDive } from './DebriefDeepDive';
 import { DebriefSvgSchematic } from './DebriefSvgSchematic';
 import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
@@ -14,24 +16,30 @@ import { ModalDialog } from './ModalDialog';
 interface DebriefModalProps {
   open: boolean;
   caseFile: CaseFile;
+  playerState: PlayerState;
   findings: ChartFinding[];
   soapDraft: SoapDraft;
   minutesUsed: number;
   missedCriticalTools: string[];
+  initialExpandDeepDive?: boolean;
   onClose: () => void;
   onRestartCase: () => void;
+  onExploreConcepts: (conceptIds: string[]) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
 
 export const DebriefModal: React.FC<DebriefModalProps> = ({
   open,
   caseFile,
+  playerState,
   findings,
   soapDraft,
   minutesUsed,
   missedCriticalTools,
+  initialExpandDeepDive = false,
   onClose,
   onRestartCase,
+  onExploreConcepts,
   onSelectTerm,
 }) => {
   const leading = soapDraft.differentials.find((d) => d.status === 'active');
@@ -184,6 +192,14 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
           )}
         </section>
       </div>
+
+      {/* Optional Zoom Deeper Interactive Science Labs (Physics + Bio/Chem) */}
+      <DebriefDeepDive
+        caseFile={caseFile}
+        playerState={playerState}
+        defaultOpen={initialExpandDeepDive}
+        onExploreConcepts={onExploreConcepts}
+      />
 
       {/* Tombstone / Ruled-Out Differential Review */}
       <section className="debrief-box" style={{ marginBlockStart: '1rem' }} aria-labelledby="tombstone-review-heading">
