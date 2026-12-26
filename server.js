@@ -219,7 +219,74 @@ app.get('/api/health', (_req, res) => {
   res.json({ ok: true });
 });
 
-// Read user's BYOK AI settings (never returns the raw API key)
+// Resolve effective AI config: user's own BYOK key first, else shared app key (never exposed to non-owners)
+async function resolveEffectiveAiConfig(uid) {
+  const userSnap = await adminDb.doc(`userAiSettings/${uid}`).get();
+  if (userSnap.exists) {
+    const data = userSnap.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline';
+    const apiKey = typeof data.apiKey === 'string' ? data.apiKey.trim() : '';
+    if (provider !== 'offline' && apiKey) {
+      return {
+        provider,
+        model: normalizeModel(provider, data.model),
+        apiKey,
+        keyPreview: typeof data.keyPreview === 'string' ? data.keyPreview : '',
+        updatedAt: data.updatedAt || null,
+        isShared: false,
+      };
+    }
+  }
+
+  const sharedRef = adminDb.doc('appSettings/sharedAiConfig');
+  const sharedSnap = await sharedRef.get();
+  if (sharedSnap.exists) {
+    const data = sharedSnap.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline';
+    const apiKey = typeof data.apiKey === 'string' ? data.apiKey.trim() : '';
+    if (provider !== 'offline' && apiKey) {
+      return {
+        provider,
+        model: normalizeModel(provider, data.model),
+        apiKey,
+        keyPreview: '',
+        updatedAt: data.updatedAt || null,
+        isShared: true,
+      };
+    }
+  }
+
+  // One-time auto-bootstrap from an existing configured owner account so they don't need to re-enter the key
+  const allSnap = await adminDb.collection('userAiSettings').limit(10).get();
+  for (const doc of allSnap.docs) {
+    const data = doc.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline';
+    const apiKey = typeof data.apiKey === 'string' ? data.apiKey.trim() : '';
+    if (provider !== 'offline' && apiKey) {
+      const model = normalizeModel(provider, data.model);
+      const updatedAt = data.updatedAt || new Date().toISOString();
+      await sharedRef.set({
+        ownerId: doc.id,
+        provider,
+        model,
+        apiKey,
+        updatedAt,
+      });
+      return {
+        provider,
+        model,
+        apiKey,
+        keyPreview: '',
+        updatedAt,
+        isShared: true,
+      };
+    }
+  }
+
+  return null;
+}
+
+// Read effective AI settings (never returns the raw API key; hides keyPreview for shared key)
 app.get('/api/admin/ai-config', async (req, res) => {
   const decoded = await verifyCaller(req);
   if (!decoded) {
@@ -227,24 +294,24 @@ app.get('/api/admin/ai-config', async (req, res) => {
   }
 
   try {
-    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
-    if (!snap.exists) {
+    const eff = await resolveEffectiveAiConfig(decoded.uid);
+    if (!eff) {
       return res.json({
         provider: 'offline',
         model: DEFAULT_MODELS.gemini,
         hasApiKey: false,
         keyPreview: '',
         updatedAt: null,
+        isShared: false,
       });
     }
-    const data = snap.data() || {};
-    const provider = ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline';
     return res.json({
-      provider,
-      model: normalizeModel(provider === 'offline' ? 'gemini' : provider, data.model),
-      hasApiKey: Boolean(data.apiKey && String(data.apiKey).trim().length > 0),
-      keyPreview: typeof data.keyPreview === 'string' ? data.keyPreview : '',
-      updatedAt: data.updatedAt || null,
+      provider: eff.provider,
+      model: eff.model,
+      hasApiKey: true,
+      keyPreview: eff.isShared ? '' : eff.keyPreview,
+      updatedAt: eff.updatedAt,
+      isShared: eff.isShared,
     });
   } catch (err) {
     console.error('GET /api/admin/ai-config failed:', err?.message || err);
@@ -297,12 +364,28 @@ app.put('/api/admin/ai-config', async (req, res) => {
       updatedAt,
     });
 
+    // Keep shared app key in sync for the owner (never expose raw key to others)
+    if (provider !== 'offline' && apiKey) {
+      const sharedRef = adminDb.doc('appSettings/sharedAiConfig');
+      const sharedSnap = await sharedRef.get();
+      if (!sharedSnap.exists || sharedSnap.data()?.ownerId === decoded.uid) {
+        await sharedRef.set({
+          ownerId: decoded.uid,
+          provider,
+          model,
+          apiKey,
+          updatedAt,
+        });
+      }
+    }
+
     return res.json({
       provider,
       model,
       hasApiKey: Boolean(apiKey),
       keyPreview,
       updatedAt,
+      isShared: false,
     });
   } catch (err) {
     console.error('PUT /api/admin/ai-config failed:', err?.message || err);
@@ -323,18 +406,11 @@ app.post('/api/chat', async (req, res) => {
   }
 
   try {
-    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
-    if (!snap.exists) {
+    const eff = await resolveEffectiveAiConfig(decoded.uid);
+    if (!eff) {
       return res.json({ mode: 'fallback', reason: 'not_configured' });
     }
-    const cfg = snap.data() || {};
-    const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
-    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
-    const model = normalizeModel(provider, cfg.model);
-
-    if (provider === 'offline' || !apiKey) {
-      return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });
-    }
+    const { provider, model, apiKey } = eff;
 
     const rawHistory = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
     const systemPrompt = buildRoleSystemPrompt(req.body);
@@ -388,18 +464,11 @@ app.post('/api/define-term', async (req, res) => {
   }
 
   try {
-    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
-    if (!snap.exists) {
+    const eff = await resolveEffectiveAiConfig(decoded.uid);
+    if (!eff) {
       return res.json({ mode: 'fallback', reason: 'not_configured' });
     }
-    const cfg = snap.data() || {};
-    const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
-    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
-    const model = normalizeModel(provider, cfg.model);
-
-    if (provider === 'offline' || !apiKey) {
-      return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });
-    }
+    const { provider, model, apiKey } = eff;
 
     const systemPrompt = [
       'You are a calm, clear medical glossary tutor inside a clinical learning game.',
@@ -490,18 +559,11 @@ app.post('/api/science-tutor', async (req, res) => {
   const caseContext = String(req.body?.caseContext || '').trim().slice(0, 600);
 
   try {
-    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
-    if (!snap.exists) {
+    const eff = await resolveEffectiveAiConfig(decoded.uid);
+    if (!eff) {
       return res.json({ mode: 'fallback', reason: 'not_configured' });
     }
-    const cfg = snap.data() || {};
-    const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
-    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
-    const model = normalizeModel(provider, cfg.model);
-
-    if (provider === 'offline' || !apiKey) {
-      return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });
-    }
+    const { provider, model, apiKey } = eff;
 
     const rawHistory = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
     const mappedHistory = rawHistory.map((h) => ({
