@@ -839,6 +839,7 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
             terms={caseFile.glossary_terms}
             scaffolding={scaffolding}
             focusConceptId={focusConceptId}
+            caseContext={`${caseFile.title}: ${caseFile.patient.age}-year-old${caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''}, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${caseFile.soap_ground_truth.diagnosis}. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`}
             onSelectTerm={onSelectTerm}
             onRecordScienceConcepts={(conceptIds, depth) =>
               onExploreConcepts(conceptIds, depth)

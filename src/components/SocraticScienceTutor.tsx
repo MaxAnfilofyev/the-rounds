@@ -6,6 +6,8 @@ import type {
   GlossaryTerm,
 } from '../types/rounds';
 import type { ScaffoldingProfile } from '../lib/scaffolding';
+import { requestAiScienceTutorReply } from '../lib/aiChatClient';
+import { auth } from '../lib/firebase';
 import {
   buildConceptStarterMessage,
   CASE_1_SCIENCE_PROMPTS,
@@ -16,10 +18,18 @@ import { CharacterPortrait } from './BotanicalVisuals';
 import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 
+interface DynamicPromptChip {
+  id: string;
+  label: string;
+  question: string;
+  domain: ConceptDomain;
+}
+
 interface SocraticScienceTutorProps {
   terms: GlossaryTerm[];
   scaffolding: ScaffoldingProfile;
   focusConceptId?: string | null;
+  caseContext?: string;
   onSelectTerm: (term: GlossaryTerm) => void;
   onRecordScienceConcepts: (conceptIds: string[], depth: ConceptDepth) => void;
 }
@@ -36,6 +46,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   terms,
   scaffolding,
   focusConceptId,
+  caseContext,
   onSelectTerm,
   onRecordScienceConcepts,
 }) => {
@@ -44,6 +55,10 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   ]);
   const [activeDomain, setActiveDomain] = useState<'all' | ConceptDomain>('all');
   const [draft, setDraft] = useState('');
+  const [isThinking, setIsThinking] = useState(false);
+  const [dynamicSuggestions, setDynamicSuggestions] = useState<DynamicPromptChip[] | null>(
+    null,
+  );
   const [latestDepthBadge, setLatestDepthBadge] = useState<
     'Intuition' | 'Mechanism' | 'First Principles'
   >('Intuition');
@@ -54,6 +69,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
     if (!focusConceptId) return;
     const starter = buildConceptStarterMessage(focusConceptId);
     setMessages([starter]);
+    setDynamicSuggestions(null);
     setLatestDepthBadge('Intuition');
     if (starter.domain) {
       setActiveDomain(starter.domain);
@@ -64,14 +80,20 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
     if (logRef.current) {
       logRef.current.scrollTop = logRef.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isThinking]);
 
-  const sendScienceMessage = (text: string) => {
+  const sendScienceMessage = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed || isThinking) return;
 
+    const historySnapshot = messages
+      .slice(-10)
+      .map((m) => ({
+        sender: m.sender,
+        text: m.followUpQuestion ? `${m.text}\n${m.followUpQuestion}` : m.text,
+      }));
     const playerTurnCount = messages.filter((m) => m.sender === 'player').length + 1;
-    const reply = generateScienceTutorReply(trimmed, playerTurnCount);
+    const localMeta = generateScienceTutorReply(trimmed, playerTurnCount);
 
     setMessages((prev) => [
       ...prev,
@@ -80,18 +102,79 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         sender: 'player',
         text: trimmed,
       },
-      {
-        id: `sci-t-${Date.now() + 1}`,
-        sender: 'tutor',
-        text: reply.text,
-        domain: reply.domain,
-        depthBadge: reply.depthBadge,
-        followUpQuestion: reply.followUpQuestion,
-      },
     ]);
-    setLatestDepthBadge(reply.depthBadge);
-    onRecordScienceConcepts(reply.conceptIds, reply.recommendedDepth);
     setDraft('');
+    setIsThinking(true);
+
+    try {
+      let usedAi = false;
+      if (auth?.currentUser) {
+        try {
+          const idToken = await auth.currentUser.getIdToken();
+          const aiResp = await requestAiScienceTutorReply({
+            idToken,
+            userMessage: trimmed,
+            history: historySnapshot,
+            activeDomain,
+            focusConceptId,
+            caseContext,
+          });
+          if (aiResp.mode === 'ai' && aiResp.reply) {
+            usedAi = true;
+            const nextDepth = aiResp.depthBadge ?? 'Mechanism';
+            setMessages((prev) => [
+              ...prev,
+              {
+                id: `sci-t-${Date.now() + 1}`,
+                sender: 'tutor',
+                text: aiResp.reply!,
+                domain: aiResp.domain ?? localMeta.domain,
+                depthBadge: nextDepth,
+                followUpQuestion: aiResp.followUpQuestion || undefined,
+              },
+            ]);
+            setLatestDepthBadge(nextDepth);
+            if (Array.isArray(aiResp.suggestions) && aiResp.suggestions.length > 0) {
+              setDynamicSuggestions(
+                aiResp.suggestions.map((s, idx) => ({
+                  id: `dyn-${Date.now()}-${idx}`,
+                  label: s.label,
+                  question: s.question,
+                  domain: s.domain,
+                })),
+              );
+            }
+            const recordedDepth: ConceptDepth =
+              nextDepth === 'First Principles'
+                ? 'deep_dive'
+                : nextDepth === 'Mechanism'
+                  ? 'applied'
+                  : 'intuition';
+            onRecordScienceConcepts(localMeta.conceptIds, recordedDepth);
+          }
+        } catch {
+          // Fall through to local offline mentor below
+        }
+      }
+
+      if (!usedAi) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: `sci-t-${Date.now() + 1}`,
+            sender: 'tutor',
+            text: localMeta.text,
+            domain: localMeta.domain,
+            depthBadge: localMeta.depthBadge,
+            followUpQuestion: localMeta.followUpQuestion,
+          },
+        ]);
+        setLatestDepthBadge(localMeta.depthBadge);
+        onRecordScienceConcepts(localMeta.conceptIds, localMeta.recommendedDepth);
+      }
+    } finally {
+      setIsThinking(false);
+    }
   };
 
   // Respect the player's Guidance Level (Adaptive / Guided / Independent)
@@ -102,8 +185,12 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         ? 2
         : 4;
 
-  const filteredPrompts = CASE_1_SCIENCE_PROMPTS.filter(
+  const basePrompts = dynamicSuggestions ?? CASE_1_SCIENCE_PROMPTS;
+  const domainFiltered = basePrompts.filter(
     (p) => activeDomain === 'all' || p.domain === activeDomain,
+  );
+  const filteredPrompts = (
+    dynamicSuggestions && domainFiltered.length === 0 ? dynamicSuggestions : domainFiltered
   ).slice(0, promptCap);
 
   return (
@@ -177,17 +264,33 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
             )}
           </article>
         ))}
+        {isThinking && (
+          <article className="science-msg science-msg--tutor" role="status" aria-live="polite">
+            <div className="science-msg-meta">
+              <strong>Dr. Noor</strong>
+            </div>
+            <p className="science-msg-text" style={{ fontStyle: 'italic', color: 'var(--ink-subtle)' }}>
+              Thinking through your question…
+            </p>
+          </article>
+        )}
       </div>
 
       {/* Adaptive Curiosity Prompt Chips */}
       {filteredPrompts.length > 0 && (
-        <div className="science-prompts-row" aria-label="Curiosity starter questions">
+        <div
+          className="science-prompts-row"
+          aria-label={dynamicSuggestions ? 'Follow-up questions' : 'Curiosity starter questions'}
+        >
           {filteredPrompts.map((prompt) => (
             <button
               key={prompt.id}
               type="button"
               className="science-prompt-chip"
-              onClick={() => sendScienceMessage(prompt.question)}
+              disabled={isThinking}
+              onClick={() => {
+                void sendScienceMessage(prompt.question);
+              }}
             >
               {prompt.label}
             </button>
@@ -200,7 +303,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         className="science-composer"
         onSubmit={(e) => {
           e.preventDefault();
-          sendScienceMessage(draft);
+          void sendScienceMessage(draft);
         }}
       >
         <label htmlFor="science-tutor-input" className="visually-hidden">
@@ -214,17 +317,23 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
             placeholder="Ask 'Why does…?' or share your own explanation…"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
+            disabled={isThinking}
           />
           <DictationMicButton
             value={draft}
             onChange={setDraft}
             ariaLabel="Dictate science question"
+            disabled={isThinking}
             compact
           />
         </div>
-        <button type="submit" className="btn btn--primary btn--sm" disabled={!draft.trim()}>
+        <button
+          type="submit"
+          className="btn btn--primary btn--sm"
+          disabled={isThinking || !draft.trim()}
+        >
           <Send size={13} aria-hidden="true" />
-          <span>Ask</span>
+          <span>{isThinking ? 'Thinking…' : 'Ask'}</span>
         </button>
       </form>
     </div>

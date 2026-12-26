@@ -164,3 +164,66 @@ export async function requestAiTermDefinition(params: {
     window.clearTimeout(timer);
   }
 }
+
+export type ScienceTutorDomain = 'physics' | 'biology' | 'chemistry' | 'anatomy';
+export type ScienceTutorDepthBadge = 'Intuition' | 'Mechanism' | 'First Principles';
+
+export interface AiScienceTutorSuggestion {
+  label: string;
+  question: string;
+  domain: ScienceTutorDomain;
+}
+
+export interface AiScienceTutorRequestParams {
+  idToken: string;
+  userMessage: string;
+  history: { sender: 'player' | 'tutor'; text: string }[];
+  activeDomain: 'all' | ScienceTutorDomain;
+  focusConceptId?: string | null;
+  caseContext?: string;
+}
+
+export interface AiScienceTutorResponse {
+  mode: 'ai' | 'fallback';
+  reply?: string;
+  followUpQuestion?: string;
+  domain?: ScienceTutorDomain;
+  depthBadge?: ScienceTutorDepthBadge;
+  suggestions?: AiScienceTutorSuggestion[];
+  provider?: string;
+  model?: string;
+  reason?: string;
+}
+
+export async function requestAiScienceTutorReply(
+  params: AiScienceTutorRequestParams,
+): Promise<AiScienceTutorResponse> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), 16000);
+  try {
+    const resp = await fetch('/api/science-tutor', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${params.idToken}`,
+      },
+      body: JSON.stringify({
+        userMessage: params.userMessage,
+        history: params.history,
+        activeDomain: params.activeDomain,
+        focusConceptId: params.focusConceptId ?? '',
+        caseContext: params.caseContext ?? '',
+      }),
+      signal: controller.signal,
+    });
+    if (!resp.ok) {
+      return { mode: 'fallback', reason: `http_${resp.status}` };
+    }
+    return (await resp.json()) as AiScienceTutorResponse;
+  } catch {
+    return { mode: 'fallback', reason: 'network_error' };
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+

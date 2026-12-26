@@ -138,7 +138,7 @@ function buildRoleSystemPrompt(payload) {
   return lines.join('\n');
 }
 
-async function callGemini({ apiKey, model, systemPrompt, history, userMessage, signal }) {
+async function callGemini({ apiKey, model, systemPrompt, history, userMessage, signal, maxTokens = 220 }) {
   const safeModel = encodeURIComponent(model || DEFAULT_MODELS.gemini);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
 
@@ -159,7 +159,7 @@ async function callGemini({ apiKey, model, systemPrompt, history, userMessage, s
       contents,
       generationConfig: {
         temperature: 0.55,
-        maxOutputTokens: 220,
+        maxOutputTokens: maxTokens,
       },
     }),
     signal,
@@ -177,7 +177,7 @@ async function callGemini({ apiKey, model, systemPrompt, history, userMessage, s
   return reply.replace(/\*\*/g, '');
 }
 
-async function callOpenAI({ apiKey, model, systemPrompt, history, userMessage, signal }) {
+async function callOpenAI({ apiKey, model, systemPrompt, history, userMessage, signal, maxTokens = 220 }) {
   const messages = [{ role: 'system', content: systemPrompt }];
   for (const h of history) {
     const role = h.sender === 'player' ? 'user' : 'assistant';
@@ -197,7 +197,7 @@ async function callOpenAI({ apiKey, model, systemPrompt, history, userMessage, s
       model: model || DEFAULT_MODELS.openai,
       messages,
       temperature: 0.55,
-      max_tokens: 220,
+      max_tokens: maxTokens,
     }),
     signal,
   });
@@ -465,6 +465,175 @@ app.post('/api/define-term', async (req, res) => {
     }
   } catch (err) {
     console.warn('POST /api/define-term falling back:', err?.message || err);
+    return res.json({ mode: 'fallback', reason: 'provider_error' });
+  }
+});
+
+// Live Socratic Science Tutor (Dr. Noor) with dynamic follow-up suggestions
+const SCIENCE_DOMAINS = new Set(['physics', 'biology', 'chemistry', 'anatomy']);
+const SCIENCE_DEPTHS = new Set(['Intuition', 'Mechanism', 'First Principles']);
+
+app.post('/api/science-tutor', async (req, res) => {
+  const decoded = await verifyCaller(req);
+  if (!decoded) {
+    return res.json({ mode: 'fallback', reason: 'unauthenticated' });
+  }
+
+  const userMessage = String(req.body?.userMessage || '').trim().slice(0, 1200);
+  if (!userMessage) {
+    return res.status(400).json({ mode: 'fallback', reason: 'empty_message' });
+  }
+
+  const activeDomainRaw = String(req.body?.activeDomain || 'all').toLowerCase();
+  const activeDomain = SCIENCE_DOMAINS.has(activeDomainRaw) ? activeDomainRaw : 'all';
+  const focusConceptId = String(req.body?.focusConceptId || '').trim().slice(0, 80);
+  const caseContext = String(req.body?.caseContext || '').trim().slice(0, 600);
+
+  try {
+    const snap = await adminDb.doc(`userAiSettings/${decoded.uid}`).get();
+    if (!snap.exists) {
+      return res.json({ mode: 'fallback', reason: 'not_configured' });
+    }
+    const cfg = snap.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
+    const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
+    const model = normalizeModel(provider, cfg.model);
+
+    if (provider === 'offline' || !apiKey) {
+      return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });
+    }
+
+    const rawHistory = Array.isArray(req.body?.history) ? req.body.history.slice(-10) : [];
+    const mappedHistory = rawHistory.map((h) => ({
+      sender: h?.sender === 'player' ? 'player' : 'contact',
+      text: String(h?.text || '').slice(0, 800),
+    }));
+
+    const systemPrompt = [
+      'You are Dr. Noor Al-Mansoor, PhD — a calm, warm, encouraging Socratic science mentor inside a clinical learning simulation ("The Rounds").',
+      'Your disciplines are physics, biology, chemistry, and anatomy.',
+      caseContext
+        ? `Current case context: ${caseContext}`
+        : 'Current case context: Pediatric acute otitis media (7yo Leo, fever 38.6 °C / 101.5 °F, bulging erythematous right tympanic membrane with amber fluid, recent ibuprofen, amoxicillin vs watchful waiting).',
+      focusConceptId ? `Focused science concept: ${focusConceptId}` : '',
+      activeDomain !== 'all' ? `Learner currently filtered to the ${activeDomain} lens—weave that lens in when natural.` : '',
+      '',
+      'STRICT RULES:',
+      '- Directly respond to what the learner actually wrote or asked. Never ignore their question or give a generic canned answer.',
+      '- Build on their intuition, gently clarify any misconception, and explain the underlying mechanism clearly in 2 to 4 concise plain-English sentences (no markdown bold/asterisks).',
+      '- End with ONE tailored Socratic follow-up question that deepens their reasoning.',
+      '- Generate 2 or 3 context-aware follow-up suggestion chips that naturally grow out of THIS exact exchange.',
+      '- Reply strictly with a single JSON object (no markdown fences, no extra text outside JSON):',
+      '{"reply":"2-4 concise plain-English sentences directly answering what the learner said.","followUpQuestion":"One tailored Socratic next question.","domain":"physics|biology|chemistry|anatomy","depthBadge":"Intuition|Mechanism|First Principles","suggestions":[{"label":"Short 3-6 word label","question":"Full natural question the learner could ask next","domain":"physics|biology|chemistry|anatomy"}]}',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    try {
+      const raw =
+        provider === 'gemini'
+          ? await callGemini({
+              apiKey,
+              model,
+              systemPrompt,
+              history: mappedHistory,
+              userMessage,
+              signal: controller.signal,
+              maxTokens: 650,
+            })
+          : await callOpenAI({
+              apiKey,
+              model,
+              systemPrompt,
+              history: mappedHistory,
+              userMessage,
+              signal: controller.signal,
+              maxTokens: 650,
+            });
+
+      const stripped = raw
+        .trim()
+        .replace(/^```(?:json)?\s*/i, '')
+        .replace(/\s*```$/, '')
+        .trim();
+      const firstBrace = stripped.indexOf('{');
+      const lastBrace = stripped.lastIndexOf('}');
+      const jsonCandidate =
+        firstBrace !== -1 && lastBrace > firstBrace
+          ? stripped.slice(firstBrace, lastBrace + 1)
+          : stripped;
+
+      let parsed = null;
+      try {
+        parsed = JSON.parse(jsonCandidate);
+      } catch {
+        // Fallback: return raw text as reply without losing the model's actual answer
+        return res.json({
+          mode: 'ai',
+          provider,
+          model,
+          reply: stripped.slice(0, 900),
+          followUpQuestion: '',
+          domain: activeDomain !== 'all' ? activeDomain : 'biology',
+          depthBadge: 'Mechanism',
+          suggestions: [],
+        });
+      }
+
+      const reply = typeof parsed?.reply === 'string' ? parsed.reply.trim() : '';
+      if (!reply) {
+        return res.json({ mode: 'fallback', reason: 'empty_reply' });
+      }
+
+      const followUpQuestion =
+        typeof parsed?.followUpQuestion === 'string' ? parsed.followUpQuestion.trim().slice(0, 320) : '';
+      const rawDomain = typeof parsed?.domain === 'string' ? parsed.domain.toLowerCase() : '';
+      const domain = SCIENCE_DOMAINS.has(rawDomain)
+        ? rawDomain
+        : activeDomain !== 'all'
+          ? activeDomain
+          : 'biology';
+      const rawDepth = typeof parsed?.depthBadge === 'string' ? parsed.depthBadge.trim() : '';
+      const depthBadge = SCIENCE_DEPTHS.has(rawDepth) ? rawDepth : 'Mechanism';
+
+      const suggestions = Array.isArray(parsed?.suggestions)
+        ? parsed.suggestions
+            .filter(
+              (s) =>
+                s &&
+                typeof s.label === 'string' &&
+                s.label.trim() &&
+                typeof s.question === 'string' &&
+                s.question.trim(),
+            )
+            .slice(0, 3)
+            .map((s) => {
+              const sd = typeof s.domain === 'string' ? s.domain.toLowerCase() : '';
+              return {
+                label: s.label.trim().slice(0, 60),
+                question: s.question.trim().slice(0, 260),
+                domain: SCIENCE_DOMAINS.has(sd) ? sd : domain,
+              };
+            })
+        : [];
+
+      return res.json({
+        mode: 'ai',
+        provider,
+        model,
+        reply: reply.slice(0, 1200),
+        followUpQuestion,
+        domain,
+        depthBadge,
+        suggestions,
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  } catch (err) {
+    console.warn('POST /api/science-tutor falling back:', err?.message || err);
     return res.json({ mode: 'fallback', reason: 'provider_error' });
   }
 });
