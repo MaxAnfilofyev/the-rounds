@@ -1,32 +1,25 @@
-# React + TypeScript + Vite
+# The Rounds
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+*From bedside observation to clinical judgment.*
 
-Currently, two official plugins are available:
+A Calm Botanical Print-Journal clinical bedside simulation built with React, TypeScript, and Vite.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Implemented in v0.1
 
-## React Compiler
+- **Case #1 (`pcp_001_otitis`) in `fresh_intake` mode**: Blank 6-vital sheet, unlabelled bedside patient illustration, unlabelled Left vs. Right otoscope overlays, Web Audio auscultation with normal baseline toggle, and open-ended wild goose chase checks against a soft 20-minute visit budget.
+- **Multi-Contact `Comms & People` Tab**: Live `in_person` chat (Leo Alvarez & Elena Alvarez), async `text_page` clinic pharmacist consult (Samir Patel, PharmD), and off-shift `notes_only` static triage handoff (Chloe Vance, RN).
+- **Decay-Aware `player_state` (`localStorage`)**: Tracks Level 1–3 mastery gates, stability windows, refresher flags, pinned quick tools, and an auto-logged Pocket Glossary of clickable Greek/Latin root terms.
+- **Socratic Attending & Two-Panel SVG Debrief**: Chart-anchored mentor (`Dr. Maya Lin`), SOAP Note with Tombstone ruled-out differentials, non-blocking Second-Opinion Safety Net, and deterministic anti-clipping two-panel physiological SVG debrief.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Local Development
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Cloudflare Pages Deployment
+
+- **Framework preset:** `Vite`
+- **Build command:** `npm run build`
+- **Build output directory:** `dist`
