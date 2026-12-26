@@ -8,6 +8,7 @@ import {
   NotebookPen,
   Send,
   Sparkles,
+  Square,
   X,
 } from 'lucide-react';
 import type {
@@ -17,6 +18,7 @@ import type {
   ToolMasteryGate,
 } from '../types/rounds';
 import type { ScaffoldingProfile } from '../lib/scaffolding';
+import { useSpeechDictation } from '../lib/useSpeechDictation';
 import {
   CharacterPortrait,
   LeafSprig,
@@ -303,11 +305,11 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 }) => {
   const [draft, setDraft] = useState('');
   const [rationaleDraft, setRationaleDraft] = useState('');
-  const [voiceNotice, setVoiceNotice] = useState(false);
   const [teamShelfOpen, setTeamShelfOpen] = useState(false);
   const [activeCapture, setActiveCapture] = useState<ActiveNoteCapture | null>(null);
   const [justLoggedId, setJustLoggedId] = useState<string | null>(null);
   const threadScrollRef = useRef<HTMLDivElement>(null);
+  const dictation = useSpeechDictation();
 
   const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage);
   const activeMember =
@@ -319,9 +321,12 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     if (el) el.scrollTop = el.scrollHeight;
   }, [activeMember.id, messages.length, isPaging]);
 
-  // Clear open capture dock when switching contacts
+  // Clear open capture dock & stop active dictation when switching contacts
   useEffect(() => {
     setActiveCapture(null);
+    dictation.stop();
+    dictation.clearError();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeMember.id]);
 
   const activeRefresherCount = Object.values(playerState.skills).filter((s) =>
@@ -405,6 +410,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 
   const handleSubmitChat = (e: React.FormEvent) => {
     e.preventDefault();
+    dictation.stop();
     const trimmed = draft.trim();
     if (!trimmed || activeMember.availability === 'notes_only' || isPaging) return;
     onSendMessage(activeMember, trimmed);
@@ -549,7 +555,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               aria-label={`Switch to ${member.shortName} (${member.roleLine})`}
               title={`${member.shortName} · ${member.roleLine}`}
               onClick={() => {
-                setVoiceNotice(false);
                 setTeamShelfOpen(false);
                 onSelectCast(member.id);
               }}
@@ -592,7 +597,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 className="cast-shelf-btn"
                 aria-pressed={member.id === activeMember.id}
                 onClick={() => {
-                  setVoiceNotice(false);
                   setTeamShelfOpen(false);
                   onSelectCast(member.id);
                 }}
@@ -943,18 +947,39 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 onChange={(e) => setDraft(e.target.value)}
                 disabled={isPaging}
               />
-              {activeMember.availability === 'in_person' && (
-                <button
-                  type="button"
-                  className="btn btn--sm"
-                  aria-pressed={voiceNotice}
-                  title="Voice channel slot (coming soon)"
-                  onClick={() => setVoiceNotice((prev) => !prev)}
-                >
-                  <Mic size={13} aria-hidden="true" />
-                  <span>Voice</span>
-                </button>
-              )}
+              <button
+                type="button"
+                className={`btn btn--sm mic-dictate-btn${
+                  dictation.isListening ? ' mic-dictate-btn--listening' : ''
+                }`}
+                aria-label={
+                  dictation.isListening
+                    ? 'Stop voice dictation'
+                    : 'Dictate message with microphone'
+                }
+                aria-pressed={dictation.isListening}
+                title={
+                  dictation.isListening
+                    ? 'Stop dictation'
+                    : dictation.isSupported
+                      ? 'Dictate into message box (edit before sending)'
+                      : 'Voice dictation not supported in this browser'
+                }
+                disabled={isPaging}
+                onClick={() => {
+                  if (dictation.isListening) {
+                    dictation.stop();
+                  } else {
+                    dictation.start(draft, (nextText) => setDraft(nextText));
+                  }
+                }}
+              >
+                {dictation.isListening ? (
+                  <Square size={12} fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Mic size={15} aria-hidden="true" />
+                )}
+              </button>
               <button
                 type="submit"
                 className="btn btn--sm btn--primary"
@@ -965,9 +990,14 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               </button>
             </form>
 
-            {voiceNotice && (
-              <div style={{ fontSize: '0.72rem', color: 'var(--ink-muted)' }}>
-                Voice mode slot ready for live audio integration—use text for now.
+            {dictation.isListening && (
+              <div className="dictation-status-line" role="status" aria-live="polite">
+                Listening… speak naturally, then edit or tap Send.
+              </div>
+            )}
+            {!dictation.isListening && dictation.error && (
+              <div className="dictation-error-line" role="alert">
+                {dictation.error}
               </div>
             )}
 

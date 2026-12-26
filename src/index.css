@@ -3369,3 +3369,51 @@ body {
   gap: 0.5rem;
   align-items: center;
 }
+
+/* =====================================================
+   Microphone Speech-to-Text Dictation Button
+   ===================================================== */
+.mic-dictate-btn {
+  flex: 0 0 auto;
+  min-inline-size: 36px;
+  min-block-size: 36px;
+  padding: 0;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.mic-dictate-btn--listening {
+  border-color: var(--ochre);
+  background: var(--ochre-soft);
+  color: var(--ochre);
+  animation: mic-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(160, 79, 36, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(160, 79, 36, 0);
+  }
+}
+
+.dictation-status-line {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--jade);
+}
+
+.dictation-error-line {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--ochre);
+}
+
+@media (max-width: 900px) {
+  .mic-dictate-btn {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+}
+
