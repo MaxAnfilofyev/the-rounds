@@ -23,9 +23,21 @@ const adminDb = getFirestore(adminApp, firebaseConfig.firestoreDatabaseId);
 const ALLOWED_PROVIDERS = new Set(['offline', 'gemini', 'openai']);
 const DEFAULT_MODELS = {
   offline: 'deterministic',
-  gemini: 'gemini-2.5-flash',
+  gemini: 'gemini-3.5-flash-lite',
   openai: 'gpt-4o-mini',
 };
+
+function normalizeModel(provider, rawModel) {
+  const trimmed = typeof rawModel === 'string' ? rawModel.trim() : '';
+  if (!trimmed) return DEFAULT_MODELS[provider] || DEFAULT_MODELS.gemini;
+  if (
+    provider === 'gemini' &&
+    /^gemini-(2\.5|2\.0|1\.5)\b/i.test(trimmed)
+  ) {
+    return DEFAULT_MODELS.gemini;
+  }
+  return trimmed.slice(0, 80);
+}
 
 function maskApiKey(key) {
   if (!key || typeof key !== 'string') return '';
@@ -222,9 +234,10 @@ app.get('/api/admin/ai-config', async (req, res) => {
       });
     }
     const data = snap.data() || {};
+    const provider = ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline';
     return res.json({
-      provider: ALLOWED_PROVIDERS.has(data.provider) ? data.provider : 'offline',
-      model: typeof data.model === 'string' && data.model.trim() ? data.model.trim() : DEFAULT_MODELS.gemini,
+      provider,
+      model: normalizeModel(provider === 'offline' ? 'gemini' : provider, data.model),
       hasApiKey: Boolean(data.apiKey && String(data.apiKey).trim().length > 0),
       keyPreview: typeof data.keyPreview === 'string' ? data.keyPreview : '',
       updatedAt: data.updatedAt || null,
@@ -245,7 +258,7 @@ app.put('/api/admin/ai-config', async (req, res) => {
   const rawProvider = String(req.body?.provider || 'offline').trim().toLowerCase();
   const provider = ALLOWED_PROVIDERS.has(rawProvider) ? rawProvider : 'offline';
   const rawModel = typeof req.body?.model === 'string' ? req.body.model.trim() : '';
-  const model = (rawModel || DEFAULT_MODELS[provider]).slice(0, 80);
+  const model = normalizeModel(provider, rawModel);
   const clearKey = Boolean(req.body?.clearKey);
   const incomingKey =
     typeof req.body?.apiKey === 'string' ? req.body.apiKey.trim().slice(0, 256) : '';
@@ -313,10 +326,7 @@ app.post('/api/chat', async (req, res) => {
     const cfg = snap.data() || {};
     const provider = ALLOWED_PROVIDERS.has(cfg.provider) ? cfg.provider : 'offline';
     const apiKey = typeof cfg.apiKey === 'string' ? cfg.apiKey.trim() : '';
-    const model =
-      typeof cfg.model === 'string' && cfg.model.trim()
-        ? cfg.model.trim()
-        : DEFAULT_MODELS[provider];
+    const model = normalizeModel(provider, cfg.model);
 
     if (provider === 'offline' || !apiKey) {
       return res.json({ mode: 'fallback', reason: 'offline_or_no_key' });

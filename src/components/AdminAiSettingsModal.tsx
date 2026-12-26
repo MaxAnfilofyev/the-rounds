@@ -24,7 +24,7 @@ interface AdminAiSettingsModalProps {
 
 const PROVIDER_MODEL_PRESETS: Record<AiProviderId, string[]> = {
   offline: ['deterministic'],
-  gemini: ['gemini-2.5-flash', 'gemini-2.5-pro'],
+  gemini: ['gemini-3.5-flash-lite', 'gemini-helium', 'gemini-3.1-flash-lite'],
   openai: ['gpt-4o-mini', 'gpt-4.1-mini', 'gpt-4o'],
 };
 
@@ -40,7 +40,7 @@ export const AdminAiSettingsModal: React.FC<AdminAiSettingsModalProps> = ({
   onSaveConfig,
 }) => {
   const [provider, setProvider] = useState<AiProviderId>(aiConfig.provider);
-  const [model, setModel] = useState<string>(aiConfig.model || 'gemini-2.5-flash');
+  const [model, setModel] = useState<string>(aiConfig.model || 'gemini-3.5-flash-lite');
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -51,7 +51,7 @@ export const AdminAiSettingsModal: React.FC<AdminAiSettingsModalProps> = ({
       setModel(
         aiConfig.model ||
           PROVIDER_MODEL_PRESETS[aiConfig.provider][0] ||
-          'gemini-2.5-flash',
+          'gemini-3.5-flash-lite',
       );
       setApiKeyInput('');
       setStatusMessage(null);

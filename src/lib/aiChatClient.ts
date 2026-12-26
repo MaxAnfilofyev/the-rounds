@@ -12,7 +12,7 @@ export interface AiConfigStatus {
 
 export const DEFAULT_AI_CONFIG: AiConfigStatus = {
   provider: 'offline',
-  model: 'gemini-2.5-flash',
+  model: 'gemini-3.5-flash-lite',
   hasApiKey: false,
   keyPreview: '',
   updatedAt: null,
