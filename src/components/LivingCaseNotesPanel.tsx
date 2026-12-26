@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import {
   ArrowUp,
   CheckCircle2,
+  Lightbulb,
   Plus,
   RotateCcw,
   Strikethrough,
@@ -31,26 +32,22 @@ interface LivingCaseNotesPanelProps {
   onSelectTerm: (term: GlossaryTerm) => void;
 }
 
-const PLAIN_POSSIBILITIES = [
+/**
+ * Starter ideas shown ONLY as fading training wheels in Stage 1 ('guided')
+ * or on-demand single hint in Stage 2 ('fading') — completely absent in Stage 3-4 ('freeform').
+ */
+const STARTER_POSSIBILITY_IDEAS = [
   {
-    value: 'Right Acute Otitis Media (AOM)',
-    label: 'Ear Infection (Acute Otitis Media)',
+    label: 'Middle Ear Infection (Acute Otitis Media)',
+    suggestedTest: 'Look at both eardrums with the Ear Scope',
   },
   {
-    value: "Otitis Externa (Swimmer's Ear)",
-    label: "Swimmer's Ear (Otitis Externa)",
+    label: "Swimmer's Ear (Outer Ear Canal)",
+    suggestedTest: 'Check swimming history & press outer ear flap',
   },
   {
-    value: 'Viral URI / Eustachian Tube Dysfunction',
     label: 'Blocked Ear Tube from Recent Cold',
-  },
-  {
-    value: 'Acute Mastoiditis',
-    label: 'Bone Infection Behind Ear (Mastoiditis)',
-  },
-  {
-    value: 'Streptococcal Pharyngitis / Pneumonia',
-    label: 'Strep Throat or Lung Infection',
+    suggestedTest: 'Check if eardrum looks inflamed or just dull',
   },
 ];
 
@@ -67,9 +64,11 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
 }) => {
   const [addingNote, setAddingNote] = useState(false);
   const [customClue, setCustomClue] = useState('');
-  const [selectedPossibility, setSelectedPossibility] = useState(
-    PLAIN_POSSIBILITIES[0].value,
-  );
+
+  // Free-form Competing Possibilities composer state
+  const [possibilityInput, setPossibilityInput] = useState('');
+  const [howToTestInput, setHowToTestInput] = useState('');
+  const [showFadingHint, setShowFadingHint] = useState(false);
   const [rulingOutId, setRulingOutId] = useState<string | null>(null);
   const [ruleOutDraft, setRuleOutDraft] = useState('');
 
@@ -87,9 +86,16 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
     setAddingNote(false);
   };
 
-  const handleAddPossibility = () => {
+  const handleAddPossibility = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = possibilityInput.trim();
+    if (!trimmed) return;
     onChangeSoap((prev) => {
-      if (prev.differentials.some((d) => d.condition === selectedPossibility)) {
+      if (
+        prev.differentials.some(
+          (d) => d.condition.toLowerCase() === trimmed.toLowerCase(),
+        )
+      ) {
         return prev;
       }
       return {
@@ -98,12 +104,15 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           ...prev.differentials,
           {
             id: `diff-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            condition: selectedPossibility,
+            condition: trimmed,
             status: 'active',
+            howToTest: howToTestInput.trim() || undefined,
           },
         ],
       };
     });
+    setPossibilityInput('');
+    setHowToTestInput('');
   };
 
   const promotePossibility = (id: string) => {
@@ -119,7 +128,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
 
   const confirmRuleOut = (id: string) => {
     const reason =
-      ruleOutDraft.trim() || 'Ruled out by clear outer canal & bedside exam.';
+      ruleOutDraft.trim() || 'Ruled out based on bedside exam & history.';
     onChangeSoap((prev) => ({
       ...prev,
       differentials: prev.differentials.map((d) =>
@@ -160,9 +169,6 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
   ).length;
   const readyToFinish = activeCount > 0 && Boolean(soapDraft.planCategory);
 
-  const displayName = (cond: string) =>
-    PLAIN_POSSIBILITIES.find((p) => p.value === cond)?.label ?? cond;
-
   const nonVitalFindings = findings.filter(
     (f) => f.toolId !== 'vitals_temp' && f.toolId !== 'vitals_bp',
   );
@@ -186,7 +192,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
       </div>
 
       <div className="notebook-body">
-        {/* Optional Patient Identity Block — appears whenever any arrival demographic starts unknown */}
+        {/* Optional Patient Identity Block when arrival demographics are unknown */}
         {hasUnknownDemographics && (
           <section className="notes-section" aria-labelledby="notes-id-title">
             <div className="notes-section-head">
@@ -201,7 +207,13 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               <li>
                 <div className="vital-inline-row">
                   <span>• Name</span>
-                  <span className={`vital-inline-val ${patientIdentity.nameKnown ? 'vital-inline-val--normal' : 'vital-inline-val--blank'}`}>
+                  <span
+                    className={`vital-inline-val ${
+                      patientIdentity.nameKnown
+                        ? 'vital-inline-val--normal'
+                        : 'vital-inline-val--blank'
+                    }`}
+                  >
                     {patientIdentity.nameDisplay}
                   </span>
                 </div>
@@ -209,7 +221,13 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               <li>
                 <div className="vital-inline-row">
                   <span>• Age &amp; Sex</span>
-                  <span className={`vital-inline-val ${patientIdentity.ageKnown && patientIdentity.sexKnown ? 'vital-inline-val--normal' : 'vital-inline-val--blank'}`}>
+                  <span
+                    className={`vital-inline-val ${
+                      patientIdentity.ageKnown && patientIdentity.sexKnown
+                        ? 'vital-inline-val--normal'
+                        : 'vital-inline-val--blank'
+                    }`}
+                  >
                     {patientIdentity.ageDisplay} · {patientIdentity.sexDisplay}
                   </span>
                 </div>
@@ -230,7 +248,9 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           <ul className="ruled-list">
             {soapDraft.subjectivePinned.length === 0 ? (
               <li style={{ color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
-                Click [+ Add Clue] in chats or notes to log the story here.
+                {scaffolding.noteTakingMode === 'freeform'
+                  ? 'Formulate key history points in your own words, or highlight text in chat.'
+                  : 'Click a chat bubble or highlight text on the left to add to the story.'}
               </li>
             ) : (
               soapDraft.subjectivePinned.map((clue) => (
@@ -247,7 +267,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                     type="button"
                     className="btn btn--ghost btn--sm"
                     style={{ minBlockSize: '22px', padding: '0 0.25rem' }}
-                    aria-label={`Remove clue: ${clue}`}
+                    aria-label={`Remove note: ${clue}`}
                     onClick={() =>
                       onChangeSoap((prev) => ({
                         ...prev,
@@ -272,7 +292,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               <input
                 type="text"
                 className="text-input"
-                placeholder="Type an observation…"
+                placeholder="Write a symptom or history note in your own words…"
                 value={customClue}
                 onChange={(e) => setCustomClue(e.target.value)}
                 autoFocus
@@ -289,12 +309,12 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               onClick={() => setAddingNote(true)}
             >
               <Plus size={12} aria-hidden="true" />
-              <span>Add Observation</span>
+              <span>Write Note in Your Own Words</span>
             </button>
           )}
         </section>
 
-        {/* 2. CHECKS & FINDINGS — "Check needed" prompts are training wheels that fade out! */}
+        {/* 2. CHECKS & FINDINGS (Fading "Check needed" training wheels) */}
         <section className="notes-section" aria-labelledby="notes-checks-title">
           <div className="notes-section-head">
             <h3 id="notes-checks-title" className="notes-section-title">
@@ -308,7 +328,6 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           </div>
 
           <ul className="ruled-list">
-            {/* Temperature row: always show if measured; show prompt ONLY when full training wheels */}
             {(measuredVitals.temp || scaffolding.vitalPromptMode === 'full') && (
               <li>
                 <div className="vital-inline-row">
@@ -328,7 +347,6 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               </li>
             )}
 
-            {/* HR & RR row */}
             {(measuredVitals.hr || scaffolding.vitalPromptMode === 'full') && (
               <li>
                 <div className="vital-inline-row">
@@ -348,7 +366,6 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               </li>
             )}
 
-            {/* BP & Weight row */}
             {(measuredVitals.bp || scaffolding.vitalPromptMode === 'full') && (
               <li>
                 <div className="vital-inline-row">
@@ -368,7 +385,6 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
               </li>
             )}
 
-            {/* Stage 2 / Minimal training wheels: single subtle reminder only if nothing measured yet */}
             {scaffolding.vitalPromptMode === 'minimal' &&
               (!measuredVitals.temp || !measuredVitals.bp) && (
                 <li style={{ color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
@@ -376,7 +392,6 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                 </li>
               )}
 
-            {/* Stage 3-4 / Zero training wheels: pure blank clinician sheet */}
             {scaffolding.vitalPromptMode === 'none' && !hasAnyCheck && (
               <li style={{ color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
                 No checks recorded yet — decide which vital signs, exams, or labs this patient needs.
@@ -405,43 +420,113 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           </ul>
         </section>
 
-        {/* 3. COMPETING POSSIBILITIES (Ranked Hunches + Struck-Through Ruled-Out Log) */}
+        {/* 3. COMPETING POSSIBILITIES — Free-Form Medical Mystery + Fading Starter Ideas */}
         <section className="notes-section" aria-labelledby="notes-possibilities-title">
           <div className="notes-section-head">
             <h3 id="notes-possibilities-title" className="notes-section-title">
               Competing Possibilities
             </h3>
-            <span className="notes-section-hint">(What could this be?)</span>
+            <span className="notes-section-hint">
+              {scaffolding.possibilitiesMode === 'freeform'
+                ? '(Free-form mystery)'
+                : '(What could this be?)'}
+            </span>
           </div>
 
-          <div style={{ display: 'flex', gap: '0.35rem', marginBlockEnd: '0.45rem' }}>
-            <label htmlFor="possibility-select" className="visually-hidden">
-              Add a competing possibility
+          {/* Free-Form Hypothesis + How to Test / Rule Out Form */}
+          <form onSubmit={handleAddPossibility} className="freeform-possibility-form">
+            <div style={{ display: 'flex', gap: '0.35rem' }}>
+              <label htmlFor="possibility-freeform-input" className="visually-hidden">
+                Write a competing possibility
+              </label>
+              <input
+                id="possibility-freeform-input"
+                type="text"
+                className="text-input"
+                placeholder="Write a possibility (e.g., middle ear infection)…"
+                value={possibilityInput}
+                onChange={(e) => setPossibilityInput(e.target.value)}
+              />
+              <button
+                type="submit"
+                className="btn btn--sm btn--primary"
+                disabled={!possibilityInput.trim()}
+              >
+                Add
+              </button>
+            </div>
+
+            <label htmlFor="possibility-test-input" className="visually-hidden">
+              How will you test or rule out this possibility?
             </label>
-            <select
-              id="possibility-select"
-              className="select-input"
-              value={selectedPossibility}
-              onChange={(e) => setSelectedPossibility(e.target.value)}
-            >
-              {PLAIN_POSSIBILITIES.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              className="btn btn--sm btn--primary"
-              onClick={handleAddPossibility}
-            >
-              Add
-            </button>
-          </div>
+            <input
+              id="possibility-test-input"
+              type="text"
+              className="text-input"
+              style={{ fontSize: '0.76rem' }}
+              placeholder="How will I test or rule this out? (optional)"
+              value={howToTestInput}
+              onChange={(e) => setHowToTestInput(e.target.value)}
+            />
+          </form>
 
+          {/* Tier 1 ('guided') Starter Idea Chips — Fade away in Tier 2 & disappear in Tier 3 */}
+          {scaffolding.possibilitiesMode === 'guided' && (
+            <div className="starter-ideas-bar">
+              <span style={{ fontSize: '0.69rem', color: 'var(--ink-subtle)', fontWeight: 600 }}>
+                Starter ideas:
+              </span>
+              {STARTER_POSSIBILITY_IDEAS.map((idea) => (
+                <button
+                  key={idea.label}
+                  type="button"
+                  className="starter-idea-chip"
+                  onClick={() => {
+                    setPossibilityInput(idea.label);
+                    setHowToTestInput(idea.suggestedTest);
+                  }}
+                >
+                  + {idea.label}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Tier 2 ('fading') Optional Single On-Demand Nudge */}
+          {scaffolding.possibilitiesMode === 'fading' && (
+            <div style={{ marginBlockEnd: '0.45rem' }}>
+              {!showFadingHint ? (
+                <button
+                  type="button"
+                  className="btn btn--ghost btn--sm"
+                  style={{ paddingInline: 0, fontSize: '0.72rem' }}
+                  onClick={() => setShowFadingHint(true)}
+                >
+                  <Lightbulb size={12} aria-hidden="true" />
+                  <span>Need 1 starter idea?</span>
+                </button>
+              ) : (
+                <div className="starter-ideas-bar">
+                  <button
+                    type="button"
+                    className="starter-idea-chip"
+                    onClick={() => {
+                      setPossibilityInput(STARTER_POSSIBILITY_IDEAS[0].label);
+                      setHowToTestInput(STARTER_POSSIBILITY_IDEAS[0].suggestedTest);
+                      setShowFadingHint(false);
+                    }}
+                  >
+                    Idea: Think inner vs. outer ear space (click to draft)
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Ranked Possibilities + Tombstone Ruled-Out Log */}
           {soapDraft.differentials.length === 0 ? (
-            <p style={{ margin: '0.2rem 0 0', fontSize: '0.79rem', color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
-              Add your top 2–3 hunches here; strike through mimics as you rule them out.
+            <p style={{ margin: '0.15rem 0 0', fontSize: '0.78rem', color: 'var(--ink-subtle)', fontStyle: 'italic' }}>
+              List your own hypotheses, how you&apos;ll test them, and strike through mimics as you rule them out.
             </p>
           ) : (
             soapDraft.differentials.map((diff, idx) => {
@@ -463,22 +548,27 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                     <div>
                       {diff.status === 'ruled_out' ? (
                         <>
-                          <span className="tombstone-title">
-                            {displayName(diff.condition)}
-                          </span>
+                          <span className="tombstone-title">{diff.condition}</span>
                           <span className="tombstone-reason">
                             Ruled out: {diff.ruleOutReason}
                           </span>
                         </>
                       ) : (
-                        <span>
-                          <strong>{rank}.</strong> {displayName(diff.condition)}{' '}
-                          {rank === 1 && (
-                            <span className="skill-level-pill skill-level-pill--mastered">
-                              {soapDraft.confidence === 'firm_call' ? 'Firm call' : 'Top hunch'}
-                            </span>
+                        <>
+                          <div>
+                            <strong>{rank}.</strong> {diff.condition}{' '}
+                            {rank === 1 && (
+                              <span className="skill-level-pill skill-level-pill--mastered">
+                                {soapDraft.confidence === 'firm_call' ? 'Firm call' : 'Top hunch'}
+                              </span>
+                            )}
+                          </div>
+                          {diff.howToTest && (
+                            <div style={{ fontSize: '0.73rem', color: 'var(--ink-muted)', marginBlockStart: '0.14rem' }}>
+                              Test / rule out: <em>{diff.howToTest}</em>
+                            </div>
                           )}
-                        </span>
+                        </>
                       )}
                     </div>
 
@@ -528,7 +618,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                       <input
                         type="text"
                         className="text-input"
-                        placeholder="1-line reason to rule out…"
+                        placeholder="Why is this ruled out?"
                         value={ruleOutDraft}
                         onChange={(e) => setRuleOutDraft(e.target.value)}
                         autoFocus

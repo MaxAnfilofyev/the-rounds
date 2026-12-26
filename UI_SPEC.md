@@ -66,10 +66,13 @@ Replace internal medical acronyms in the visible UI with intuitive layperson lab
 
 ## 5. Key Interaction & State Rules
 - **Compact Progressive-Disclosure Cast Bar:** The Left Panel keeps only the active contact expanded (`avatar + name + status`) while other contacts collapse into compact circular avatar chips (and Stage 2–4 off-room team members tuck behind a `+N Team` disclosure pill), preserving vertical space for conversation.
-- **Training-Wheels Fade (Suggested Questions & Check Prompts):** Both suggested chat questions and `"-- (Check needed)"` vital placeholders in Living Case Notes act as progressive training wheels—full in Stage 1 / novice, reduced in Stage 2 / growing mastery, and completely removed in Stage 3–4 / mastered autonomy.
+- **Training-Wheels Fade Across All Four Scaffolds:**
+  1. *Suggested questions:* Full starter chips in Stage 1 / novice → reduced in Stage 2 → zero in Stage 3–4 / mastered.
+  2. *Conversation → Case Notes capture:* Players click any chat bubble or highlight any passage to add to `Living Case Notes`. Stage 1 softly highlights key passages and offers an editable auto-suggested summary; Stage 2 removes highlights so the player selects & edits raw text; Stage 3–4 removes auto-suggestions completely so the player formulates notes in their own words.
+  3. *Living Case Notes vital prompts:* `"-- (Check needed)"` placeholders fade from full → minimal → blank clinician sheet.
+  4. *Competing Possibilities:* Shifts from optional starter ideas in Stage 1 to pure free-form hypotheses (plus *"How I'll test / rule this out"* planning) in Stage 2–4 so the case remains a genuine medical mystery.
 - **Fitted Active View + Fullscreen Lightbox:** The Center Panel scales the bedside scene and circular zoom lens to fit the viewport with no scrollbar on desktop; clicking any patient or exam image opens a full-screen zoomable Lightbox (`<dialog>`).
 - **Variable Case-Start Patient Identity (`known_at_start`):** Each case declares which demographics (`name`, `age`, `sex_gender`, `race_ethnicity`, `chief_complaint`) are known at arrival vs. unknown (e.g., an unresponsive ED trauma arrival starts as `Unidentified Patient · Age Unknown · Sex Unknown` until discovered).
-- **Single-click logging:** Clicking `[+ Add Clue]` in a conversation or `[✓ Record to Case Notes]` in the Center Panel appends directly to the Right Panel without switching views.
 - **Channel flexibility:** The Left Panel message container is designed as a single reusable shell so future `voice` or `video` modes can swap into the header/input area without restructuring the page.
 - **SVG Debriefs:** Upon case completion, display the deterministic two-panel SVG comparison (*Left:* Baseline / Normal / Initial Hunch vs. *Right:* Mechanism / Confirmed Cause) alongside the **Known vs. Untested** split.
 - **Local persistence:** Store `pinned_quick_tools`, `pocket_glossary`, and decay-aware `skills` (`level`, `effective_level`, `last_practiced_at`, `delegation_unlocked`, `refresher_reason`) in `localStorage`.

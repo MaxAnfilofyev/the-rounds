@@ -6,6 +6,7 @@ import type {
   GlossaryTerm,
   SoapDraft,
 } from '../types/rounds';
+import { matchesOtitisMediaFreeform } from '../lib/clinicalEngine';
 import { DebriefSvgSchematic } from './DebriefSvgSchematic';
 import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
@@ -35,11 +36,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
 }) => {
   const leading = soapDraft.differentials.find((d) => d.status === 'active');
   const ruledOut = soapDraft.differentials.filter((d) => d.status === 'ruled_out');
-  const diagnosisMatched = Boolean(
-    leading &&
-      (leading.condition.toLowerCase().includes('otitis media') ||
-        leading.condition.toLowerCase().includes('aom')),
-  );
+  const diagnosisMatched = matchesOtitisMediaFreeform(leading?.condition);
 
   const performedIds = new Set(findings.map((f) => f.toolId));
   const selectedRx = caseFile.rx_options.filter((r) =>

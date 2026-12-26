@@ -179,3 +179,30 @@ export function generateSocraticReply(
   }
   return caseFile.socratic_hints[3];
 }
+
+/**
+ * Matches free-form plain-English or clinical diagnoses for Case #1
+ * (Right Acute Otitis Media) while rejecting outer-ear mimics.
+ */
+export function matchesOtitisMediaFreeform(text: string | undefined): boolean {
+  if (!text) return false;
+  const low = text.toLowerCase();
+  if (
+    low.includes('externa') ||
+    low.includes('swimmer') ||
+    low.includes('outer ear') ||
+    low.includes('mastoid')
+  ) {
+    return false;
+  }
+  return (
+    low.includes('otitis media') ||
+    low.includes('aom') ||
+    low.includes('middle ear') ||
+    low.includes('ear infection') ||
+    low.includes('eardrum infection') ||
+    low.includes('fluid behind') ||
+    low.includes('inner ear infection')
+  );
+}
+

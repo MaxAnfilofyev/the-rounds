@@ -296,6 +296,7 @@ export interface DifferentialDraft {
   id: string;
   condition: string;
   status: 'active' | 'ruled_out';
+  howToTest?: string;
   ruleOutReason?: string;
 }
 

@@ -5,9 +5,10 @@ import {
   ChevronUp,
   Lock,
   Mic,
-  Plus,
+  NotebookPen,
   Send,
   Sparkles,
+  X,
 } from 'lucide-react';
 import type {
   CaseFile,
@@ -59,6 +60,34 @@ export interface ActiveDelegationJob {
   label: string;
   remainingMin: number;
 }
+
+/**
+ * Key clinical passages softly highlighted ONLY in Tier 1 ('guided')
+ * as training wheels for learning what belongs in Living Case Notes.
+ */
+const GUIDED_HIGHLIGHT_PHRASES = [
+  'waking up crying at 2 a.m. holding his ear',
+  'like water got stuck inside',
+  'thumps when I lie down',
+  "children's ibuprofen around 5:00 a.m.",
+  'about four hours ago',
+  "didn't put any drops in his ear",
+  'Just my right ear',
+  'Pushing the outside part is okay',
+  'especially when I lie flat',
+  'No drug allergies at all',
+  'took amoxicillin once',
+  'runny nose started five days ago',
+  'about 36 hours into the ear pain',
+  'pillow was dry',
+  'too cold for the pool',
+  'big runny nose all week',
+  'did not specify laterality',
+  'Triage thermometer battery failed mid-intake',
+  'No home meds documented',
+  'high-dose amoxicillin 80–90 mg/kg/day',
+  'shared-decision watchful waiting',
+];
 
 export const CASE_CAST: CastMember[] = [
   {
@@ -155,6 +184,13 @@ export const CASE_CAST: CastMember[] = [
   },
 ];
 
+interface ActiveNoteCapture {
+  sourceId: string;
+  draftText: string;
+  suggestedSummary?: string;
+  fromSelection: boolean;
+}
+
 interface CommunicationsTeamPanelProps {
   caseFile: CaseFile;
   uiStage: UiStageTier;
@@ -180,6 +216,68 @@ interface CommunicationsTeamPanelProps {
   ) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
 }
+
+/**
+ * Renders message prose with optional Tier 1 ('guided') soft passage highlights
+ * while keeping medical root-word tooltips clickable.
+ */
+const PassageAwareText: React.FC<{
+  text: string;
+  enableHighlights: boolean;
+  terms: GlossaryTerm[];
+  onSelectTerm: (term: GlossaryTerm) => void;
+  onClickHighlight: (phrase: string) => void;
+}> = ({ text, enableHighlights, terms, onSelectTerm, onClickHighlight }) => {
+  if (!enableHighlights) {
+    return <GlossaryText text={text} terms={terms} onSelectTerm={onSelectTerm} />;
+  }
+
+  const escaped = GUIDED_HIGHLIGHT_PHRASES.map((p) =>
+    p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+  ).sort((a, b) => b.length - a.length);
+  const regex = new RegExp(`(${escaped.join('|')})`, 'gi');
+  const parts = text.split(regex);
+
+  if (parts.length === 1) {
+    return <GlossaryText text={text} terms={terms} onSelectTerm={onSelectTerm} />;
+  }
+
+  return (
+    <>
+      {parts.map((part, idx) => {
+        const isMatch = GUIDED_HIGHLIGHT_PHRASES.some(
+          (p) => p.toLowerCase() === part.toLowerCase(),
+        );
+        if (!isMatch) {
+          return (
+            <GlossaryText
+              key={idx}
+              text={part}
+              terms={terms}
+              onSelectTerm={onSelectTerm}
+            />
+          );
+        }
+        return (
+          <mark
+            key={idx}
+            className="clue-highlight"
+            title="Key detail — click to add to Case Notes"
+            onClick={(e) => {
+              // If user highlighted custom text or clicked a glossary button inside, don't override
+              if (window.getSelection()?.toString().trim()) return;
+              if ((e.target as HTMLElement).closest('button')) return;
+              e.stopPropagation();
+              onClickHighlight(part);
+            }}
+          >
+            <GlossaryText text={part} terms={terms} onSelectTerm={onSelectTerm} />
+          </mark>
+        );
+      })}
+    </>
+  );
+};
 
 export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = ({
   caseFile,
@@ -207,6 +305,8 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   const [rationaleDraft, setRationaleDraft] = useState('');
   const [voiceNotice, setVoiceNotice] = useState(false);
   const [teamShelfOpen, setTeamShelfOpen] = useState(false);
+  const [activeCapture, setActiveCapture] = useState<ActiveNoteCapture | null>(null);
+  const [justLoggedId, setJustLoggedId] = useState<string | null>(null);
   const threadScrollRef = useRef<HTMLDivElement>(null);
 
   const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage);
@@ -219,6 +319,11 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     if (el) el.scrollTop = el.scrollHeight;
   }, [activeMember.id, messages.length, isPaging]);
 
+  // Clear open capture dock when switching contacts
+  useEffect(() => {
+    setActiveCapture(null);
+  }, [activeMember.id]);
+
   const activeRefresherCount = Object.values(playerState.skills).filter((s) =>
     Boolean(s.refresher_reason),
   ).length;
@@ -227,9 +332,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     Boolean(pendingRationaleGate) ||
     Boolean(pendingSecondOpinionTools);
 
-  // Progressive disclosure in the compact cast bar:
-  // Active person is expanded pill; up to 3 other contacts appear as 34px circular avatar chips;
-  // any remaining contacts tuck cleanly behind "+N Team" disclosure pill!
   const otherContacts = visibleCast.filter((m) => m.id !== activeMember.id);
   const inlineAvatars = otherContacts.slice(0, 3);
   const overflowContacts = otherContacts.slice(3);
@@ -237,8 +339,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     activeJobs.some((j) => j.memberId === m.id),
   );
 
-  // Training-wheels fade for suggested prompts!
-  // Dr. Chen always keeps up to 1-2 coach nudges if desired, while patient/contact prompts fade 4 -> 2 -> 0
+  // Suggested questions training-wheels fade (4 -> 2 -> 0)
   const rawPrompts = activeMember.quickPrompts ?? [];
   const visiblePrompts =
     activeMember.id === 'attending_chen'
@@ -246,6 +347,61 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
       : rawPrompts.slice(0, scaffolding.maxSuggestedQuestions);
 
   const activeJob = activeJobs.find((j) => j.memberId === activeMember.id);
+  const enableGuidedHighlights = scaffolding.noteTakingMode === 'guided';
+
+  const openCaptureFromText = (
+    sourceId: string,
+    rawText: string,
+    suggestedSummary?: string,
+    fromSelection = false,
+  ) => {
+    let initialDraft = '';
+    if (fromSelection) {
+      // User explicitly highlighted text — always populate their selected snippet!
+      initialDraft = rawText;
+    } else if (scaffolding.noteTakingMode === 'guided') {
+      // Tier 1 training wheels: pre-fill auto-suggested concise note (editable)
+      initialDraft = suggestedSummary ?? rawText;
+    } else if (scaffolding.noteTakingMode === 'fading') {
+      // Tier 2 fading: pre-fill raw quote without auto-summarization so player distills it
+      initialDraft = rawText;
+    } else {
+      // Tier 3 freeform: blank composer so player formulates in their own words
+      initialDraft = '';
+    }
+
+    setActiveCapture({
+      sourceId,
+      draftText: initialDraft,
+      suggestedSummary:
+        scaffolding.noteTakingMode === 'guided' ? suggestedSummary : undefined,
+      fromSelection,
+    });
+  };
+
+  const handleTextSelectionInSource = (
+    sourceId: string,
+    suggestedSummary?: string,
+  ) => {
+    const selected = window.getSelection()?.toString().trim();
+    if (selected && selected.length >= 4) {
+      openCaptureFromText(sourceId, selected, suggestedSummary, true);
+    }
+  };
+
+  const handleCommitCapture = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!activeCapture) return;
+    const cleaned = activeCapture.draftText.trim();
+    if (!cleaned) return;
+    onLogClue(cleaned);
+    const id = activeCapture.sourceId;
+    setActiveCapture(null);
+    setJustLoggedId(id);
+    window.setTimeout(() => {
+      setJustLoggedId((prev) => (prev === id ? null : prev));
+    }, 1500);
+  };
 
   const handleSubmitChat = (e: React.FormEvent) => {
     e.preventDefault();
@@ -276,6 +432,79 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
     return 'portrait-status-dot';
   };
 
+  const renderCaptureDock = (sourceId: string) => {
+    if (!activeCapture || activeCapture.sourceId !== sourceId) return null;
+    return (
+      <form
+        className="note-capture-dock"
+        onSubmit={handleCommitCapture}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="note-capture-head">
+          <span>
+            {activeCapture.fromSelection
+              ? 'Highlighted text → Add to Case Notes'
+              : scaffolding.noteTakingMode === 'guided'
+                ? 'Suggested Case Note (edit or save)'
+                : scaffolding.noteTakingMode === 'fading'
+                  ? 'Distill into your Case Notes'
+                  : 'Write in your own words → Case Notes'}
+          </span>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            style={{ minBlockSize: '20px', padding: '0 0.25rem' }}
+            aria-label="Cancel adding note"
+            onClick={() => setActiveCapture(null)}
+          >
+            <X size={12} aria-hidden="true" />
+          </button>
+        </div>
+
+        <input
+          type="text"
+          className="text-input"
+          placeholder="Formulate a concise note for Patient's Story…"
+          value={activeCapture.draftText}
+          onChange={(e) =>
+            setActiveCapture((prev) =>
+              prev ? { ...prev, draftText: e.target.value } : null,
+            )
+          }
+          autoFocus
+        />
+
+        <div className="note-capture-actions">
+          {scaffolding.noteTakingMode === 'guided' &&
+            activeCapture.suggestedSummary &&
+            activeCapture.draftText !== activeCapture.suggestedSummary && (
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() =>
+                  setActiveCapture((prev) =>
+                    prev && prev.suggestedSummary
+                      ? { ...prev, draftText: prev.suggestedSummary }
+                      : prev,
+                  )
+                }
+              >
+                Use auto-suggestion
+              </button>
+            )}
+          <button
+            type="submit"
+            className="btn btn--sm btn--primary"
+            disabled={!activeCapture.draftText.trim()}
+          >
+            <NotebookPen size={12} aria-hidden="true" />
+            <span>Add to Case Notes</span>
+          </button>
+        </div>
+      </form>
+    );
+  };
+
   return (
     <section className="journal-panel" aria-label="Communications and Team">
       <div className="panel-ornate-header">
@@ -284,9 +513,8 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
         <LeafSprig flip className="leaf-sprig--right" />
       </div>
 
-      {/* Compact Single-Row Progressive-Disclosure Cast Bar (~44px tall!) */}
+      {/* Compact Single-Row Progressive-Disclosure Cast Bar (~44px tall) */}
       <div className="compact-cast-bar" role="group" aria-label="Switch conversation contact">
-        {/* Expanded Active Contact Pill */}
         <button
           type="button"
           className="cast-pill-active"
@@ -309,7 +537,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           </span>
         </button>
 
-        {/* Compact Circular Avatar Chips for Other Contacts */}
         {inlineAvatars.map((member) => {
           const isAlert =
             (member.id === 'attending_chen' && attendingNeedsAttention) ||
@@ -333,7 +560,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           );
         })}
 
-        {/* Progressive-Disclosure Overflow Pill when 5+ Contacts exist (Stage 2-4) */}
         {overflowContacts.length > 0 && (
           <button
             type="button"
@@ -355,7 +581,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
         )}
       </div>
 
-      {/* Expandable Team Roster Shelf (Only opens on demand) */}
       {teamShelfOpen && visibleCast.length > 1 && (
         <div className="cast-overflow-shelf" role="group" aria-label="All case contacts">
           {visibleCast.map((member) => {
@@ -455,7 +680,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
             id="inline-rationale-input"
             className="text-area"
             style={{ minBlockSize: '50px' }}
-            placeholder="Plain English passes! Link this check to Leo right now…"
+            placeholder="Plain English passes! Link this check to the patient right now…"
             value={rationaleDraft}
             onChange={(e) => setRationaleDraft(e.target.value)}
             autoFocus
@@ -517,50 +742,64 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
       {activeMember.availability === 'notes_only' ? (
         <>
           <div className="thread-scroll">
-            <div className="static-note-card">
-              <p className="section-kicker" style={{ margin: 0 }}>
-                Static Handoff Note · {triageContact?.note_timestamp ?? '08:42 · Off Shift'}
-              </p>
+            <div
+              className="static-note-card static-note-card--interactive"
+              onMouseUp={() =>
+                handleTextSelectionInSource(
+                  'rn_chloe_note',
+                  'Triage note: thermometer battery failed (intake vitals blank); laterality & home meds unrecorded.',
+                )
+              }
+              onClick={(e) => {
+                if (window.getSelection()?.toString().trim()) return;
+                if ((e.target as HTMLElement).closest('button, form, input')) return;
+                openCaptureFromText(
+                  'rn_chloe_note',
+                  triageContact?.static_note ?? '',
+                  'Triage note: thermometer battery failed (intake vitals blank); laterality & home meds unrecorded.',
+                  false,
+                );
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.4rem' }}>
+                <p className="section-kicker" style={{ margin: 0 }}>
+                  Static Handoff Note · {triageContact?.note_timestamp ?? '08:42 · Off Shift'}
+                </p>
+                {justLoggedId === 'rn_chloe_note' && (
+                  <span style={{ fontSize: '0.7rem', color: 'var(--jade)', fontWeight: 700 }}>
+                    ✓ Added to Notes
+                  </span>
+                )}
+              </div>
+
               <p className="static-note-prose">
-                <GlossaryText
+                <PassageAwareText
                   text={triageContact?.static_note ?? ''}
+                  enableHighlights={enableGuidedHighlights}
                   terms={caseFile.glossary_terms}
                   onSelectTerm={onSelectTerm}
-                />
-              </p>
-              <div className="msg-clue-bar">
-                <span style={{ fontSize: '0.73rem', color: 'var(--ochre)', fontWeight: 600 }}>
-                  Missing context: which ear, temperature, and home meds.
-                </span>
-                <button
-                  type="button"
-                  className="btn btn--sm"
-                  disabled={loggedStoryClues.some((c) => c.startsWith('Off-shift triage note'))}
-                  onClick={() =>
-                    onLogClue(
-                      'Off-shift triage note: Walk-in after cold & poor sleep; thermometer battery failed so intake vital signs left blank.',
+                  onClickHighlight={(phrase) =>
+                    openCaptureFromText(
+                      'rn_chloe_note',
+                      phrase,
+                      'Triage note: thermometer battery failed (intake vitals blank); laterality & home meds unrecorded.',
+                      true,
                     )
                   }
-                >
-                  {loggedStoryClues.some((c) => c.startsWith('Off-shift triage note')) ? (
-                    <>
-                      <Check size={12} aria-hidden="true" />
-                      <span>Logged</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus size={12} aria-hidden="true" />
-                      <span>Log to Notes</span>
-                    </>
-                  )}
-                </button>
+                />
+              </p>
+
+              <div style={{ fontSize: '0.72rem', color: 'var(--ink-subtle)' }}>
+                Click this note or highlight any phrase to add it to Living Case Notes.
               </div>
+
+              {renderCaptureDock('rn_chloe_note')}
             </div>
           </div>
           <div className="locked-channel-bar">
             <Lock size={14} aria-hidden="true" />
             <span>
-              <strong>Chloe Vance, RN</strong> is off shift — read-only note. Ask Leo &amp; Mom live for missing details.
+              <strong>Chloe Vance, RN</strong> is off shift — read-only note.
             </span>
           </div>
         </>
@@ -569,9 +808,12 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           <div ref={threadScrollRef} className="thread-scroll" aria-live="polite">
             {messages.map((msg) => {
               const isPlayer = msg.sender === 'player';
-              const isLogged = msg.clueTag
-                ? loggedStoryClues.includes(msg.clueTag)
-                : false;
+              const canCapture = !isPlayer && msg.sender !== 'system';
+              const isCapturing = activeCapture?.sourceId === msg.id;
+              const isJustLogged = justLoggedId === msg.id;
+              const alreadyLoggedSuggested =
+                Boolean(msg.clueTag) && loggedStoryClues.includes(msg.clueTag!);
+
               return (
                 <div
                   key={msg.id}
@@ -586,50 +828,73 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                   <div
                     className={`msg-bubble ${
                       msg.variant === 'refresher' ? 'msg-bubble--refresher' : ''
+                    } ${canCapture ? 'msg-bubble--clickable' : ''} ${
+                      isCapturing ? 'msg-bubble--selected' : ''
                     }`}
+                    onMouseUp={
+                      canCapture
+                        ? () => handleTextSelectionInSource(msg.id, msg.clueTag)
+                        : undefined
+                    }
+                    onClick={
+                      canCapture
+                        ? (e) => {
+                            if (window.getSelection()?.toString().trim()) return;
+                            if ((e.target as HTMLElement).closest('button, form, input')) return;
+                            if (isCapturing) {
+                              setActiveCapture(null);
+                            } else {
+                              openCaptureFromText(msg.id, msg.text, msg.clueTag, false);
+                            }
+                          }
+                        : undefined
+                    }
                   >
                     <div className="msg-meta">
                       <span className="msg-author">{msg.authorName}</span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem' }}>
-                        {msg.timestamp}
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+                        {isJustLogged || alreadyLoggedSuggested ? (
+                          <span style={{ fontSize: '0.66rem', color: 'var(--jade)', fontWeight: 700 }}>
+                            <Check size={10} style={{ display: 'inline' }} aria-hidden="true" /> Noted
+                          </span>
+                        ) : canCapture ? (
+                          <button
+                            type="button"
+                            className="bubble-log-trigger"
+                            title="Add detail from this message to Case Notes"
+                            aria-label={`Add note from ${msg.authorName}'s message`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openCaptureFromText(msg.id, msg.text, msg.clueTag, false);
+                            }}
+                          >
+                            <NotebookPen size={11} aria-hidden="true" />
+                          </button>
+                        ) : null}
+                        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.65rem' }}>
+                          {msg.timestamp}
+                        </span>
                       </span>
                     </div>
+
                     <div>
-                      <GlossaryText
+                      <PassageAwareText
                         text={msg.text}
+                        enableHighlights={canCapture && enableGuidedHighlights}
                         terms={caseFile.glossary_terms}
                         onSelectTerm={onSelectTerm}
+                        onClickHighlight={(phrase) =>
+                          openCaptureFromText(msg.id, phrase, msg.clueTag, true)
+                        }
                       />
                     </div>
-                    {msg.clueTag && (
-                      <div className="msg-clue-bar">
-                        <span style={{ fontSize: '0.71rem', color: 'var(--ink-muted)' }}>
-                          {msg.clueTag}
-                        </span>
-                        <button
-                          type="button"
-                          className="btn btn--sm"
-                          disabled={isLogged}
-                          onClick={() => onLogClue(msg.clueTag!)}
-                        >
-                          {isLogged ? (
-                            <>
-                              <Check size={12} aria-hidden="true" />
-                              <span>Logged</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus size={12} aria-hidden="true" />
-                              <span>Add Clue</span>
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    )}
+
+                    {renderCaptureDock(msg.id)}
                   </div>
                 </div>
               );
             })}
+
             {isPaging && activeMember.availability === 'text_page' && (
               <div className="box" style={{ fontSize: '0.78rem', textAlign: 'center', color: 'var(--ink-muted)' }}>
                 Paging {activeMember.shortName}… (+2 simulated min)
@@ -639,6 +904,14 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 
           {/* Reusable Channel Composer + Fading Training-Wheels Prompt Chips */}
           <div className="thread-composer">
+            {scaffolding.noteTakingMode !== 'freeform' && activeMember.id !== 'attending_chen' && (
+              <div className="composer-hint-line">
+                {scaffolding.noteTakingMode === 'guided'
+                  ? 'Click any bubble or highlighted phrase—or highlight text—to add to Case Notes.'
+                  : 'Highlight text or click a message bubble to distill it into Case Notes.'}
+              </div>
+            )}
+
             <form className="composer-input-row" onSubmit={handleSubmitChat}>
               <label htmlFor="unified-chat-input" className="visually-hidden">
                 Message {activeMember.shortName}
@@ -686,7 +959,6 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               </div>
             )}
 
-            {/* Suggested Questions Fade Out as Marina Advances (4 -> 2 -> 0) */}
             {visiblePrompts.length > 0 && (
               <div className="quick-prompts-row" aria-label="Suggested starter questions">
                 {visiblePrompts.map((qp) => (

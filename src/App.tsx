@@ -25,6 +25,7 @@ import { computeScaffoldingProfile } from './lib/scaffolding';
 import {
   evaluateToolRationale,
   generateSocraticReply,
+  matchesOtitisMediaFreeform,
   resolveContactReply,
 } from './lib/clinicalEngine';
 import { auscultationSynth } from './lib/auscultationAudio';
@@ -783,11 +784,7 @@ export function App() {
     }
 
     const leading = soapDraft.differentials.find((d) => d.status === 'active');
-    const diagnosisMatched = Boolean(
-      leading &&
-        (leading.condition.toLowerCase().includes('otitis media') ||
-          leading.condition.toLowerCase().includes('aom')),
-    );
+    const diagnosisMatched = matchesOtitisMediaFreeform(leading?.condition);
 
     if (soapDraft.differentials.some((d) => d.status === 'ruled_out')) {
       updated = recordSkillPractice(updated, 'differential_ranking', {
