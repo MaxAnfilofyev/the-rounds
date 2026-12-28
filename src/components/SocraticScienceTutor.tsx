@@ -56,7 +56,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         id: 'sci-welcome-case',
         sender: 'tutor',
         domain: 'biology',
-        text: `Welcome to the Science Bench! Let’s explore the underlying physiology behind this case (${caseContext}). Ask me how the anatomy, inflammation, or treatment mechanism works—without spoiling your diagnosis.`,
+        text: `Welcome to the Science Bench! Let’s explore the underlying physiology behind this case. Ask me how the anatomy, inflammation, or treatment mechanism works—I’ll guide you Socratically without spoiling your diagnosis.`,
         followUpQuestion: 'What part of this patient’s symptoms or exam findings are you most curious about scientifically?',
       };
     }
