@@ -9,7 +9,7 @@ import {
   CASE_SHORT_LABELS,
   PLAYABLE_CASE_IDS,
 } from './data/caseRegistry';
-import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
+import { UNIFIED_CATALOG, getCaseOrderResult, type CatalogItem } from './data/catalogItems';
 import {
   buildUnifiedGlossary,
   detectMedicalTermsInText,
@@ -978,7 +978,8 @@ export function App() {
         return;
       }
 
-      if (item.orderResult) {
+      const resolvedResult = getCaseOrderResult(activeCaseId, item);
+      if (resolvedResult) {
         const alreadyOrdered = findings.some((f) => f.toolId === item.id);
         const nextMin = alreadyOrdered ? minutesUsed : minutesUsed + item.timeCostMinutes;
         setMinutesUsed(nextMin);
@@ -987,18 +988,16 @@ export function App() {
             {
               toolId: item.id,
               label: item.label,
-              summary: item.orderResult!.summary,
-              detail: item.orderResult!.detail,
-              status: item.orderResult!.status,
+              summary: resolvedResult.summary,
+              detail: resolvedResult.detail,
+              status: resolvedResult.status,
               measuredAtMin: nextMin,
             },
             ...prev,
           ]);
         }
-        if (uiStage >= 2) {
-          setActiveLens('labs');
-          setMobilePane('room');
-        }
+        setActiveLens('labs');
+        setMobilePane('room');
         showMobileToast(`${item.shortLabel} result ready ✓`);
         appendToThread(
           'attending_chen',
@@ -1006,13 +1005,13 @@ export function App() {
             sender: 'contact',
             authorName: 'Dr. Chen',
             speakerPortrait: 'attending_chen',
-            text: `${item.label} returned: ${item.orderResult.summary}. Did it add new information beyond your Ear Scope exam?`,
+            text: `${item.label} returned: ${resolvedResult.summary}. How does this update your clinical assessment?`,
           },
           nextMin,
         );
       }
     },
-    [appendToThread, findings, minutesUsed, showMobileToast, uiStage],
+    [activeCaseId, appendToThread, findings, minutesUsed, showMobileToast],
   );
 
   const handleRunBundle = (name: string, itemIds: string[], timeCost: number) => {

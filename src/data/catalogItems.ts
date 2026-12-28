@@ -64,32 +64,32 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
     description: 'Check behind both ears, press outer ear flap, and look in the throat.',
   },
 
-  // Stage 2+ Point-of-Care & Lab Tests
+  // Point-of-Care & Lab Tests (available from Stage 1 via Catalog / More Tools)
   {
     id: 'rapid_strep',
     shortLabel: 'Strep Swab',
     label: 'Rapid Strep Throat Swab',
     category: 'labs',
-    minStage: 2,
+    minStage: 1,
     timeCostMinutes: 3,
-    description: 'Quick throat swab to check for strep bacteria.',
+    description: 'Quick throat swab to check for Group A Strep bacteria.',
     orderResult: {
       summary: 'Negative for Strep',
-      detail: 'Rapid strep antigen test is negative, matching the clear throat exam.',
+      detail: 'Rapid strep antigen test is negative.',
       status: 'normal',
     },
   },
   {
     id: 'urine_dipstick',
     shortLabel: 'Urine Test',
-    label: 'Quick Urine Dipstick',
+    label: 'Quick Urine Dipstick (Urinalysis)',
     category: 'labs',
-    minStage: 2,
+    minStage: 1,
     timeCostMinutes: 3,
-    description: 'Checks hydration and rules out urinary infection.',
+    description: 'Checks leukocyte esterase, nitrites, blood, and hydration to evaluate urinary tract infection.',
     orderResult: {
       summary: 'Normal urine test (well hydrated)',
-      detail: 'Normal hydration markers; no signs of urinary infection.',
+      detail: 'Normal hydration markers; negative leukocyte esterase and nitrites.',
       status: 'normal',
     },
   },
@@ -98,42 +98,42 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
     shortLabel: 'Blood Panel',
     label: 'Routine Blood Count & Chemistry (CBC / BMP)',
     category: 'labs',
-    minStage: 2,
+    minStage: 1,
     timeCostMinutes: 5,
     description: 'Blood draw checking white blood cells and electrolytes.',
     orderResult: {
       summary: 'Mildly elevated white blood cells (12.4); chemistry normal',
-      detail: 'Mild reactive white-cell bump consistent with local infection; blood draw is generally unnecessary for uncomplicated ear infections.',
+      detail: 'Mild reactive white-cell bump consistent with local infection; chemistry panel within normal limits.',
       status: 'info',
     },
   },
 
-  // Stage 2+ Imaging & Ear Pressure Test
+  // Imaging & Ear Pressure Test
   {
     id: 'tympanometry',
     shortLabel: 'Ear Pressure',
     label: 'Ear Pressure Test (Tympanometry)',
     category: 'imaging',
-    minStage: 2,
+    minStage: 1,
     timeCostMinutes: 3,
-    description: 'Measures eardrum movement to confirm trapped fluid behind the drum.',
+    description: 'Measures eardrum movement to check for trapped fluid behind the drum.',
     orderResult: {
-      summary: 'Right drum stiff (Type B fluid) · Left drum normal (Type A)',
-      detail: 'Flat Type B right-ear reading confirms trapped middle-ear effusion; healthy Type A left-ear baseline.',
-      status: 'abnormal',
+      summary: 'Normal bilateral eardrum mobility (Type A)',
+      detail: 'Normal Type A tympanograms bilaterally; no middle-ear effusion.',
+      status: 'normal',
     },
   },
   {
     id: 'chest_xray',
     shortLabel: 'Chest X-Ray',
-    label: 'Chest X-Ray',
+    label: 'Chest X-Ray (PA & Lateral)',
     category: 'imaging',
-    minStage: 2,
-    timeCostMinutes: 6,
-    description: 'X-ray picture of the lungs to check for pneumonia.',
+    minStage: 1,
+    timeCostMinutes: 5,
+    description: 'Radiograph of the lungs to evaluate for consolidation, hyperinflation, or effusion.',
     orderResult: {
-      summary: 'Clear lungs; no pneumonia',
-      detail: 'Lungs are completely clear. Adds 6 simulated minutes and radiation without changing the ear diagnosis.',
+      summary: 'Clear lung fields, no focal consolidation',
+      detail: 'No acute cardiopulmonary infiltrate, effusion, or pneumothorax.',
       status: 'normal',
     },
   },
@@ -212,3 +212,54 @@ export const ROUTINE_TEST_BUNDLES: RoutineTestBundle[] = [
     timeCostMinutes: 1,
   },
 ];
+
+export function getCaseOrderResult(
+  caseId: string,
+  item: CatalogItem,
+): CatalogItem['orderResult'] {
+  const overrides: Record<string, Record<string, NonNullable<CatalogItem['orderResult']>>> = {
+    pcp_001_otitis: {
+      tympanometry: {
+        summary: 'Right drum stiff (Type B fluid) · Left drum normal (Type A)',
+        detail: 'Flat Type B right-ear reading confirms trapped middle-ear effusion; healthy Type A left-ear baseline.',
+        status: 'abnormal',
+      },
+    },
+    pcp_002_strep: {
+      rapid_strep: {
+        summary: 'Positive for Group A Streptococcus (GAS)',
+        detail: 'Rapid antigen detection test is strongly positive for Group A Strep.',
+        status: 'abnormal',
+      },
+    },
+    pcp_003_asthma: {
+      chest_xray: {
+        summary: 'Mild bilateral hyperinflation; no focal consolidation',
+        detail: 'Lungs show mild air trapping consistent with reactive airway exacerbation; no lobar pneumonia or pneumothorax.',
+        status: 'info',
+      },
+    },
+    pcp_004_cellulitis: {
+      cbc_bmp: {
+        summary: 'Mild leukocytosis (WBC 12.1); normal chemistry',
+        detail: 'Mildly elevated white blood cell count consistent with localized bacterial skin infection; renal function normal.',
+        status: 'info',
+      },
+    },
+    pcp_005_uti: {
+      urine_dipstick: {
+        summary: 'Positive Leukocyte Esterase (2+), Positive Nitrites, Trace Blood · Urine hCG Negative',
+        detail: 'Point-of-care urinalysis shows 2+ leukocyte esterase, positive nitrites, and trace blood, confirming bacterial urinary tract infection. Urine pregnancy test is negative.',
+        status: 'abnormal',
+      },
+    },
+    pcp_007_pneumonia: {
+      chest_xray: {
+        summary: 'Right lower lobe focal airspace consolidation',
+        detail: 'PA and lateral chest radiograph demonstrates a focal right lower lobe infiltrate consistent with community-acquired lobar pneumonia; no pleural effusion.',
+        status: 'abnormal',
+      },
+    },
+  };
+  return overrides[caseId]?.[item.id] ?? item.orderResult;
+}
