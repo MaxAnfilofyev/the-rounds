@@ -336,7 +336,16 @@ export const HybridBottomDock: React.FC<HybridBottomDockProps> = ({
               );
             })}
 
-            {uiStage >= 2 && (
+            {uiStage === 1 ? (
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={onOpenCatalog}
+              >
+                <FolderOpen size={12} aria-hidden="true" />
+                <span>More Tests &amp; Tools</span>
+              </button>
+            ) : (
               <button
                 type="button"
                 className="btn btn--sm"

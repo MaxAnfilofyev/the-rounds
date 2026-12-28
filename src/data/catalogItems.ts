@@ -137,6 +137,20 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
       status: 'normal',
     },
   },
+  {
+    id: 'spirometry',
+    shortLabel: 'Spirometry',
+    label: 'Spirometry / Peak Expiratory Flow (PEF)',
+    category: 'labs',
+    minStage: 1,
+    timeCostMinutes: 4,
+    description: 'Measures airflow (FEV1, FVC, PEF) to assess obstructive airway disease and bronchodilator response.',
+    orderResult: {
+      summary: 'Normal spirometry (FEV1/FVC > 80%, normal PEF)',
+      detail: 'No airflow obstruction or significant bronchodilator reversibility.',
+      status: 'normal',
+    },
+  },
 
   // Stage 2+ Medications & Treatments
   {
@@ -233,6 +247,11 @@ export function getCaseOrderResult(
       },
     },
     pcp_003_asthma: {
+      spirometry: {
+        summary: 'Reduced PEF (68% predicted) & FEV1/FVC 0.68 · +18% improvement after albuterol',
+        detail: 'Obstructive airflow pattern with significant bronchodilator reversibility, confirming acute asthma exacerbation.',
+        status: 'abnormal',
+      },
       chest_xray: {
         summary: 'Mild bilateral hyperinflation; no focal consolidation',
         detail: 'Lungs show mild air trapping consistent with reactive airway exacerbation; no lobar pneumonia or pneumothorax.',
