@@ -1693,6 +1693,36 @@ export function App() {
             onSelectTerm={handleSelectGlossaryTerm}
             focusScienceConceptId={focusScienceConceptId}
             onExploreConcepts={handleExploreConcepts}
+            triageVitalsLogged={Boolean(measuredVitals.temp && measuredVitals.bp)}
+            onLogTriageVitals={() => {
+              const v = CASE_FILE.patient.vitals;
+              setMeasuredVitals((prev) => ({
+                ...prev,
+                Temp: v.temp ?? prev.Temp,
+                HR: v.hr ?? prev.HR,
+                BP: v.bp ?? prev.BP,
+                RR: v.rr ?? prev.RR,
+                SpO2: v.spo2 ?? prev.SpO2,
+                Weight: v.weight ?? prev.Weight,
+                temp: v.temp ?? prev.temp,
+                bp: v.bp ?? prev.bp,
+              }));
+              setFindings((prev) => {
+                if (prev.some((f) => f.label === 'Intake Triage Vitals (RN Handoff)')) return prev;
+                return [
+                  ...prev,
+                  {
+                    toolId: 'vitals_bp',
+                    category: 'vitals',
+                    label: 'Intake Triage Vitals (RN Handoff)',
+                    summary: `Temp ${v.temp} · BP ${v.bp} · HR ${v.hr} · RR ${v.rr} · SpO₂ ${v.spo2} · Weight ${v.weight}`,
+                    detail: `Imported from RN triage handoff note: Temp ${v.temp}, BP ${v.bp}, HR ${v.hr}, RR ${v.rr}, SpO₂ ${v.spo2}, Weight ${v.weight}.`,
+                    status: 'info',
+                    measuredAtMin: minutesUsed,
+                  },
+                ];
+              });
+            }}
           />
         </div>
 

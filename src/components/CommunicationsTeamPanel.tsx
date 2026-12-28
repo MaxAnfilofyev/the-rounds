@@ -256,6 +256,8 @@ interface CommunicationsTeamPanelProps {
   onSelectTerm: (term: GlossaryTerm) => void;
   focusScienceConceptId?: string | null;
   onExploreConcepts?: (conceptIds: string[], depth?: ConceptDepth) => void;
+  onLogTriageVitals?: () => void;
+  triageVitalsLogged?: boolean;
 }
 
 /**
@@ -343,6 +345,8 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   onSelectTerm,
   focusScienceConceptId = null,
   onExploreConcepts,
+  onLogTriageVitals,
+  triageVitalsLogged = false,
 }) => {
   const [draft, setDraft] = useState('');
   const [rationaleDraft, setRationaleDraft] = useState('');
@@ -957,12 +961,31 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                     openCaptureFromText(
                       'rn_chloe_note',
                       phrase,
-                      'Triage note: thermometer battery failed (intake vitals blank); laterality & home meds unrecorded.',
+                      triageContact?.static_note ?? '',
                       true,
                     )
                   }
                 />
               </p>
+              {onLogTriageVitals &&
+                caseFile.case_id !== 'pcp_001_otitis' &&
+                caseFile.case_id !== 'pcp_002_strep' && (
+                  <div style={{ marginBlockStart: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                    {triageVitalsLogged ? (
+                      <span style={{ fontSize: '0.78rem', color: 'var(--jade)', fontWeight: 700 }}>
+                        ✓ Triage Vitals Logged to Chart
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn--sm btn--primary"
+                        onClick={onLogTriageVitals}
+                      >
+                        Log Triage Vitals to Chart
+                      </button>
+                    )}
+                  </div>
+                )}
 
               <div style={{ fontSize: '0.72rem', color: 'var(--ink-subtle)' }}>
                 Click this note or highlight any phrase to add it to Living Case Notes.
