@@ -657,7 +657,78 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       terms={caseFile.glossary_terms}
                       onSelectTerm={onSelectTerm}
                     />
-                  </p></>}
+                  </p>
+                  {equippedGate.tool_id === 'vitals_temp' && (
+                    <div
+                      style={{
+                        marginBlockStart: '0.65rem',
+                        padding: '0.6rem 0.75rem',
+                        borderRadius: '8px',
+                        background: 'var(--paper-soft, rgba(0,0,0,0.03))',
+                        border: '1px solid var(--border-subtle, rgba(0,0,0,0.1))',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: '0.5rem',
+                      }}
+                    >
+                      <div>
+                        <span className="section-kicker" style={{ display: 'block' }}>Digital Thermometer Reading</span>
+                        <strong style={{ fontSize: '1.15rem' }}>
+                          {toolDone || measuredVitals.temp ? caseFile.patient.vitals.temp : '— °C (not yet measured)'}
+                        </strong>
+                      </div>
+                      {!toolDone && (
+                        <button
+                          type="button"
+                          className="btn btn--sm btn--primary"
+                          onClick={() => onPerformAndRecordTool(equippedGate)}
+                        >
+                          Take Temperature
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {equippedGate.tool_id === 'vitals_bp' && (
+                    <div
+                      style={{
+                        marginBlockStart: '0.65rem',
+                        padding: '0.6rem 0.75rem',
+                        borderRadius: '8px',
+                        background: 'var(--paper-soft, rgba(0,0,0,0.03))',
+                        border: '1px solid var(--border-subtle, rgba(0,0,0,0.1))',
+                        display: 'grid',
+                        gap: '0.45rem',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
+                        <span className="section-kicker">Vital Signs Monitor</span>
+                        {!toolDone && (
+                          <button
+                            type="button"
+                            className="btn btn--sm btn--primary"
+                            onClick={() => onPerformAndRecordTool(equippedGate)}
+                          >
+                            Measure Vitals
+                          </button>
+                        )}
+                      </div>
+                      {toolDone || measuredVitals.bp ? (
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(110px, 1fr))', gap: '0.4rem', fontSize: '0.84rem' }}>
+                          <div><span style={{ color: 'var(--ink-muted)' }}>BP:</span> <strong>{caseFile.patient.vitals.bp}</strong></div>
+                          <div><span style={{ color: 'var(--ink-muted)' }}>HR:</span> <strong>{caseFile.patient.vitals.hr}</strong></div>
+                          <div><span style={{ color: 'var(--ink-muted)' }}>RR:</span> <strong>{caseFile.patient.vitals.rr}</strong></div>
+                          <div><span style={{ color: 'var(--ink-muted)' }}>SpO₂:</span> <strong>{caseFile.patient.vitals.spo2}</strong></div>
+                          <div><span style={{ color: 'var(--ink-muted)' }}>Weight:</span> <strong>{caseFile.patient.vitals.weight}</strong></div>
+                        </div>
+                      ) : (
+                        <span style={{ fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+                          Click <strong>Measure Vitals</strong> to take blood pressure, pulse, respiratory rate, SpO₂, and weight.
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  </>}
                 </div>
 
                 {!extra && (() => {

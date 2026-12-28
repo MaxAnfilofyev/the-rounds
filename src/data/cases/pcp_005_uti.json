@@ -308,14 +308,14 @@
         "file": "synth:vesicular_normal",
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
-        "patient_description": "Clear vesicular breath sounds throughout all fields; no wheezes, crackles, or rhonchi.",
+        "patient_description": "Clear vesicular breath sounds bilaterally; no wheezes or crackles.",
         "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
         "file": "synth:heart_108bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
-        "patient_description": "Regular S1 and S2 at 104 bpm (mildly brisk with fever), no murmurs, rubs, or gallops.",
+        "patient_description": "Regular S1 and S2 at 78 bpm, no murmurs, rubs, or gallops.",
         "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
       }
     }
