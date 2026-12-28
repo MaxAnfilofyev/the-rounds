@@ -1693,20 +1693,36 @@ export function App() {
             onSelectTerm={handleSelectGlossaryTerm}
             focusScienceConceptId={focusScienceConceptId}
             onExploreConcepts={handleExploreConcepts}
-            triageVitalsLogged={Boolean(measuredVitals.temp && measuredVitals.bp)}
+            triageVitalsLogged={findings.some((f) => f.label === 'Intake Triage Vitals (RN Handoff)')}
             onLogTriageVitals={() => {
+              const note =
+                CASE_FILE.contacts.find((c) => c.availability === 'notes_only')?.static_note ?? '';
               const v = CASE_FILE.patient.vitals;
-              setMeasuredVitals((prev) => ({
-                ...prev,
-                Temp: v.temp ?? prev.Temp,
-                HR: v.hr ?? prev.HR,
-                BP: v.bp ?? prev.BP,
-                RR: v.rr ?? prev.RR,
-                SpO2: v.spo2 ?? prev.SpO2,
-                Weight: v.weight ?? prev.Weight,
-                temp: v.temp ?? prev.temp,
-                bp: v.bp ?? prev.bp,
-              }));
+              const hasTemp = /\b(temp|°c|°f|afebrile|fever)\b/i.test(note);
+              const hasBp = /\bbp\b|\b\d{2,3}\/\d{2,3}\b/i.test(note);
+              const hasHr = /\b(hr|bpm|pulse)\b/i.test(note);
+              const hasRr = /\brr\b/i.test(note);
+              const hasSpo2 = /\bspo2\b/i.test(note);
+              const hasWeight = /\b(weight|kg)\b/i.test(note);
+              const parts: string[] = [];
+              setMeasuredVitals((prev) => {
+                const next = { ...prev };
+                if (hasTemp && v.temp) { next.Temp = v.temp; next.temp = v.temp; parts.push(`Temp ${v.temp}`); }
+                if (hasBp && v.bp) { next.BP = v.bp; next.bp = v.bp; parts.push(`BP ${v.bp}`); }
+                if (hasHr && v.hr) { next.HR = v.hr; parts.push(`HR ${v.hr}`); }
+                if (hasRr && v.rr) { next.RR = v.rr; parts.push(`RR ${v.rr}`); }
+                if (hasSpo2 && v.spo2) { next.SpO2 = v.spo2; parts.push(`SpO₂ ${v.spo2}`); }
+                if (hasWeight && v.weight) { next.Weight = v.weight; parts.push(`Weight ${v.weight}`); }
+                return next;
+              });
+              const summaryParts: string[] = [];
+              if (hasTemp && v.temp) summaryParts.push(`Temp ${v.temp}`);
+              if (hasBp && v.bp) summaryParts.push(`BP ${v.bp}`);
+              if (hasHr && v.hr) summaryParts.push(`HR ${v.hr}`);
+              if (hasRr && v.rr) summaryParts.push(`RR ${v.rr}`);
+              if (hasSpo2 && v.spo2) summaryParts.push(`SpO₂ ${v.spo2}`);
+              if (hasWeight && v.weight) summaryParts.push(`Weight ${v.weight}`);
+              if (summaryParts.length === 0) return;
               setFindings((prev) => {
                 if (prev.some((f) => f.label === 'Intake Triage Vitals (RN Handoff)')) return prev;
                 return [
@@ -1715,8 +1731,8 @@ export function App() {
                     toolId: 'vitals_bp',
                     category: 'vitals',
                     label: 'Intake Triage Vitals (RN Handoff)',
-                    summary: `Temp ${v.temp} · BP ${v.bp} · HR ${v.hr} · RR ${v.rr} · SpO₂ ${v.spo2} · Weight ${v.weight}`,
-                    detail: `Imported from RN triage handoff note: Temp ${v.temp}, BP ${v.bp}, HR ${v.hr}, RR ${v.rr}, SpO₂ ${v.spo2}, Weight ${v.weight}.`,
+                    summary: summaryParts.join(' · '),
+                    detail: `Imported from RN triage handoff note: ${summaryParts.join(', ')}.`,
                     status: 'info',
                     measuredAtMin: minutesUsed,
                   },

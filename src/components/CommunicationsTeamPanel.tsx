@@ -968,8 +968,9 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 />
               </p>
               {onLogTriageVitals &&
-                caseFile.case_id !== 'pcp_001_otitis' &&
-                caseFile.case_id !== 'pcp_002_strep' && (
+                /\b(bp|spo2|temp|°c|°f|bpm|afebrile|vitals?\s+are\s+normal)\b/i.test(
+                  triageContact?.static_note ?? '',
+                ) && (
                   <div style={{ marginBlockStart: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     {triageVitalsLogged ? (
                       <span style={{ fontSize: '0.78rem', color: 'var(--jade)', fontWeight: 700 }}>
