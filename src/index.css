@@ -2414,34 +2414,6 @@ dialog.rounds-dialog::backdrop {
   gap: 0.65rem;
 }
 
-.science-tutor-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.55rem;
-  padding-block-end: 0.55rem;
-  border-block-end: 1px solid var(--paper-rule);
-}
-
-.science-tutor-identity {
-  display: flex;
-  align-items: center;
-  gap: 0.58rem;
-}
-
-.science-tutor-name {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: 0.98rem;
-  color: var(--ink);
-}
-
-.science-tutor-sub {
-  font-size: 0.73rem;
-  color: var(--ink-subtle);
-}
-
 .science-domain-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2632,6 +2604,9 @@ body {
     gap: 0.32rem;
   }
 
+}
+
+@media (max-width: 1200px), (max-height: 800px) {
   /* Compact Single-Row Mobile Header (< 10% viewport height) */
   .top-strip {
     min-inline-size: 0;
@@ -2839,6 +2814,12 @@ body {
     gap: 0.5rem;
   }
 
+  .mobile-case-drawer { max-block-size: 45dvh; overflow: auto; }
+  .mobile-top-actions { flex-wrap: wrap; gap: .5rem; }
+  .mobile-top-actions button:last-child { inline-size: auto; padding-inline: .6rem; }
+}
+
+@media (max-width: 900px) {
   /* Single Active Pane Switching (keeps all 3 panels mounted so chat/audio state persists) */
   .pane-slot {
     display: none;
@@ -4024,4 +4005,20 @@ dialog.rounds-dialog--fullscreen .dialog-body {
   font-weight: 600;
 }
 
+
+
+.science-options { flex: none; max-height: 25dvh; overflow: auto; padding-block: .35rem; }
+.science-composer .input-with-mic { min-width: 0; }
+.science-tutor-docked { padding: .35rem; }
+.science-tutor-docked .science-tutor-shell { gap: .3rem; }
+.active-lens-body--scroll .focused-lens-stage { flex: 1 0 auto; }
+.exam-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.exam-plate { display: block; width: 100%; max-height: 34dvh; margin: auto; }
+.clickable-media-btn:has(.exam-plate) { width: 100%; }
+.clickable-media-btn img.exam-plate { height: auto; object-fit: contain; }
+
+.exam-view { display:grid; gap:.6rem; margin-bottom:.8rem; min-width:0; }
+.exam-view .stage-select { max-width:100%; }
+.exam-view .clickable-media-btn { min-height: 8rem; }
+.briefing-photo { width:100%; height:clamp(100px,27dvh,260px); object-fit:cover; object-position:50% 35%; border-radius:12px; }
 

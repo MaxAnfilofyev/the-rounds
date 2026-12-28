@@ -1,0 +1,24 @@
+{
+  "patients": {
+    "pcp_002_strep": "11-year-old South Asian girl",
+    "pcp_001_otitis": "7-year-old boy"
+  },
+  "areas": {
+    "feet": ["foot|feet|toes?|toenails?", "Skin is intact. No visible swelling or rash."],
+    "hands": ["hands?|palms?|fingers?|fingernails?", "Fingers and nails appear normal. No visible rash."],
+    "eyes": ["eyes?|eyelids?|pupils?|conjunctiva", "No visible redness or discharge."],
+    "knees": ["knees?|kneecaps?", "Both knees look similar. No visible swelling."],
+    "arms": ["arms?|forearms?|elbows?|wrists?", "Skin is clear. No visible swelling."],
+    "legs": ["legs?|shins?|calves|ankles?", "No visible rash or swelling on the lower legs."],
+    "skin": ["rash|skin|trunk", "No rash is visible on the skin."],
+    "abdomen": ["abdomen|belly|stomach", "No visible distension."],
+    "nose": ["nose|nostrils?|nasal", "No visible nasal discharge."],
+    "throat": ["tonsil[a-z]*|uvula[a-z]*|throat|mouth|oropharyn[a-z]*|pharyn[a-z]*|palate|say ah+", "The throat is mildly pink. The tonsils are not enlarged and have no white patches."],
+    "neck": ["neck|jaw|glands?|nodes?|lymph[a-z]*|cervical|submandibular", "No visible changes on the front of the neck."],
+    "outer ear": ["ears?|pinna|tragus|mastoid", "No visible redness or swelling behind the ear."]
+  },
+  "overrides": {
+    "pcp_001_otitis": {"nose": "A small amount of clear nasal discharge is visible."},
+    "pcp_002_strep": {"throat": "Both tonsils are enlarged with white patches. The uvula is centered.", "neck": "Front of the neck. Check below the jaw on each side for tenderness."}
+  }
+}

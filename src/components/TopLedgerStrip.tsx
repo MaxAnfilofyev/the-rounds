@@ -96,43 +96,6 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
           </span>
         </button>
 
-        <div className="mobile-top-actions">
-          <button
-            type="button"
-            className="mobile-icon-btn"
-            onClick={onOpenWalkthrough}
-            aria-label="Open quick walkthrough guide"
-            title="Quick Guide"
-          >
-            <HelpCircle size={16} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className={`mobile-icon-btn ${aiActive ? 'mobile-icon-btn--jade' : ''}`}
-            onClick={onOpenAiSettings}
-            aria-label={aiActive ? `Conversation AI (${aiConfig.provider})` : 'Conversation AI Settings'}
-          >
-            <Sparkles size={16} aria-hidden="true" />
-          </button>
-
-          <button
-            type="button"
-            className={`mobile-icon-btn ${activeRefresherCount > 0 ? 'mobile-icon-btn--alert' : ''}`}
-            onClick={onOpenSkillTree}
-            aria-label={
-              activeRefresherCount > 0
-                ? `Rounds Map & Skill Tree (${activeRefresherCount} refresher due)`
-                : 'Rounds Map & Skill Tree'
-            }
-          >
-            <Leaf size={17} aria-hidden="true" />
-            {activeRefresherCount > 0 && (
-              <span className="mobile-alert-dot" aria-hidden="true" />
-            )}
-          </button>
-        </div>
-
         {/* Ultra-slim 3px visit progress hairline along bottom of mobile header */}
         <div className="mobile-top-progress" aria-hidden="true">
           <div
@@ -145,6 +108,43 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
       {/* Expandable Mobile Case Controls Drawer (only when tapped on mobile) */}
       {mobileMetaOpen && (
         <div id="mobile-case-drawer" className="mobile-case-drawer">
+          <div className="mobile-top-actions">
+            <button
+              type="button"
+              className="mobile-icon-btn"
+              onClick={onOpenWalkthrough}
+              aria-label="Open quick walkthrough guide"
+              title="Quick Guide"
+            >
+              <HelpCircle size={16} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className={`mobile-icon-btn ${aiActive ? 'mobile-icon-btn--jade' : ''}`}
+              onClick={onOpenAiSettings}
+              aria-label={aiActive ? `Conversation AI (${aiConfig.provider})` : 'Conversation AI Settings'}
+            >
+              <Sparkles size={16} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className={`mobile-icon-btn ${activeRefresherCount > 0 ? 'mobile-icon-btn--alert' : ''}`}
+              onClick={onOpenSkillTree}
+              aria-label={
+                activeRefresherCount > 0
+                  ? `Rounds Map & Skill Tree (${activeRefresherCount} refresher due)`
+                  : 'Rounds Map & Skill Tree'
+              }
+            >
+              <Leaf size={17} aria-hidden="true" /> Rounds map &amp; skills
+              {activeRefresherCount > 0 && (
+                <span className="mobile-alert-dot" aria-hidden="true" />
+              )}
+            </button>
+          </div>
+
           <div className="mobile-case-drawer-row">
             <label htmlFor="mobile-case-select" className="mobile-drawer-label">
               Mission / Case
@@ -158,6 +158,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
                 setMobileMetaOpen(false);
               }}
             >
+              <option value="followup">Case #3 · Family follow-up</option>
               {PLAYABLE_CASE_IDS.map((cid) => (
                 <option key={cid} value={cid}>
                   {CASE_SHORT_LABELS[cid] ?? cid}
@@ -222,6 +223,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
               value={caseFile.case_id}
               onChange={(e) => onSelectCase(e.target.value)}
             >
+              <option value="followup">Case #3 · Family follow-up</option>
               {PLAYABLE_CASE_IDS.map((cid) => (
                 <option key={cid} value={cid}>
                   {CASE_SHORT_LABELS[cid] ?? cid}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#f6efdd"/>
+<defs><linearGradient id="skin"><stop stop-color="#ad6d50"/><stop offset=".54" stop-color="#e4a785"/><stop offset="1" stop-color="#c18060"/></linearGradient>
+<g id="foot" fill="url(#skin)" stroke="#9b6046" stroke-width="2">
+<rect x="177" y="27" width="44" height="95" rx="22.0"/><rect x="182" y="35" width="34" height="22.0" rx="6" fill="#edc3ac" stroke="none"/>
+<rect x="144" y="24" width="32" height="95" rx="16.0"/><rect x="149" y="32" width="22" height="16.0" rx="6" fill="#edc3ac" stroke="none"/>
+<rect x="114" y="37" width="30" height="95" rx="15.0"/><rect x="119" y="45" width="20" height="15.0" rx="6" fill="#edc3ac" stroke="none"/>
+<rect x="87" y="55" width="27" height="95" rx="13.5"/><rect x="92" y="63" width="17" height="13.5" rx="6" fill="#edc3ac" stroke="none"/>
+<rect x="64" y="80" width="24" height="95" rx="12.0"/><rect x="69" y="88" width="14" height="12.0" rx="6" fill="#edc3ac" stroke="none"/>
+<path d="M113 340Q112 267 77 190Q61 153 65 118Q135 70 219 83C247 148 191 219 204 340"/>
+</g></defs><use href="#foot"/><use href="#foot" transform="translate(480) scale(-1 1)"/>
+</svg>

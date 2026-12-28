@@ -1,3 +1,6 @@
+import { ExamView } from './ExamView';
+import { findArea, examInfo } from '../lib/examViews';
+import { mayaViews } from '../lib/mayaViews';
 import React, { useState } from 'react';
 import {
   Check,
@@ -38,6 +41,8 @@ interface ActiveViewPanelProps {
   activeLens: ActiveLensId;
   activeCastId?: string;
   onSelectRoomPerson?: (castId: 'patient_leo' | 'mom_elena') => void;
+  examArea: string;
+  onOpenInspection: (area: string) => void;
   onChangeLens: (lens: ActiveLensId) => void;
   equippedToolId: string;
   equippedSlotNumber: number | null;
@@ -78,6 +83,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   activeLens,
   activeCastId,
   onSelectRoomPerson,
+  examArea, onOpenInspection,
   onChangeLens,
   equippedToolId,
   equippedSlotNumber,
@@ -126,10 +132,28 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
     setActiveAudio(playing ? preset : null);
   };
 
+  const isMaya = caseFile.case_id === 'pcp_002_strep';
+  const inspectingMaya = isMaya && equippedGate.tool_id === 'inspection_general';
+  const requestedView = findArea(wildGooseInput);
+  const [palpated, setPalpated] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const inspecting = equippedGate.tool_id === 'inspection_general';
+  const extra = inspecting && !['throat', 'neck'].includes(examArea);
+  React.useEffect(() => {
+    if (inspectingMaya && activeLens === 'focused' && examArea === 'throat') setSeen(true);
+  }, [activeLens, inspectingMaya, examArea]);
+  const openView = (area: string) => {
+    onOpenInspection(area);
+    setExtraCheckOpen(false);
+    setWildGooseInput('');
+  };
+  const incomplete = inspectingMaya && !toolDone && (!seen || !palpated);
+
   const handleWildGooseSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = wildGooseInput.trim();
     if (!trimmed) return;
+    if (requestedView) return openView(requestedView);
     onRunWildGoose(
       `Extra Check: ${trimmed}`,
       `${trimmed}: ${caseFile.wild_goose_chase_defaults}`,
@@ -149,15 +173,15 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
 
   const lensSubtitle =
     activeLens === 'bedside'
-      ? 'Room 2 · Click scene to inspect full screen'
+      ? 'Select the patient image to inspect full screen'
       : activeLens === 'focused'
-        ? PLAIN_TOOL_TITLES[equippedGate.tool_id]?.subtitle ?? 'Focused Examination / Zoom Lens'
+        ? (inspectingMaya ? equippedGate.label : PLAIN_TOOL_TITLES[equippedGate.tool_id]?.subtitle) ?? 'Focused Examination / Zoom Lens'
         : uiStage >= 3
           ? 'Lab Results & Prior Record Trends'
           : 'Ordered Lab & Test Results';
 
   const equippedPlainName =
-    PLAIN_TOOL_TITLES[equippedGate.tool_id]?.title ?? equippedGate.label;
+    (inspectingMaya ? equippedGate.label : PLAIN_TOOL_TITLES[equippedGate.tool_id]?.title) ?? equippedGate.label;
 
   const bedsideSrc = resolveCaseMediaUrl(caseFile.sensory_media.patient_visual);
   const otoscopeSrc = resolveCaseMediaUrl(
@@ -167,7 +191,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   );
 
   // Only allow scrolling on Lab & Test Results when list grows long; Bedside & Focused fit to viewport!
-  const allowScroll = activeLens === 'labs' || (activeLens === 'focused' && equippedGate.tool_id === 'stethoscope');
+  const allowScroll = inspecting || isMaya || activeLens === 'labs' || (activeLens === 'focused' && equippedGate.tool_id === 'stethoscope');
 
   return (
     <main id="ehr-main" className="journal-panel" tabIndex={-1} aria-label="Active View">
@@ -202,7 +226,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
         >
           <Stethoscope size={14} aria-hidden="true" />
           <span>
-            {equippedGate.tool_id === 'otoscope' ? 'Focused Ear Exam' : 'Focused Exam'}
+            {equippedGate.tool_id === 'otoscope' ? 'Focused Ear Exam' : inspectingMaya ? 'Throat & neck' : 'Focused Exam'}
           </span>
         </button>
 
@@ -278,7 +302,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   onOpenLightbox({
                     src: bedsideSrc,
                     alt: caseFile.sensory_media.patient_visual_alt,
-                    title: 'Bedside Observation — Room 2',
+                    title: 'Bedside observation',
                     caption: 'Unlabelled patient scene — click image to toggle 1.6× zoom.',
                   })
                 }
@@ -347,6 +371,8 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   </button>
                 )}
 
+                {isMaya && <button type="button" className="btn btn--sm btn--primary"
+                  onClick={() => openView('throat')}>Examine throat and neck</button>}
                 <button
                   type="button"
                   className="btn btn--sm"
@@ -401,6 +427,12 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
               {extraCheckOpen && (
                 <div className="box" style={{ padding: '0.52rem 0.65rem', borderStyle: 'dashed' }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginBlockEnd: '0.38rem' }}>
+                    {isMaya && mayaViews.map(view => (
+                      <button key={view.src} type="button" className="btn btn--sm"
+                        onClick={() => openView(view.area)}>
+                        {view.title}{view.extraMinutes && ' (preview)'}
+                      </button>
+                    ))}
                     {caseFile.wild_goose_options.map((opt) => (
                       <button
                         key={opt.id}
@@ -437,7 +469,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     </div>
                     <button type="submit" className="btn btn--sm">
                       <Search size={12} aria-hidden="true" />
-                      <span>1m</span>
+                      <span>{requestedView ? 'View' : '1m'}</span>
                     </button>
                   </form>
                 </div>
@@ -612,6 +644,11 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
             ) : (
               <div style={{ inlineSize: '100%', textAlign: 'start', display: 'grid', gap: '0.55rem' }}>
                 <div className="box">
+                  {inspecting && <ExamView key={caseFile.case_id + examArea}
+                    caseId={caseFile.case_id} area={examArea} choose={openView}
+                    zoom={onOpenLightbox} palpated={palpated || toolDone}
+                    onPalpate={() => setPalpated(true)} />}
+                  {!extra && <>
                   <p className="section-kicker">Bedside Placement Step</p>
                   <h3 className="section-heading">{equippedPlainName}</h3>
                   <p style={{ margin: '0.15rem 0 0', fontSize: '0.84rem' }}>
@@ -620,10 +657,10 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                       terms={caseFile.glossary_terms}
                       onSelectTerm={onSelectTerm}
                     />
-                  </p>
+                  </p></>}
                 </div>
 
-                {(() => {
+                {!extra && (() => {
                   const hideRationaleByDefault =
                     uiStage >= 2 || (toolSkill?.level ?? 1) >= 2;
                   const rationaleRevealKey = `rationale:${equippedGate.tool_id}`;
@@ -665,7 +702,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   );
                 })()}
 
-                {toolDone && (
+                {!extra && toolDone && (
                   <div
                     className={`box ${
                       equippedGate.status === 'abnormal' ? 'box--ochre' : 'box--jade'
@@ -686,6 +723,14 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
 
             {/* Direct Single-Click Record to Case Notes (Always visible above the fold!) */}
             <div className="focused-bottom-actions">
+              {extra ? <button type="button" className="record-action-btn"
+                disabled={findings.some(f => f.label === 'Inspect ' + examArea)}
+                onClick={() => onRunWildGoose('Inspect ' + examArea, examInfo(caseFile.case_id, examArea).description, 1)}>
+                {findings.some(f => f.label === 'Inspect ' + examArea) ? 'Recorded' : 'Record observation (1 min)'}
+              </button> : incomplete ? <button type="button" className="record-action-btn"
+                onClick={() => openView(!seen ? 'throat' : 'neck')}>
+                {!seen ? 'Inspect tonsils and uvula' : 'Check neck nodes before recording'}
+              </button> : <>
               <button
                 type="button"
                 className={`record-action-btn ${toolDone ? 'record-action-btn--done' : ''}`}
@@ -728,6 +773,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                     </>
                   )}
               </div>
+              </>}
             </div>
           </div>
         )}

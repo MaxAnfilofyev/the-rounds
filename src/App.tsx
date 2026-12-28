@@ -1,3 +1,6 @@
+import { ModalDialog as Briefing } from './components/ModalDialog';
+import { FollowUp } from './components/FollowUp';
+import { findArea } from './lib/examViews';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { CASE_REGISTRY } from './data/caseRegistry';
@@ -324,6 +327,15 @@ export function App() {
   const [activeLens, setActiveLens] = useState<ActiveLensId>(
     () => initialSession?.activeLens ?? 'bedside',
   );
+  const [briefing, setBriefing] = useState(!initialSession?.minutesUsed);
+  const [followUp, setFollowUp] = useState(false);
+  const [examArea, setExamArea] = useState('throat');
+  const inspectArea = (area: string) => {
+    setExamArea(area);
+    setEquippedToolId('inspection_general');
+    setActiveLens('focused');
+    setMobilePane('room');
+  };
   const [equippedToolId, setEquippedToolId] = useState<string>(
     () => initialSession?.equippedToolId ?? 'otoscope',
   );
@@ -1214,6 +1226,12 @@ export function App() {
       text,
     });
 
+    const requested = findArea(text);
+    if (member.id === 'patient_leo' && requested && /\b(inspect|examine|look (?:at|inside|in)|check|palpate|show me|open your mouth|say ah+)/i.test(text)) {
+      inspectArea(requested);
+      appendToThread(member.id, { sender: 'contact', authorName: member.shortName, text: 'Okay.' });
+      return;
+    }
     if (member.id === 'attending_chen') {
       const talkedToMom = (threads.mom_elena ?? []).some(
         (m) => m.sender === 'player',
@@ -1366,7 +1384,7 @@ export function App() {
       {
         toolId: `wg-${Date.now()}`,
         label,
-        summary: 'Normal / unrelated to ear pain',
+        summary: findingText,
         detail: findingText,
         status: 'normal',
         measuredAtMin: nextMin,
@@ -1506,6 +1524,8 @@ export function App() {
   const handleSelectCase = (nextCaseId: string) => {
     const targetCase = CASE_REGISTRY[nextCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
     auscultationSynth.stop();
+    setBriefing(true);
+    setExamArea('throat');
     setActiveCaseId(targetCase.case_id);
     setMinutesUsed(0);
     setMeasuredVitals({});
@@ -1621,7 +1641,7 @@ export function App() {
         onOpenAiSettings={() => setAiModalOpen(true)}
         onOpenSkillTree={() => setDrawerState({ open: true, tab: 'skills' })}
         onOpenWalkthrough={() => setWalkthroughOpen(true)}
-        onSelectCase={handleSelectCase}
+        onSelectCase={id => id === 'followup' ? setFollowUp(true) : handleSelectCase(id)}
         onSaveAndReset={() => {
           void handleSaveAndExit();
         }}
@@ -1821,6 +1841,9 @@ export function App() {
                   setActiveCastId(personId);
                   setMobilePane('talk');
                 }}
+                key={activeCaseId + String(briefing)}
+                examArea={examArea}
+                onOpenInspection={inspectArea}
                 onChangeLens={setActiveLens}
                 equippedToolId={equippedToolId}
                 equippedSlotNumber={equippedSlotNumber}
@@ -1976,8 +1999,29 @@ export function App() {
       />
 
       {/* First-Time & Returning User Interactive Spotlight Walkthrough */}
+      {followUp && <FollowUp close={() => setFollowUp(false)} />}
+      {!followUp && <Briefing open={briefing} title={CASE_FILE.title} subtitle="Primary care · Case briefing"
+        onClose={() => setBriefing(false)} lightDismiss={false}
+        footer={<div className="exam-actions">
+          <button className="btn" onClick={() => handleSelectCase('pcp_001_otitis')}>1 · Ear pain</button>
+          <button className="btn" onClick={() => handleSelectCase('pcp_002_strep')}>2 · Sore throat</button>
+          <button className="btn" onClick={() => setFollowUp(true)}>3 · Family follow-up</button>
+          <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
+        </div>}>
+        <img className="briefing-photo" src={resolveCaseMediaUrl(CASE_FILE.sensory_media.patient_visual)}
+          alt={CASE_FILE.sensory_media.patient_visual_alt} />
+        <h3>{CASE_FILE.patient.name}, {CASE_FILE.patient.age}</h3>
+        <p>{CASE_FILE.patient.chief_complaint}</p>
+        <h3>What to practice</h3>
+        <ol>
+          <li>Ask the child and parent how the symptoms began.</li>
+          <li>{activeCaseId === 'pcp_001_otitis' ? 'Compare both ears and explain what looks different.'
+            : 'Inspect the throat and check the neck for tenderness.'}</li>
+          <li>Decide whether testing is needed and explain your plan to the family.</li>
+        </ol>
+      </Briefing>}
       <WalkthroughModal
-        open={walkthroughOpen}
+        open={walkthroughOpen && !briefing && !followUp}
         onFocusMobilePane={setMobilePane}
         onClose={() => setWalkthroughOpen(false)}
       />

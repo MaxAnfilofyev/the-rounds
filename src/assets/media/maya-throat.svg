@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+<rect width="480" height="320" fill="#f6efdd"/>
+<defs>
+<radialGradient id="t"><stop stop-color="#ff806c"/><stop offset="1" stop-color="#a52037"/></radialGradient>
+<radialGradient id="p"><stop stop-color="#b63746"/><stop offset="1" stop-color="#ff9684"/></radialGradient>
+<g id="side">
+<path fill="url(#t)" d="M116 157C120 110 161 95 180 123Q203 128 195 160Q217 184 191 205C204 245 132 244 119 212Q98 199 116 157"/>
+<path fill="#fff1cf" d="M138 139q-8-14 12-13l7 5 9-2 4 12-15 7-6-5zM171 163l9-9q15 5 4 17l-13 4-6-7zM128 187q0-18 12-9l7 13 10 5-4 8-16-2zM167 211l8-9 9 5-6 9z"/>
+<path stroke="#ffac99" stroke-width="12" fill="none" stroke-linecap="round" d="M91 193Q83 78 212 71"/>
+</g></defs>
+<rect width="480" height="320" fill="url(#p)"/>
+<ellipse cx="240" cy="186" rx="151" ry="122" fill="#511122"/>
+<use href="#side"/><use href="#side" transform="translate(480) scale(-1 1)"/>
+<path fill="url(#p)" d="M0 183Q85 56 184 93C234 108 207 157 240 158C273 157 246 108 296 93Q395 56 480 183V0H0"/>
+<path fill="#ec757a" stroke="#ae3547" stroke-width="4" d="M0 320V224Q70 254 145 224Q187 204 240 222Q293 204 335 224Q410 254 480 224V320"/>
+<path fill="none" stroke="#c54e5c" stroke-width="5" d="M240 223q-5 35 0 70"/>
+</svg>

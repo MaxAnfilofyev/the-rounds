@@ -1,3 +1,4 @@
+import { installExamRoute } from './exam-images.js';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -394,6 +395,8 @@ app.put('/api/admin/ai-config', async (req, res) => {
 });
 
 // Free-flowing character chat proxy with automatic fallback signal
+installExamRoute(app, verifyCaller, resolveEffectiveAiConfig);
+
 app.post('/api/chat', async (req, res) => {
   const decoded = await verifyCaller(req);
   if (!decoded) {

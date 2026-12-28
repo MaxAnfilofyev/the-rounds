@@ -14,7 +14,7 @@ import {
   generateScienceTutorReply,
   type ScienceTutorMessage,
 } from '../lib/scienceTutorEngine';
-import { CharacterPortrait } from './BotanicalVisuals';
+
 import { DictationMicButton } from './DictationMicButton';
 import { GlossaryText } from './GlossaryText';
 
@@ -54,6 +54,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
     buildConceptStarterMessage(focusConceptId ?? undefined),
   ]);
   const [activeDomain, setActiveDomain] = useState<'all' | ConceptDomain>('all');
+  const [topicsOpen, setTopicsOpen] = useState(false);
   const [draft, setDraft] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [dynamicSuggestions, setDynamicSuggestions] = useState<DynamicPromptChip[] | null>(
@@ -195,42 +196,6 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
 
   return (
     <div className="science-tutor-shell" aria-label="Socratic Science Tutor conversation">
-      {/* Header with Dr. Noor portrait & Depth Layer Pill */}
-      <header className="science-tutor-header">
-        <div className="science-tutor-identity">
-          <CharacterPortrait id="science_noor" size={40} />
-          <div>
-            <strong className="science-tutor-name">
-              Dr. Noor Al-Mansoor, PhD
-            </strong>
-            <div className="science-tutor-sub">
-              Socratic Science Mentor · Physics, Biology, Chemistry &amp; Anatomy · No Time Cost
-            </div>
-          </div>
-        </div>
-        <span className="meta-chip meta-chip--jade">
-          Depth: {latestDepthBadge}
-        </span>
-      </header>
-
-      {/* Discipline Filter Pills */}
-      <div className="science-domain-bar" role="group" aria-label="Filter science curiosity prompts by discipline">
-        {DOMAIN_FILTERS.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            className={`science-domain-pill ${
-              activeDomain === d.id ? 'science-domain-pill--active' : ''
-            }`}
-            aria-pressed={activeDomain === d.id}
-            onClick={() => setActiveDomain(d.id)}
-          >
-            {d.icon}
-            <span>{d.label}</span>
-          </button>
-        ))}
-      </div>
-
       {/* Dialogue Thread */}
       <div className="science-tutor-thread" ref={logRef} aria-live="polite">
         {messages.map((msg) => (
@@ -276,28 +241,51 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         )}
       </div>
 
-      {/* Adaptive Curiosity Prompt Chips */}
-      {filteredPrompts.length > 0 && (
-        <div
-          className="science-prompts-row"
-          aria-label={dynamicSuggestions ? 'Follow-up questions' : 'Curiosity starter questions'}
-        >
-          {filteredPrompts.map((prompt) => (
-            <button
-              key={prompt.id}
-              type="button"
-              className="science-prompt-chip"
-              disabled={isThinking}
-              onClick={() => {
-                void sendScienceMessage(prompt.question);
-              }}
+      {topicsOpen && (
+        <div className="science-options">
+          <span className="meta-chip">Depth: {latestDepthBadge}</span>
+          {/* Discipline Filter Pills */}
+          <div className="science-domain-bar" role="group" aria-label="Filter science curiosity prompts by discipline">
+            {DOMAIN_FILTERS.map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                className={`science-domain-pill ${
+                  activeDomain === d.id ? 'science-domain-pill--active' : ''
+                }`}
+                aria-pressed={activeDomain === d.id}
+                onClick={() => setActiveDomain(d.id)}
+              >
+                {d.icon}
+                <span>{d.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Adaptive Curiosity Prompt Chips */}
+          {filteredPrompts.length > 0 && (
+            <div
+              className="science-prompts-row"
+              aria-label={dynamicSuggestions ? 'Follow-up questions' : 'Curiosity starter questions'}
             >
-              {prompt.label}
-            </button>
-          ))}
+              {filteredPrompts.map((prompt) => (
+                <button
+                  key={prompt.id}
+                  type="button"
+                  className="science-prompt-chip"
+                  disabled={isThinking}
+                  onClick={() => {
+                    setTopicsOpen(false);
+                    void sendScienceMessage(prompt.question);
+                  }}
+                >
+                  {prompt.label}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       )}
-
       {/* Free-Form Socratic Input */}
       <form
         className="science-composer"
@@ -306,6 +294,16 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
           void sendScienceMessage(draft);
         }}
       >
+        <button
+          type="button"
+          className="btn btn--sm"
+          aria-expanded={topicsOpen}
+          aria-label={topicsOpen ? 'Hide topics' : 'Explore topics'}
+          title={topicsOpen ? 'Hide topics' : 'Explore topics'}
+          onClick={() => setTopicsOpen(!topicsOpen)}
+        >
+          <Sparkles size={16} aria-hidden="true" />
+        </button>
         <label htmlFor="science-tutor-input" className="visually-hidden">
           Ask Dr. Noor a science question or share your intuition
         </label>
