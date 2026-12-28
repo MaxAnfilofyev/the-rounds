@@ -56,7 +56,7 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
   },
   {
     id: 'inspection_general',
-    shortLabel: 'Head & Neck',
+    shortLabel: 'Physical Exam',
     label: 'Head, Throat & Behind-Ear Check',
     category: 'exams',
     minStage: 1,

@@ -73,7 +73,7 @@ const PLAIN_TOOL_TITLES: Record<string, { title: string; subtitle: string }> = {
   stethoscope: { title: 'Listen with Stethoscope', subtitle: 'Lungs & Heart Sound Comparison' },
   vitals_temp: { title: 'Oral Thermometer', subtitle: 'Basic Check · Body Temperature' },
   vitals_bp: { title: 'Vital Signs & Scale Weight', subtitle: 'Blood Pressure, Pulse, Breathing & Weight' },
-  inspection_general: { title: 'Head, Neck & Throat Check', subtitle: 'Outer Ear, Behind-Ear Bone & Throat' },
+  inspection_general: { title: 'Physical Exam', subtitle: 'Choose any body area to inspect' },
 };
 
 export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
