@@ -28,13 +28,13 @@ export const PLAYABLE_CASE_IDS = [
 ] as const;
 
 export const CASE_SHORT_LABELS: Record<string, string> = {
-  pcp_001_otitis: 'Case #1 · Ear Pain (Room 2)',
-  pcp_002_strep: 'Case #2 · Sore Throat (Room 3)',
-  pcp_003_asthma: 'Case #3 · Wheezing (Room 4)',
-  pcp_004_cellulitis: 'Case #4 · Red Shin (Room 5)',
-  pcp_005_uti: 'Case #5 · Burning & Urgency (Room 6)',
-  pcp_006_conjunctivitis: 'Case #6 · Pink Eye (Room 7)',
-  pcp_007_pneumonia: 'Case #7 · Cough & Fever (Room 8)',
+  pcp_001_otitis: 'Case #1 · Ear Pain',
+  pcp_002_strep: 'Case #2 · Sore Throat',
+  pcp_003_asthma: 'Case #3 · Wheezing',
+  pcp_004_cellulitis: 'Case #4 · Red Shin',
+  pcp_005_uti: 'Case #5 · Burning & Urgency',
+  pcp_006_conjunctivitis: 'Case #6 · Pink Eye',
+  pcp_007_pneumonia: 'Case #7 · Cough & Fever',
 };
 
 export const CASE_PRACTICE_STEPS: Record<string, [string, string, string]> = {
