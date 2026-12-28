@@ -306,6 +306,194 @@ export default {
       return jsonResponse({ ok: true });
     }
 
+    if (url.pathname === '/api/chat' && request.method === 'POST') {
+      const caller = await verifyFirebaseUser(request);
+      if (!caller) return jsonResponse({ mode: 'fallback', reason: 'unauthenticated' });
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ mode: 'fallback', reason: 'invalid_json' }, 400);
+      }
+      const userMessage = String(body?.userMessage || '').trim().slice(0, 1200);
+      if (!userMessage) return jsonResponse({ mode: 'fallback', reason: 'empty_message' }, 400);
+
+      try {
+        const eff = await resolveAiConfig(env, caller.uid);
+        if (!eff?.apiKey) return jsonResponse({ mode: 'fallback', reason: 'not_configured' });
+
+        const rawHistory = Array.isArray(body?.history) ? body.history.slice(-10) : [];
+        const contactName = String(body?.contactName || 'Clinic Contact');
+        const contactRole = String(body?.contactRole || 'Team Member');
+        const personaPrompt = String(body?.personaPrompt || '');
+        const chartSummary = String(body?.chartSummary || '');
+        const guardrails = body?.guardrails || {};
+        const knows = Array.isArray(guardrails.knows) ? guardrails.knows : [];
+        const doesNotKnow = Array.isArray(guardrails.does_not_know) ? guardrails.does_not_know : [];
+
+        const systemPrompt = [
+          'You are role-playing inside a calm clinical bedside simulation called "The Rounds".',
+          `Stay strictly in character as: ${contactName} (${contactRole}).`,
+          personaPrompt ? `Persona: ${personaPrompt}` : '',
+          knows.length ? `What you KNOW: ${knows.join(' | ')}` : '',
+          doesNotKnow.length ? `What you DO NOT KNOW (never invent): ${doesNotKnow.join(' | ')}` : '',
+          chartSummary ? `Current visible case facts: ${chartSummary}` : '',
+          'Rules: Keep replies concise (1-3 natural sentences, max ~75 words). No markdown bold asterisks (**). Never spoil the final diagnosis (especially if you are Dr. Chen—stay Socratic and ask one guiding question).',
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const reply =
+          eff.provider === 'gemini'
+            ? await callGeminiText({
+                apiKey: eff.apiKey,
+                model: eff.model,
+                systemPrompt,
+                history: rawHistory,
+                userMessage,
+              })
+            : await callOpenAIText({
+                apiKey: eff.apiKey,
+                model: eff.model,
+                systemPrompt,
+                history: rawHistory,
+                userMessage,
+              });
+
+        return jsonResponse({ mode: 'ai', provider: eff.provider, model: eff.model, reply });
+      } catch {
+        return jsonResponse({ mode: 'fallback', reason: 'provider_error' });
+      }
+    }
+
+    if (url.pathname === '/api/science-tutor' && request.method === 'POST') {
+      const caller = await verifyFirebaseUser(request);
+      if (!caller) return jsonResponse({ mode: 'fallback', reason: 'unauthenticated' });
+
+      let body;
+      try {
+        body = await request.json();
+      } catch {
+        return jsonResponse({ mode: 'fallback', reason: 'invalid_json' }, 400);
+      }
+      const userMessage = String(body?.userMessage || '').trim().slice(0, 1200);
+      if (!userMessage) return jsonResponse({ mode: 'fallback', reason: 'empty_message' }, 400);
+
+      const SCIENCE_DOMAINS = new Set(['physics', 'biology', 'chemistry', 'anatomy']);
+      const SCIENCE_DEPTHS = new Set(['Intuition', 'Mechanism', 'First Principles']);
+      const activeDomainRaw = String(body?.activeDomain || 'all').toLowerCase();
+      const activeDomain = SCIENCE_DOMAINS.has(activeDomainRaw) ? activeDomainRaw : 'all';
+      const focusConceptId = String(body?.focusConceptId || '').trim().slice(0, 80);
+      const caseContext = String(body?.caseContext || '').trim().slice(0, 600);
+
+      try {
+        const eff = await resolveAiConfig(env, caller.uid);
+        if (!eff?.apiKey) return jsonResponse({ mode: 'fallback', reason: 'not_configured' });
+
+        const rawHistory = Array.isArray(body?.history) ? body.history.slice(-10) : [];
+        const mappedHistory = rawHistory.map((h) => ({
+          sender: h?.sender === 'player' ? 'player' : 'contact',
+          text: String(h?.text || '').slice(0, 800),
+        }));
+
+        const systemPrompt = [
+          'You are Dr. Noor Al-Mansoor, PhD — a calm, warm, encouraging Socratic science mentor inside a clinical learning simulation ("The Rounds").',
+          'Your disciplines are physics, biology, chemistry, and anatomy.',
+          caseContext ? `Current case context: ${caseContext}` : '',
+          focusConceptId ? `Focused science concept: ${focusConceptId}` : '',
+          activeDomain !== 'all' ? `Learner currently filtered to the ${activeDomain} lens—weave that lens in when natural.` : '',
+          '',
+          'STRICT RULES:',
+          '- Directly respond to what the learner actually wrote or asked, grounded strictly in the CURRENT case context above (never mention ear infections or other cases unless this case is an ear infection).',
+          '- Build on their intuition, gently clarify any misconception, and explain the underlying mechanism clearly in 2 to 4 concise plain-English sentences (no markdown bold/asterisks).',
+          '- End with ONE tailored Socratic follow-up question that deepens their reasoning.',
+          '- Generate 2 or 3 context-aware follow-up suggestion chips that naturally grow out of THIS exact exchange.',
+          '- Reply strictly with a single JSON object (no markdown fences, no extra text outside JSON):',
+          '{"reply":"2-4 concise plain-English sentences directly answering what the learner said.","followUpQuestion":"One tailored Socratic next question.","domain":"physics|biology|chemistry|anatomy","depthBadge":"Intuition|Mechanism|First Principles","suggestions":[{"label":"Short 3-6 word label","question":"Full natural question the learner could ask next","domain":"physics|biology|chemistry|anatomy"}]}',
+        ]
+          .filter(Boolean)
+          .join('\n');
+
+        const raw =
+          eff.provider === 'gemini'
+            ? await callGeminiText({
+                apiKey: eff.apiKey,
+                model: eff.model,
+                systemPrompt,
+                history: mappedHistory,
+                userMessage,
+                maxTokens: 650,
+              })
+            : await callOpenAIText({
+                apiKey: eff.apiKey,
+                model: eff.model,
+                systemPrompt,
+                history: mappedHistory,
+                userMessage,
+                maxTokens: 650,
+              });
+
+        const stripped = raw
+          .trim()
+          .replace(/^```(?:json)?\s*/i, '')
+          .replace(/\s*```$/, '')
+          .trim();
+        const firstBrace = stripped.indexOf('{');
+        const lastBrace = stripped.lastIndexOf('}');
+        const jsonCandidate =
+          firstBrace !== -1 && lastBrace > firstBrace
+            ? stripped.slice(firstBrace, lastBrace + 1)
+            : stripped;
+
+        let parsed;
+        try {
+          parsed = JSON.parse(jsonCandidate);
+        } catch {
+          return jsonResponse({
+            mode: 'ai',
+            reply: stripped.slice(0, 600),
+            followUpQuestion: 'What part of this mechanism would you like to explore next?',
+            domain: activeDomain !== 'all' ? activeDomain : 'biology',
+            depthBadge: 'Mechanism',
+            suggestions: [],
+          });
+        }
+
+        const reply = String(parsed?.reply || '').trim();
+        if (!reply) return jsonResponse({ mode: 'fallback', reason: 'empty_reply' });
+        const domain = SCIENCE_DOMAINS.has(String(parsed?.domain || '').toLowerCase())
+          ? String(parsed.domain).toLowerCase()
+          : activeDomain !== 'all'
+            ? activeDomain
+            : 'biology';
+        const depthBadge = SCIENCE_DEPTHS.has(parsed?.depthBadge) ? parsed.depthBadge : 'Mechanism';
+        const suggestions = Array.isArray(parsed?.suggestions)
+          ? parsed.suggestions
+              .slice(0, 3)
+              .filter((s) => s && typeof s.label === 'string' && typeof s.question === 'string')
+              .map((s) => ({
+                label: s.label.slice(0, 48),
+                question: s.question.slice(0, 180),
+                domain: SCIENCE_DOMAINS.has(String(s.domain || '').toLowerCase())
+                  ? String(s.domain).toLowerCase()
+                  : domain,
+              }))
+          : [];
+
+        return jsonResponse({
+          mode: 'ai',
+          reply: reply.slice(0, 800),
+          followUpQuestion: String(parsed?.followUpQuestion || '').trim().slice(0, 240),
+          domain,
+          depthBadge,
+          suggestions,
+        });
+      } catch {
+        return jsonResponse({ mode: 'fallback', reason: 'provider_error' });
+      }
+    }
+
     if (url.pathname === '/api/define-term' && request.method === 'POST') {
       const caller = await verifyFirebaseUser(request);
       if (!caller) {
