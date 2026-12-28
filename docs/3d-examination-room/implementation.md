@@ -88,3 +88,15 @@ Extend the existing [area catalog](../../exam-areas.json), [image loader](../../
 Initial targets for measurement are under 10 MB of additional compressed 3D downloads on first entry, under 150,000 visible triangles, 30 fps on a representative phone and 60 fps on desktop. Record device, browser, renderer, cold-load time and frame times. These are targets, not benchmarks.
 
 Before adding a corridor or a second 3D case, watch a learner try the visit without coaching. Can they find the penlight, distinguish a visible clue from a reported symptom, explain the test result and show what they learned? If navigation gets in the way, simplify the room first.
+
+## Run the first playable room
+
+Select Case 2, then choose **Enter 3D room** in the briefing or **3D room** during a visit. Drag in Room view, use WASD, or choose a camera under **Views**. Select Maya, Raj, or the instruments directly. **Show targets** and the bottom menus provide alternatives. Use **Examine** to inspect the throat and palpate the neck in either order. Record the combined finding once. The timer opens a list of recorded findings. Open **Tablet** to enter a diagnosis and plan, then finish the visit. **2D visit** keeps the same chart.
+
+The React app owns the encounter. The lazy-loaded scene in `src/clinic` sends actions to the existing cast, exam, and catalog handlers. It renders on demand. The room uses standard Three.js geometry and glTF with no custom renderer dependency. The characters and built-in furniture are stylized local geometry. The [Vinish hospital room pack](https://vinish.dev/free-3d-models/hospital-room) supplies two unmodified files under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The bedside cabinet is 654,524 bytes and the examination light is 721,292 bytes. See `public/clinic` for attribution and license details.
+
+### Browser checks
+
+Use Node, npm, and installed Google Chrome. Run `npm ci` in a fresh checkout, then `npm run dev -- --host 127.0.0.1 --port 5186 --strictPort`. In a second terminal, run `node tests/room.cjs`. Set `ROOM_URL` to a different local origin with a trailing slash if needed.
+
+The test uses fresh browser profiles and simulates an unavailable image service. It checks graphics failure, default rendering, forced WebGL2 at phone width, both exam orders, the six-minute temperature/exam/swab sequence, the 2D handoff, debrief, and the next case. Test live conversations and generated photos separately with an authenticated backend. Phone emulation does not measure physical device performance.

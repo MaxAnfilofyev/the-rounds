@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { ModalDialog as Briefing } from './components/ModalDialog';
 import { FollowUp } from './components/FollowUp';
 import { findArea } from './lib/examViews';
@@ -294,6 +295,13 @@ function loadSavedSession(): SavedMissionSession | null {
   }
 }
 
+const Clinic = lazy(() => import('./clinic/Clinic').catch(() => ({
+  default: function RoomUnavailable({ leave }: { leave: (message: string) => void }) {
+    useEffect(() => { leave('The room could not load. Your visit continues in 2D.'); }, [leave]);
+    return <></>;
+  },
+})));
+
 export function App() {
   const initialSessionRef = useRef<SavedMissionSession | null | undefined>(undefined);
   if (initialSessionRef.current === undefined) {
@@ -448,7 +456,27 @@ export function App() {
   );
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
-  const [mobilePane, setMobilePane] = useState<MobilePaneId>('room');
+  const [mobilePane, changePane] = useState<MobilePaneId>('room');
+  const [immersive, setImmersive] = useState(false);
+  const [drawer, setDrawer] = useState(false);
+  const setMobilePane = useCallback((pane: MobilePaneId) => {
+    changePane(pane);
+    setDrawer(true);
+  }, []);
+  const enterClinic = () => {
+    setWalkthroughOpen(false);
+    setBriefing(false);
+    setDrawer(false);
+    setImmersive(true);
+  };
+  useEffect(() => {
+    if (!immersive) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setDrawer(false);
+    };
+    window.addEventListener('keydown', close);
+    return () => window.removeEventListener('keydown', close);
+  }, [immersive]);
   const [mobileToast, setMobileToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -1420,7 +1448,7 @@ export function App() {
       updated = flagSkillForRefresher(
         updated,
         toolId,
-        `Skipped ${toolId} before finishing Case #1; one quick rationale check restores full autonomy.`,
+        `Skipped ${toolId} before finishing this case; one quick rationale check restores full autonomy.`,
       );
     }
 
@@ -1482,6 +1510,7 @@ export function App() {
 
   const handleOpenScienceLab = (conceptId?: string) => {
     setDrawerState((prev) => ({ ...prev, open: false }));
+    setImmersive(false);
     setFocusScienceConceptId(conceptId ?? null);
     setActiveCastId('science_noor');
     setMobilePane('room');
@@ -1516,8 +1545,11 @@ export function App() {
   const handleAttemptFinalize = () => {
     const doneIds = new Set(findings.map((f) => f.toolId));
     const missing: string[] = [];
-    if (!doneIds.has('otoscope')) missing.push('otoscope');
-    if (!doneIds.has('vitals_temp')) missing.push('vitals_temp');
+    const nudge = CASE_FILE.second_opinion_nudge;
+    const checks = activeCaseId === 'pcp_002_strep'
+      ? [nudge.trigger_if_missed_tool, nudge.secondary_missed_tool]
+      : ['otoscope', 'vitals_temp'];
+    for (const id of checks) if (id && !doneIds.has(id)) missing.push(id);
 
     if (missing.length > 0) {
       setPendingSecondOpinionTools(missing);
@@ -1533,6 +1565,7 @@ export function App() {
     auscultationSynth.stop();
     setBriefing(true);
     setExamArea('throat');
+    setImmersive(false);
     setActiveCaseId(targetCase.case_id);
     setMinutesUsed(0);
     setMeasuredVitals({});
@@ -1624,13 +1657,35 @@ export function App() {
 
   return (
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
-    <div className="rounds-frame">
+    <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
+      {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
+        <Clinic findings={findings} minutes={minutesUsed} panel={drawer ? mobilePane : ''} speaker={activeCastId}
+          leave={reason => { setImmersive(false); if (reason) showMobileToast(reason); }}
+          act={action => {
+            if (action === 'close') { setDrawer(false); return; }
+            if (action === 'catalog') { setCatalogOpen(true); return; }
+            const cast = { maya: 'patient_leo', raj: 'mom_elena', chen: 'attending_chen', noor: 'science_noor' } as const;
+            if (action in cast) {
+              handleSelectCast(cast[action as keyof typeof cast]);
+              setMobilePane('talk');
+              return;
+            }
+            if (activeCastId === 'science_noor') setActiveCastId('patient_leo');
+            if (action === 'notes') { setMobilePane('notes'); return; }
+            if (action === 'room') { setActiveLens('bedside'); setMobilePane('room'); return; }
+            const item = UNIFIED_CATALOG.find(i => i.id === action);
+            if (item) handleEquipOrRunItem(item);
+            else inspectArea(action);
+          }} />
+      </Suspense>}
+
       <a href="#ehr-main" className="skip-link visually-hidden">
         Skip to active examination view
       </a>
 
       {/* ZONE 1: Slim Context Top Strip */}
       <TopLedgerStrip
+        enterRoom={activeCaseId === "pcp_002_strep" && !immersive ? enterClinic : undefined}
         caseFile={CASE_FILE}
         uiStage={uiStage}
         patientIdentity={patientIdentity}
@@ -1655,7 +1710,7 @@ export function App() {
       />
 
       {/* NON-MODAL 3-PANEL WORKSPACE (3 Columns on Desktop · Active Pane on Mobile) */}
-      <div className="three-panel-grid" data-mobile-pane={mobilePane}>
+      <div className="three-panel-grid"  data-mobile-pane={mobilePane}>
         <div className="pane-slot pane-slot--talk">
           <CommunicationsTeamPanel
             caseFile={CASE_FILE}
@@ -1679,7 +1734,9 @@ export function App() {
             onSecondOpinionAction={(action) => {
               if (action === 'back') {
                 setPendingSecondOpinionTools(null);
-                setEquippedToolId('otoscope');
+                const firstMissing = pendingSecondOpinionTools?.[0] ?? 'otoscope';
+                if (firstMissing === 'inspection_general') setExamArea('throat');
+                setEquippedToolId(firstMissing);
                 setActiveLens('focused');
                 setMobilePane('room');
               } else {
@@ -1741,7 +1798,7 @@ export function App() {
           />
         </div>
 
-        {activeCastId === 'science_noor' ? (
+        {activeCastId === 'science_noor' && !immersive ? (
           <div className="pane-slot pane-slot--science-workspace">
             <section
               className="journal-panel"
@@ -2069,6 +2126,8 @@ export function App() {
             ))}
           </select>
           <button className="btn" onClick={() => setFollowUp(true)}>Family follow-up</button>
+          {activeCaseId === 'pcp_002_strep' &&
+            <button className="btn btn--primary" onClick={enterClinic}>Enter 3D room</button>}
           <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
         </div>}>
         <img className="briefing-photo" src={resolveCaseMediaUrl(CASE_FILE.sensory_media.patient_visual)}

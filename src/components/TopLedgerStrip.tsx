@@ -33,6 +33,7 @@ interface TopLedgerStripProps {
   onOpenSkillTree: () => void;
   onOpenWalkthrough: () => void;
   onSelectCase: (caseId: string) => void;
+  enterRoom?: () => void;
   onSaveAndReset: () => void;
 }
 
@@ -51,6 +52,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   onOpenSkillTree,
   onOpenWalkthrough,
   onSelectCase,
+  enterRoom,
   onSaveAndReset,
 }) => {
   const [mobileMetaOpen, setMobileMetaOpen] = useState(false);
@@ -66,6 +68,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
     <header className="top-strip">
       {/* Compact Single-Row Mobile Bar (<= 900px) */}
       <div className="mobile-top-row">
+          {enterRoom && <button className="btn btn--primary" onClick={enterRoom}>3D room</button>}
         <button
           type="button"
           className="mobile-case-summary-btn"
@@ -282,6 +285,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
 
         {/* Right: Rounds Map + AI Settings + Google Account + Save */}
         <div className="top-strip-right">
+          {enterRoom && <button className="btn btn--primary" onClick={enterRoom}>3D room</button>}
           <button
             type="button"
             className={`btn btn--sm ${activeRefresherCount > 0 ? 'btn--decay-lit' : ''}`}

@@ -1,6 +1,15 @@
+import throatPlate from '../assets/media/maya-throat.svg';
+import neckPlate from '../assets/media/maya-neck.svg';
+import feetPlate from '../assets/media/maya-feet.svg';
 import { useEffect, useState } from 'react';
 import { areas, examInfo, loadExam } from '../lib/examViews';
 import type { LightboxImagePayload } from './ImageLightbox';
+
+const illustrations: Partial<Record<string, string>> = {
+  throat: throatPlate,
+  neck: neckPlate,
+  feet: feetPlate,
+};
 
 interface Props {
   caseId: string;
@@ -13,6 +22,7 @@ interface Props {
 
 export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Props) {
   const { asset } = area ? examInfo(caseId, area) : { asset: undefined };
+  const plate = caseId === 'pcp_002_strep' ? illustrations[area] : undefined;
   const [src, setSrc] = useState('');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -20,7 +30,7 @@ export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Pr
   const safeTitle = area ? (asset?.title ?? `Inspect ${area}`) : 'Focused Visual Exam';
   const safeCaption = neck && palpated
     ? asset!.caption
-    : 'Observe the clinical photo closely and record your findings in Case Notes. Ask Dr. Chen if you want Socratic guidance.';
+    : 'Observe the image closely and record your findings in Case Notes. Ask Dr. Chen if you want Socratic guidance.';
 
   useEffect(() => {
     if (!area) {
@@ -29,20 +39,20 @@ export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Pr
       return;
     }
     let active = true;
-    setSrc('');
+    setSrc(plate || '');
     setError('');
     loadExam(caseId, area).then(
       (url) => {
         if (active) setSrc(url);
       },
       (reason) => {
-        if (active) setError(reason.message || 'Clinical photo unavailable.');
+        if (active && !plate) setError(reason.message || 'Clinical photo unavailable.');
       },
     );
     return () => {
       active = false;
     };
-  }, [caseId, area, attempt]);
+  }, [caseId, area, attempt, plate]);
 
   return (
     <section className="exam-view" aria-label="Focused inspection">
@@ -92,7 +102,8 @@ export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Pr
           )}
         </div>
       )}
-      {area && src && (
+      {area && src && src === plate && <small>Case illustration · Select to zoom.</small>}
+      {area && src && src !== plate && (
         <small>AI clinical photo · Saved for reuse · Observe carefully before recording in Case Notes.</small>
       )}
       {area && <p aria-live="polite">{safeCaption}</p>}

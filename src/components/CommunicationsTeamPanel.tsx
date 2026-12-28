@@ -875,7 +875,9 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           </div>
           <p style={{ margin: '0.25rem 0 0.48rem', fontSize: '0.81rem' }}>
             <GlossaryText
-              text={caseFile.second_opinion_nudge.nudge_message}
+              text={caseFile.case_id === 'pcp_002_strep' && !pendingSecondOpinionTools.includes('rapid_strep')
+                ? 'Have you examined the throat and neck before finalizing the plan?'
+                : caseFile.second_opinion_nudge.nudge_message}
               terms={caseFile.glossary_terms}
               onSelectTerm={onSelectTerm}
             />{' '}
@@ -887,7 +889,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               className="btn btn--sm btn--primary"
               onClick={() => onSecondOpinionAction('back')}
             >
-              Check Ear / Temp First
+              {caseFile.case_id === 'pcp_002_strep' ? 'Review missing check' : 'Check Ear / Temp First'}
             </button>
             <button
               type="button"
