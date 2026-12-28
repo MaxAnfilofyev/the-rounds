@@ -237,7 +237,7 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
-async function callGeminiText({ apiKey, model, systemPrompt, history = [], userMessage, maxTokens = 220 }) {
+async function callGeminiText({ apiKey, model, systemPrompt, history = [], userMessage, maxTokens = 512, jsonMode = false }) {
   const safeModel = encodeURIComponent(model || DEFAULT_MODELS.gemini);
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${safeModel}:generateContent?key=${encodeURIComponent(apiKey)}`;
   const contents = [];
@@ -249,13 +249,16 @@ async function callGeminiText({ apiKey, model, systemPrompt, history = [], userM
   }
   contents.push({ role: 'user', parts: [{ text: userMessage }] });
 
+  const generationConfig = { temperature: 0.55, maxOutputTokens: maxTokens };
+  if (jsonMode) generationConfig.responseMimeType = 'application/json';
+
   const resp = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       systemInstruction: { parts: [{ text: systemPrompt }] },
       contents,
-      generationConfig: { temperature: 0.55, maxOutputTokens: maxTokens },
+      generationConfig,
     }),
   });
   if (!resp.ok) throw new Error(`Gemini HTTP ${resp.status}`);
@@ -423,7 +426,8 @@ export default {
                 systemPrompt,
                 history: mappedHistory,
                 userMessage,
-                maxTokens: 650,
+                maxTokens: 2048,
+                jsonMode: true,
               })
             : await callOpenAIText({
                 apiKey: eff.apiKey,
@@ -431,7 +435,7 @@ export default {
                 systemPrompt,
                 history: mappedHistory,
                 userMessage,
-                maxTokens: 650,
+                maxTokens: 1200,
               });
 
         const stripped = raw
@@ -452,7 +456,7 @@ export default {
         } catch {
           return jsonResponse({
             mode: 'ai',
-            reply: stripped.slice(0, 600),
+            reply: stripped.slice(0, 1400),
             followUpQuestion: 'What part of this mechanism would you like to explore next?',
             domain: activeDomain !== 'all' ? activeDomain : 'biology',
             depthBadge: 'Mechanism',
@@ -483,8 +487,8 @@ export default {
 
         return jsonResponse({
           mode: 'ai',
-          reply: reply.slice(0, 800),
-          followUpQuestion: String(parsed?.followUpQuestion || '').trim().slice(0, 240),
+          reply: reply.slice(0, 1600),
+          followUpQuestion: String(parsed?.followUpQuestion || '').trim().slice(0, 320),
           domain,
           depthBadge,
           suggestions,
