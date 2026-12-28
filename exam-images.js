@@ -1,21 +1,53 @@
 import fs from 'node:fs';
+import path from 'node:path';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('./exam-areas.json', import.meta.url), 'utf8'));
+const CACHE_DIR = path.resolve(process.env.EXAM_IMAGE_CACHE_DIR || '.exam-image-cache');
 const pending = new Map();
 const limits = new Map();
+
+function cacheFileBase(caseId, area) {
+  const safe = (s) => String(s).replace(/[^a-z0-9_-]/gi, '_');
+  return path.join(CACHE_DIR, `exam-v2-${safe(caseId)}-${safe(area)}`);
+}
+
+function readCachedImage(caseId, area) {
+  const base = cacheFileBase(caseId, area);
+  for (const type of ['png', 'jpeg', 'webp']) {
+    const file = `${base}.${type}`;
+    if (fs.existsSync(file)) {
+      return { bytes: fs.readFileSync(file), type };
+    }
+  }
+  return null;
+}
+
+function writeCachedImage(caseId, area, bytes, type) {
+  try {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+    fs.writeFileSync(`${cacheFileBase(caseId, area)}.${type}`, bytes);
+  } catch {
+    // Ignore disk cache write errors in read-only environments
+  }
+}
 
 export function examPrompt(caseId, area) {
   if (typeof caseId !== 'string' || typeof area !== 'string' ||
       !Object.hasOwn(catalog.patients, caseId) || !Object.hasOwn(catalog.areas, area)) return null;
   const finding = catalog.overrides[caseId]?.[area] ?? catalog.areas[area][1];
-  const part = { skin: 'forearm skin', abdomen: 'abdomen covered by a plain shirt' }[area] ?? area;
-  return `Create one nonphotographic, neutral medical textbook illustration of the ${part} of a fictional ${catalog.patients[caseId]}. Crop to this area only. No nudity, no undressing, no identifying features, no captions or labels. Plain background. Depict only this finding: ${finding}`;
+  const part = {
+    skin: 'forearm skin',
+    abdomen: 'abdomen covered by a plain t-shirt',
+    throat: 'open mouth showing the tonsils and uvula during a pediatric throat exam with a tongue depressor and penlight',
+    neck: 'front and side of the neck below the jawline during a pediatric exam',
+  }[area] ?? area;
+  return `Create a realistic clinical photograph of the ${part} of a fictional ${catalog.patients[caseId]} in a softly lit pediatric exam room. Close-up medical photography focused on this anatomical area only. Natural skin texture, realistic lighting, shallow depth of field, no captions, no text, no labels, no arrows, no graphic overlays. Depict only this clinical finding: ${finding}`;
 }
 
 export async function renderExam({ provider, apiKey }, prompt) {
   const google = provider === 'gemini';
-  const model = google ? process.env.GEMINI_EXAM_MODEL || 'gemini-3.1-flash-image-preview'
-    : process.env.OPENAI_EXAM_MODEL || 'gpt-image-2.6-sunburst';
+  const model = google ? process.env.GEMINI_EXAM_MODEL || 'gemini-3.1-flash-image'
+    : process.env.OPENAI_EXAM_MODEL || 'gpt-image-1';
   const response = await fetch(google
     ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`
     : 'https://api.openai.com/v1/images/generations', {
@@ -46,24 +78,32 @@ export function installExamRoute(app, verify, config) {
     const { caseId, area } = req.body ?? {};
     const prompt = examPrompt(caseId, area);
     if (!prompt) return res.sendStatus(400);
+    const cached = readCachedImage(caseId, area);
+    if (cached) {
+      return res.set('Cache-Control', 'public, max-age=31536000, immutable').type('image/' + cached.type).send(cached.bytes);
+    }
     const caller = await verify(req);
     if (!caller) return res.sendStatus(401);
-    const key = JSON.stringify([caller.uid, caseId, area]);
+    const key = JSON.stringify([caseId, area]);
     try {
       const settings = await config(caller.uid);
-      if (!settings?.apiKey || (settings.isShared && process.env.ALLOW_SHARED_EXAM_IMAGES !== 'true'))
-        return res.sendStatus(403);
+      if (!settings?.apiKey) return res.sendStatus(403);
       let task = pending.get(key);
       if (!task) {
         const now = Date.now();
         for (const [id, expiry] of limits) if (expiry <= now) limits.delete(id);
         if (limits.has(caller.uid) || pending.size >= 4) return res.sendStatus(429);
         limits.set(caller.uid, now + 10000);
-        task = renderExam(settings, prompt).finally(() => pending.delete(key));
+        task = renderExam(settings, prompt)
+          .then((result) => {
+            writeCachedImage(caseId, area, result.bytes, result.type);
+            return result;
+          })
+          .finally(() => pending.delete(key));
         pending.set(key, task);
       }
       const { bytes, type } = await task;
-      res.set('Cache-Control', 'private, no-store').type('image/' + type).send(bytes);
+      res.set('Cache-Control', 'public, max-age=31536000, immutable').type('image/' + type).send(bytes);
     } catch {
       res.sendStatus(502);
     }

@@ -12,40 +12,95 @@ interface Props {
 }
 
 export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Props) {
-  const { asset, description } = examInfo(caseId, area);
-  const [src, setSrc] = useState(asset?.src ?? '');
+  const { asset } = area ? examInfo(caseId, area) : { asset: undefined };
+  const [src, setSrc] = useState('');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
-  const neck = asset && area === 'neck';
-  const caption = neck && palpated ? asset.caption : description;
+  const neck = Boolean(asset && area === 'neck');
+  const safeTitle = area ? (asset?.title ?? `Inspect ${area}`) : 'Focused Visual Exam';
+  const safeCaption = neck && palpated
+    ? asset!.caption
+    : 'Observe the clinical photo closely and record your findings in Case Notes. Ask Dr. Chen if you want Socratic guidance.';
+
   useEffect(() => {
+    if (!area) {
+      setSrc('');
+      setError('');
+      return;
+    }
     let active = true;
-    loadExam(caseId, area).then(url => { if (active) setSrc(url); },
-      reason => { if (active) setError(reason.message || 'Image unavailable.'); });
-    return () => { active = false; };
+    setSrc('');
+    setError('');
+    loadExam(caseId, area).then(
+      (url) => {
+        if (active) setSrc(url);
+      },
+      (reason) => {
+        if (active) setError(reason.message || 'Clinical photo unavailable.');
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, [caseId, area, attempt]);
 
-  return <section className="exam-view" aria-label="Focused inspection">
-    <div className="exam-actions">
-      {['throat', 'neck'].map(name => <button key={name} type="button"
-        aria-pressed={area === name} className={'btn btn--sm' + (area === name ? ' btn--primary' : '')}
-        onClick={() => choose(name)}>{name === 'throat' ? 'Tonsils & uvula' : 'Neck nodes'}</button>)}
-      <select aria-label="Inspect another area" className="stage-select" value={area}
-        onChange={e => choose(e.target.value)}>
-        {areas.map(name => <option key={name} value={name}>Inspect {name}</option>)}
-      </select>
-    </div>
-    {src ? <button type="button" className="clickable-media-btn" aria-label={'Zoom in on ' + area}
-      onClick={() => zoom({ src, alt: description, title: asset?.title ?? 'Inspect ' + area, caption })}>
-      <img className="exam-plate" src={src} alt={asset?.alt ?? description} />
-      <span className="media-zoom-badge">Zoom</span>
-    </button> : <div role="status">{error || 'Preparing illustration…'} {error &&
-      <button type="button" className="btn btn--sm" onClick={() => {
-        setError(''); setAttempt(n => n + 1);
-      }}>Retry</button>}</div>}
-    {!asset && src && <small>AI illustration · Use the case findings below for assessment.</small>}
-    <p aria-live="polite">{caption}</p>
-    {neck && !palpated && <button type="button" className="btn btn--primary"
-      onClick={onPalpate}>Palpate below the jaw on both sides</button>}
-  </section>;
+  return (
+    <section className="exam-view" aria-label="Focused inspection">
+      <div className="exam-actions">
+        <select
+          aria-label="Choose a body area to inspect"
+          className="stage-select"
+          value={area}
+          onChange={(e) => choose(e.target.value)}
+        >
+          <option value="">Select a body area to inspect…</option>
+          {areas.map((name) => (
+            <option key={name} value={name}>
+              Inspect {name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {!area ? (
+        <div role="status" style={{ padding: '1rem 0.25rem', color: 'var(--ink-muted)' }}>
+          Choose a body area above to capture a focused clinical photo. No image is generated until you select an area.
+        </div>
+      ) : src ? (
+        <button
+          type="button"
+          className="clickable-media-btn"
+          aria-label={'Zoom in on ' + area}
+          onClick={() => zoom({ src, alt: safeTitle, title: safeTitle, caption: safeCaption })}
+        >
+          <img className="exam-plate" src={src} alt={safeTitle} />
+          <span className="media-zoom-badge">Zoom</span>
+        </button>
+      ) : (
+        <div role="status">
+          {error || 'Loading clinical photo…'}{' '}
+          {error && (
+            <button
+              type="button"
+              className="btn btn--sm"
+              onClick={() => {
+                setError('');
+                setAttempt((n) => n + 1);
+              }}
+            >
+              Retry
+            </button>
+          )}
+        </div>
+      )}
+      {area && src && (
+        <small>AI clinical photo · Saved for reuse · Observe carefully before recording in Case Notes.</small>
+      )}
+      {area && <p aria-live="polite">{safeCaption}</p>}
+      {neck && !palpated && (
+        <button type="button" className="btn btn--primary" onClick={onPalpate}>
+          Palpate below the jaw on both sides
+        </button>
+      )}
+    </section>
+  );
 }

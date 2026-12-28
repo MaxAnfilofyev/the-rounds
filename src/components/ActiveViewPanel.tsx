@@ -428,7 +428,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                 <div className="box" style={{ padding: '0.52rem 0.65rem', borderStyle: 'dashed' }}>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginBlockEnd: '0.38rem' }}>
                     {isMaya && mayaViews.map(view => (
-                      <button key={view.src} type="button" className="btn btn--sm"
+                      <button key={view.area} type="button" className="btn btn--sm"
                         onClick={() => openView(view.area)}>
                         {view.title}{view.extraMinutes && ' (preview)'}
                       </button>

@@ -172,3 +172,47 @@ Marina starts in a tactile, play-like bedside room without heavy science prerequ
   - Terms used naturally in Marina's free-text messages increment `term_mastery[key].used_count`, promote linked science concepts to `applied`, and quietly fade their dotted underlines (still clickable). A compact **Recently Looked Up Terms** card lives inside **Rounds Map → Roots · Science**.
 - **Clinical Photography & Symptom Congruence:** Conceptual/anatomical teaching diagrams (such as the Debrief cutaway plate) may use illustrated plates, whereas **all patient photos and clinical exam imagery** must be photorealistic clinical photography encoding subtle or obvious symptom-congruent cues (for example, mild cheek flushing and subtle right-ear guarding without outer pinna swelling for AOM; in future cases, findings under clothing or footwear remain concealed until the clinician exposes/examines that region). Every patient photo prompt must include **`patient.pain_level` (0–10)** and matching `pain_description` by default so facial affect, posture, and brows match actual discomfort (explicitly forbidding smiling or cheerful posing when pain is moderate or higher).
 - **Microphone Speech-to-Text Dictation (`src/lib/useSpeechDictation.ts`):** All interactive conversation threads include an icon-only microphone toggle powered by the Web Speech API that transcribes directly into the editable message input so Marina can review or refine her wording before tapping Send (never auto-sends).
+
+---
+
+## 10. Visual Media Policy & Patient-Grounded Image Generation
+
+To maintain clinical immersion and pedagogical clarity:
+
+1. **Bedside & Physical Exam Views → Realistic Clinical Photography**
+   - Whenever the learner looks at a patient (bedside intake view or any focused physical inspection such as tonsils & uvula, neck nodes, eyes, legs, skin, hands, feet, arms, abdomen, nose, or outer ear), the app renders a realistic clinical photograph rather than a cartoon or schematic.
+   - All on-demand exam photos generated via AI image APIs (Gemini `gemini-3.1-flash-image` with fallback to `gemini-3.1-flash-lite-image` / `gemini-2.5-flash-image`, or OpenAI `gpt-image-1`) are **grounded to the patient's original bedside reference photograph** (`inlineData`) so facial features, skin tone, hair, age, and exam-room lighting remain congruent across views.
+2. **Scientific Explanations & Debriefs → Cutaway Illustrations / Interactive Simulations**
+   - Anatomical/physiological mechanisms (e.g., middle-ear effusion, bronchiole constriction, alveolar consolidation, dermal bacterial spread, lower vs. upper urinary tract anatomy) are presented as clean two-panel cutaway scientific diagrams or interactive simulations.
+3. **Generate Once, Serve Globally (Cross-Account Persistence)**
+   - Generated exam photos are stored persistently in Cloudflare KV (`EXAM_IMAGES`, keyed by `exam-v3:<caseId>:<area>`) and served with immutable HTTP caching (`Cache-Control: public, max-age=31536000, immutable`). Once any account generates a photo for a `(caseId, area)` pair, every subsequent request from any account receives the saved image directly without regenerating.
+
+---
+
+## 11. Expanded Clinical Case Curriculum (v0.2 — 7 Playable Cases)
+
+| Case ID | Room | Patient | Core Diagnosis | Key Differentials to Rule Out | Primary Diagnostic / Exam Skills |
+|---------|------|---------|----------------|-------------------------------|----------------------------------|
+| `pcp_001_otitis` | Room 2 | Leo Alvarez (7y) | Acute Otitis Media | Otitis Externa, Viral URI | Bilateral otoscopy, vital signs, watchful waiting vs. amoxicillin |
+| `pcp_002_strep` | Room 3 | Maya Patel (11y) | Group A Strep Pharyngitis | Viral Pharyngitis, Mononucleosis | Oropharyngeal inspection, cervical lymph node palpation, Centor score, rapid strep |
+| `pcp_003_asthma` | Room 4 | Devon Brooks (9y) | Acute Asthma Exacerbation | Pneumonia, Aspirated Foreign Body | Lung auscultation (expiratory wheezes), SpO2/RR triage, bronchodilator + oral steroid |
+| `pcp_004_cellulitis` | Room 5 | Rosa Delgado (54y) | Non-Purulent Cellulitis | Deep Vein Thrombosis (DVT), Contact Dermatitis | Focused lower-extremity skin inspection, border marking, outpatient cephalexin |
+| `pcp_005_uti` | Room 6 | Hannah Kim (24y) | Acute Uncomplicated Cystitis | Acute Pyelonephritis, Vaginitis | Abdominal/CVA tenderness check, urinalysis interpretation, targeted nitrofurantoin |
+| `pcp_006_conjunctivitis` | Room 7 | Owen Gallagher (6y) | Acute Bacterial Conjunctivitis | Corneal Abrasion / Keratitis, Orbital Cellulitis | Focused ocular inspection, photophobia/corneal red-flag screen, topical antibiotic |
+| `pcp_007_pneumonia` | Room 8 | Arthur Okafor (62y) | Community-Acquired Pneumonia | Acute Viral Bronchitis, Heart Failure | Focal lung auscultation (RLL crackles), CURB-65 outpatient triage, CAP antibiotic regimen |
+
+---
+
+## 12. Medical Mystery & No-Spoiler UX Principles
+
+Every clinical encounter in **The Rounds** is designed as an active **medical mystery** where the learner observes, hypothesizes, and decides—never a pre-solved checklist:
+
+1. **No Auto-Selected Exam Areas & No Spoiler Captions:**
+   - Opening the **Focused Exam** tab starts with no body area selected (`examArea = ''`) so the learner explicitly chooses what to inspect (and no AI image generation credits are spent unprompted).
+   - Clinical exam photos do **not** display pre-written diagnostic findings underneath the image. The learner inspects the photo themselves and records their own observations in Case Notes; Dr. Chen provides Socratic hints only when asked.
+2. **Universal Starter Tool Tray:**
+   - The default bottom hotbar contains only universal bedside physical exam tools (**Physical Exam**, **Thermometer**, **BP/Vitals**, **Stethoscope**). Case-specific diagnostic tests (e.g., Rapid Strep Swab, Otoscope, Urinalysis, Chest X-Ray) live in the **Catalog / More Tools** menu so the tray never telegraphs the diagnosis.
+3. **Realistic Information Boundaries for Team Contacts:**
+   - **Pharmacy (Samir Patel, PharmD)** is remote and starts with a neutral consult greeting—never volunteering a diagnosis or medication before the clinician shares the patient's weight, allergies, and working assessment.
+   - **Attending Mentor (Dr. Chen)** dynamically references the active room and patient, offering Socratic questions rather than giving away answers.
+   - **Science Tutor (Dr. Noor)** grounds every explanation and cutaway diagram in the active case's physiology (never leaking another case's anatomy).

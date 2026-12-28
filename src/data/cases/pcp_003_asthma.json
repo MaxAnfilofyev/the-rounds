@@ -1,0 +1,711 @@
+{
+  "case_id": "pcp_003_asthma",
+  "title": "Case #3 · Wheezing & Tight Chest",
+  "subtitle": "Room 4 · 9-year-old boy with shortness of breath after soccer practice",
+  "stage": 1,
+  "specialty": "Pediatric Primary Care",
+  "assistant_tier": "none_solo",
+  "entry_mode": "fresh_intake",
+  "budget": {
+    "time_minutes": 20,
+    "max_questions": null,
+    "test_cost_cap": null
+  },
+  "patient": {
+    "name": "Devon Brooks",
+    "age": 9,
+    "pronouns": "he/him",
+    "sex_gender": "Male (he/him)",
+    "race_ethnicity": null,
+    "status": "responsive",
+    "chief_complaint": "My chest feels tight and it whistles when I breathe out.",
+    "pain_level": 3,
+    "pain_description": "Mild chest tightness and air hunger (3/10), speaking in short phrases, sitting upright",
+    "known_at_start": {
+      "name": true,
+      "age": true,
+      "sex_gender": true,
+      "race_ethnicity": false,
+      "chief_complaint": true
+    },
+    "unknown_placeholders": {
+      "name": "Unidentified Patient",
+      "age": "Age Unknown",
+      "sex_gender": "Sex Unknown",
+      "chief_complaint": "Unspecified intake — gather history"
+    },
+    "interview_behavior": [
+      "direct_pain_description",
+      "omits_until_asked"
+    ],
+    "vitals": {
+      "temp": "37.1 °C (98.8 °F)",
+      "hr": "116 bpm",
+      "bp": "104/66 mmHg",
+      "rr": "28 /min",
+      "spo2": "94% RA",
+      "weight": "31.5 kg"
+    }
+  },
+  "contacts": [
+    {
+      "id": "patient_leo",
+      "name": "Devon Brooks",
+      "role": "Patient (Age 9)",
+      "availability": "in_person",
+      "availability_label": "In Person · Live",
+      "persona_prompt": "9-year-old boy named Devon Brooks with mild-to-moderate acute asthma exacerbation. Speaks in slightly shorter sentences, calm but winded.",
+      "static_note": null,
+      "greeting": "My chest got really tight during soccer practice and I can hear a whistling sound when I breathe out.",
+      "fallback_reply": "It mostly just feels tight in my chest, especially when I try to blow air all the way out.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "knows": [
+        "Chest tightness and expiratory wheezing started during soccer in cool air",
+        "Dry cough has been waking him up at night this week",
+        "Used his blue albuterol inhaler once 2 hours ago with only brief relief",
+        "No fever, no sore throat, no productive sputum"
+      ],
+      "does_not_know": [
+        "Current oxygen saturation",
+        "Whether he needs oral steroids"
+      ],
+      "can_do": [
+        "Describe breathing tightness and cough clearly",
+        "Sit upright for lung auscultation"
+      ],
+      "cannot_do": [
+        "Interpret lung sounds or prescribe medications"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": [
+          "Mentions her classroom strep exposure only when asked about sick contacts"
+        ]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
+        "stage_2": "Stay clear and realistic as an 11-year-old.",
+        "stage_3": "Keep language authentic to an 11-year-old feeling under the weather."
+      },
+      "suggested_prompts": [
+        {
+          "id": "devon_onset",
+          "question": "When did the chest tightness and wheezing start?",
+          "keywords": [
+            "when",
+            "start",
+            "soccer",
+            "trigger",
+            "begin"
+          ],
+          "response": "About two hours ago during soccer practice in the cold air. I also had a dry cough at night the last couple days.",
+          "clue_tag": "Exercise + cool air + nocturnal dry cough trigger for asthma exacerbation"
+        },
+        {
+          "id": "devon_inhaler",
+          "question": "Did you use your rescue inhaler at home?",
+          "keywords": [
+            "inhaler",
+            "albuterol",
+            "puff",
+            "rescue",
+            "medicine"
+          ],
+          "response": "Yeah, I took two puffs of my blue inhaler right after practice. It helped for maybe twenty minutes, then it got tight again.",
+          "clue_tag": "Incomplete/transient response to home rescue albuterol"
+        },
+        {
+          "id": "devon_fever",
+          "question": "Have you had any fever, chills, or coughing up mucus?",
+          "keywords": [
+            "fever",
+            "chills",
+            "mucus",
+            "phlegm",
+            "sputum"
+          ],
+          "response": "No fever or chills, and nothing comes up when I cough—it is just dry.",
+          "clue_tag": "Afebrile with dry cough (argues against bacterial pneumonia)"
+        }
+      ],
+      "avatar_initials": "DB"
+    },
+    {
+      "id": "mom_elena",
+      "name": "Marcus Brooks",
+      "role": "Father / Caregiver",
+      "availability": "in_person",
+      "availability_label": "In Person · Live",
+      "persona_prompt": "Marcus Brooks, Devon’s father. Attentive, knows Devon’s asthma history and medication list.",
+      "static_note": null,
+      "greeting": "Devon has mild asthma and usually only needs his rescue inhaler before winter sports, but today it did not fully open him up.",
+      "fallback_reply": "He is alert and talking, just breathing faster than normal and still whistling on exhale.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "speaks_for": "patient_leo",
+      "knows": [
+        "Diagnosed with mild intermittent asthma at age 6",
+        "Uses albuterol HFA PRN; no daily controller inhaler",
+        "Had a mild viral runny nose 3 days ago",
+        "No known drug allergies"
+      ],
+      "does_not_know": [
+        "Current SpO2",
+        "Steroid dosing"
+      ],
+      "can_do": [
+        "Confirm onset timeline, home acetaminophen timing, and allergies",
+        "Help decide on comfort care and complete the antibiotic course if indicated"
+      ],
+      "cannot_do": [
+        "Confirm objective vitals, tonsillar appearance, or swab result"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": [
+          "Waits to be asked directly about the 6:00 a.m. acetaminophen dose"
+        ]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
+        "stage_2": "Ask politely for clarification if heavy jargon is used unexplained.",
+        "stage_3": "Realistic parent focused on knowing why a swab or antibiotic is needed."
+      },
+      "suggested_prompts": [
+        {
+          "id": "marcus_history",
+          "question": "Has he ever been hospitalized or needed steroids for his asthma?",
+          "keywords": [
+            "history",
+            "hospital",
+            "steroid",
+            "prednisone",
+            "asthma"
+          ],
+          "response": "Never hospitalized, and he only needed oral steroids once two winters ago after a bad cold. He had a mild runny nose three days ago.",
+          "clue_tag": "Prior viral-triggered asthma flare; no ICU/intubation history"
+        },
+        {
+          "id": "marcus_allergies",
+          "question": "Any medication allergies or other daily medicines?",
+          "keywords": [
+            "allerg",
+            "medication",
+            "daily",
+            "controller"
+          ],
+          "response": "No medication allergies at all. Just the albuterol rescue inhaler—no daily controller yet.",
+          "clue_tag": "No drug allergies; no daily controller inhaler"
+        }
+      ],
+      "avatar_initials": "MB"
+    },
+    {
+      "id": "pharm_samir",
+      "name": "Samir Patel, PharmD",
+      "role": "Clinic Pharmacist",
+      "availability": "text_page",
+      "availability_label": "Text / Page · Async (2 min)",
+      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about Group A Strep dosing and Centor/swab confirmation.",
+      "static_note": null,
+      "page_cost_minutes": 2,
+      "greeting": "Clinic Pharmacy here. Send me the patient’s age, weight, working diagnosis, and any allergies when you’d like a dosing or regimen consult.",
+      "fallback_reply": "I can help with first-line options and weight-based dosing once you share your working diagnosis and patient weight/allergies.",
+      "language_register": "clinical",
+      "responsiveness": "responsive",
+      "knows": [
+        "Devon Brooks (9y) presenting with: My chest feels tight and it whistles when I breathe out."
+      ],
+      "does_not_know": [
+        "Final clinician diagnosis until exam is completed"
+      ],
+      "can_do": [
+        "Verify weight-based dosing for 36 kg and allergy safety"
+      ],
+      "cannot_do": [
+        "Swab the throat or inspect tonsils"
+      ],
+      "reliability": {
+        "completeness": "full",
+        "accuracy": "accurate"
+      },
+      "terminology_expectation": {
+        "stage_1": "Accept plain English warmly and echo clinical shorthand once in context.",
+        "stage_2": "Confirm weight, NKDA, and swab result before committing to dosing.",
+        "stage_3": "Expect concise SBAR paging."
+      },
+      "disclosure_by_stage": {
+        "stage_1": "Offer clear dosing guidance right away.",
+        "stage_2": "Ask for missing safety anchors first.",
+        "stage_3": "Flag missing swab confirmation before dosing."
+      },
+      "suggested_prompts": [
+        {
+          "id": "pcp_003_asthma_pharm_q1",
+          "question": "What is the first-line medication and dosing for this patient?",
+          "keywords": [
+            "dose",
+            "dosing",
+            "antibiotic",
+            "medication",
+            "first-line",
+            "treat"
+          ],
+          "response": "For a mild-to-moderate pediatric asthma exacerbation (31.5 kg), give inhaled albuterol via spacer or nebulizer and a short 3–5 day course of oral prednisolone (1–2 mg/kg/day).",
+          "clue_tag": "Pharmacist confirmed first-line regimen"
+        }
+      ]
+    },
+    {
+      "id": "rn_chloe",
+      "name": "Chloe Vance, RN",
+      "role": "Morning Triage Nurse",
+      "availability": "notes_only",
+      "availability_label": "Off Shift · Notes Only",
+      "persona_prompt": null,
+      "note_timestamp": "08:55 · Shift Ended at 09:00",
+      "language_register": "clinical",
+      "responsiveness": "unresponsive",
+      "reliability": {
+        "completeness": "minimal",
+        "accuracy": "mostly",
+        "distortions": [
+          "Did not ask about cough, sick contacts, or morning acetaminophen"
+        ]
+      },
+      "knows": [
+        "Devon Brooks (9y) presenting with: My chest feels tight and it whistles when I breathe out."
+      ],
+      "does_not_know": [
+        "Final clinician diagnosis until exam is completed"
+      ],
+      "can_do": [
+        "Provide static 08:55 triage note"
+      ],
+      "cannot_do": [
+        "Reply live (off shift)"
+      ],
+      "static_note": "9y boy with history of mild asthma presenting with acute wheezing and chest tightness after soccer. Incomplete relief from home albuterol. Ready for vitals and lung auscultation.",
+      "greeting": "9y boy with history of mild asthma presenting with acute wheezing and chest tightness after soccer. Incomplete relief from home albuterol. Ready for vitals and lung auscultation."
+    }
+  ],
+  "sensory_media": {
+    "patient_visual": "/media/pcp-003-bedside-patient.jpg",
+    "patient_visual_alt": "9-year-old boy sitting upright on a pediatric exam table leaning slightly forward with hands on his knees.",
+    "bedside_cues": [
+      {
+        "id": "cue_posture",
+        "label": "Sitting upright, hands on knees",
+        "clinical_meaning": "Mild tripoding posture to recruit accessory muscles for breathing"
+      },
+      {
+        "id": "cue_tachypnea",
+        "label": "Faster, slightly labored breathing",
+        "clinical_meaning": "Tachypnea (RR 28/min) with prolonged expiratory phase"
+      },
+      {
+        "id": "cue_afebrile",
+        "label": "Alert, no toxic appearance or fever",
+        "clinical_meaning": "Favors reactive airway exacerbation over severe bacterial pneumonia"
+      }
+    ],
+    "exam_overlays": {
+      "otoscope_right": "/media/pcp-001-otoscope-left.jpg",
+      "otoscope_left": "/media/pcp-001-otoscope-left.jpg"
+    },
+    "auscultation_audio": {
+      "lungs": {
+        "file": "synth:vesicular_normal",
+        "baseline_comparison": "synth:vesicular_baseline",
+        "label": "Bilateral Lung Fields (Posterior Base)",
+        "patient_description": "Clear vesicular breath sounds throughout all fields; no wheezes, crackles, or rhonchi.",
+        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
+      },
+      "heart": {
+        "file": "synth:heart_108bpm",
+        "baseline_comparison": "synth:heart_85bpm_baseline",
+        "label": "Precordium (Mitral / Apex)",
+        "patient_description": "Regular S1 and S2 at 104 bpm (mildly brisk with fever), no murmurs, rubs, or gallops.",
+        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+      },
+      "abnormality_label": "Diffuse Bilateral Expiratory Wheezes",
+      "clinical_description": "High-pitched musical expiratory wheezes heard across both lung fields with prolonged expiratory phase; no focal crackles."
+    }
+  },
+  "suggested_starter_tray": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "catalog_available": [
+    "rapid_strep",
+    "otoscope",
+    "cbc_bmp",
+    "chest_xray"
+  ],
+  "rx_options": [
+    {
+      "id": "rx_albuterol",
+      "name": "Albuterol Nebulizer / HFA with Spacer",
+      "category": "Bronchodilator",
+      "rationale": "Rapidly relaxes bronchial smooth muscle (beta-2 agonist) to reverse bronchospasm.",
+      "is_recommended": true
+    },
+    {
+      "id": "rx_prednisolone",
+      "name": "Oral Prednisolone (short 3–5 day course)",
+      "category": "Systemic Corticosteroid",
+      "rationale": "Reduces airway inflammation and prevents relapse after moderate asthma exacerbation.",
+      "is_recommended": true
+    },
+    {
+      "id": "rx_amoxicillin",
+      "name": "Oral Amoxicillin",
+      "category": "Antibiotic",
+      "rationale": "Not indicated — afebrile with diffuse wheezing and no focal consolidation.",
+      "is_recommended": false
+    },
+    {
+      "id": "rx_cough_syrup",
+      "name": "Over-the-Counter Cough Suppressant",
+      "category": "Antitussive",
+      "rationale": "Does not treat bronchospasm and is not recommended in pediatric asthma.",
+      "is_recommended": false
+    }
+  ],
+  "order_sets": [
+    {
+      "id": "os_pcp_intake",
+      "name": "Pediatric Intake Vitals Bundle",
+      "includes": [
+        "vitals_temp",
+        "vitals_bp"
+      ],
+      "time_cost_minutes": 2
+    }
+  ],
+  "tool_mastery_gates": [
+    {
+      "tool_id": "inspection_general",
+      "label": "Throat, Tonsils & Neck Nodes",
+      "category": "exam",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Inspect Devon Brooks carefully and select a body area in the Focused Exam view to record your objective findings.",
+      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Devon Brooks?",
+      "required_terms": [
+        "exudate",
+        "lymphadenopathy"
+      ],
+      "accepted_plain_keywords": [
+        "tonsil",
+        "white",
+        "patch",
+        "swollen",
+        "node",
+        "gland",
+        "neck",
+        "tender",
+        "throat",
+        "strep",
+        "exudate",
+        "lymph"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
+      "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
+      "status": "abnormal",
+      "raw_finding": "Mild subcostal retractions, speaking in 5–6 word phrases, pink mucous membranes, no stridor.",
+      "clinical_interpretation": "Increased work of breathing from lower airway obstruction.",
+      "plain_summary": "Mild pulling-in below the ribs when breathing in; no upper airway stridor."
+    },
+    {
+      "tool_id": "vitals_temp",
+      "label": "Thermometer (Temperature)",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Place the oral digital thermometer probe under Devon Brooks’s tongue to measure body temperature.",
+      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Devon Brooks?",
+      "required_terms": [
+        "pyrexia",
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "fever",
+        "centor",
+        "strep",
+        "hot",
+        "temp",
+        "tylenol",
+        "acetaminophen",
+        "pyrexia",
+        "bacteria"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "38.8 °C (101.8 °F) — Febrile",
+      "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
+      "status": "abnormal",
+      "vital_keys": [
+        "temp"
+      ],
+      "raw_finding": "Oral temperature 37.1 °C (98.8 °F).",
+      "clinical_interpretation": "Afebrile, making bacterial pneumonia less likely.",
+      "plain_summary": "Normal body temperature (no fever)."
+    },
+    {
+      "tool_id": "vitals_bp",
+      "label": "BP Cuff, Pulse & Weight",
+      "category": "vitals",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Measure Devon Brooks’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
+      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Devon Brooks?",
+      "required_terms": [
+        "perfusion",
+        "weight"
+      ],
+      "accepted_plain_keywords": [
+        "stable",
+        "dose",
+        "dosing",
+        "weight",
+        "blood pressure",
+        "heart",
+        "oxygen",
+        "safe",
+        "kg",
+        "perfusion"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
+      "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
+      "status": "normal",
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ],
+      "raw_finding": "BP 104/66 mmHg, HR 116 bpm, RR 28/min, SpO2 94% on room air, Weight 31.5 kg.",
+      "clinical_interpretation": "Mild tachycardia, tachypnea, and borderline hypoxia (SpO2 94%).",
+      "plain_summary": "Fast breathing and heart rate with slightly low oxygen (94%)."
+    },
+    {
+      "tool_id": "stethoscope",
+      "label": "Stethoscope (Lungs & Heart)",
+      "category": "sensory",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Listen to Devon Brooks’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
+      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Devon Brooks?",
+      "required_terms": [
+        "auscultation",
+        "vesicular"
+      ],
+      "accepted_plain_keywords": [
+        "lung",
+        "pneumonia",
+        "clear",
+        "breath",
+        "cough",
+        "fever",
+        "heart",
+        "murmur",
+        "chest"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
+      "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
+      "status": "normal",
+      "raw_finding": "Bilateral diffuse high-pitched expiratory wheezes with prolonged expiratory phase. Good air entry at bases; no focal crackles.",
+      "clinical_interpretation": "Diffuse lower airway bronchospasm classic for acute asthma exacerbation.",
+      "plain_summary": "Musical whistling sounds on exhale across both lungs (wheezing)."
+    },
+    {
+      "tool_id": "rapid_strep",
+      "label": "Rapid Strep Swab (NEW)",
+      "category": "labs",
+      "time_cost_minutes": 3,
+      "placement_micro_step": "Swab both tonsils and the posterior pharynx on Devon Brooks if bacterial pharyngitis is suspected.",
+      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Rapid Strep Swab finding important for evaluating Devon Brooks?",
+      "required_terms": [
+        "antigen",
+        "streptococcal"
+      ],
+      "accepted_plain_keywords": [
+        "confirm",
+        "viral",
+        "bacteria",
+        "strep",
+        "unnecessary",
+        "antibiotic",
+        "test",
+        "swab",
+        "positive",
+        "resistance"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Rapid GAS Antigen: POSITIVE",
+      "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",
+      "status": "abnormal"
+    }
+  ],
+  "delegated_handoffs": [],
+  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Devon Brooks’s primary complaint. (Deducts 1–2 simulated minutes.)",
+  "wild_goose_options": [],
+  "glossary_terms": [
+    {
+      "term": "pharyngitis",
+      "plain_english": "Inflammation of the back of the throat (pharynx), causing soreness and pain when swallowing.",
+      "roots": "pharynx (Greek: throat) + -itis (inflammation)"
+    },
+    {
+      "term": "odynophagia",
+      "plain_english": "Painful swallowing—often sharp or stinging when food or water passes inflamed tonsils.",
+      "roots": "odyne (Greek: pain) + phagein (Greek: to eat/swallow)"
+    },
+    {
+      "term": "exudate",
+      "plain_english": "White or yellow protein-rich patches oozing onto inflamed tonsils during infection.",
+      "roots": "ex- (Latin: out) + sudare (Latin: to ooze)"
+    },
+    {
+      "term": "lymphadenopathy",
+      "plain_english": "Swollen or tender lymph nodes (glands) reacting to nearby infection.",
+      "roots": "lympha (Latin: water/lymph) + aden (Greek: gland) + -pathy (condition)"
+    },
+    {
+      "term": "streptococcal",
+      "plain_english": "Caused by Streptococcus bacteria (Group A Strep is the classic bacterial cause of strep throat).",
+      "roots": "streptos (Greek: twisted chain) + kokkos (Greek: berry/sphere)"
+    },
+    {
+      "term": "antigen",
+      "plain_english": "A surface marker protein on a microbe that rapid tests detect directly in minutes.",
+      "roots": "anti- (against) + -gen (generating an immune response)"
+    }
+  ],
+  "soap_ground_truth": {
+    "subjective_key_clues": [
+      "Chest tightness and expiratory wheezing triggered by exercise + recent viral URI",
+      "History of mild asthma with incomplete relief from single home albuterol dose",
+      "Afebrile, no productive sputum"
+    ],
+    "objective_key_clues": [
+      "SpO2 94% RA, RR 28/min, HR 116 bpm, Temp 37.1 °C",
+      "Diffuse bilateral expiratory wheezes with prolonged expiration on stethoscope",
+      "Mild subcostal retractions"
+    ],
+    "diagnosis": {
+      "primary_id": "dx_asthma",
+      "primary_label": "Acute Asthma Exacerbation (Mild–Moderate)",
+      "icd_hint": "J45.901"
+    },
+    "differentials": [
+      {
+        "id": "dx_asthma",
+        "label": "Acute Asthma Exacerbation",
+        "is_correct": true,
+        "explanation": "Diffuse bilateral expiratory wheezing, prolonged expiration, exercise/URI trigger, and asthma history."
+      },
+      {
+        "id": "dx_pneumonia",
+        "label": "Community-Acquired Pneumonia",
+        "is_correct": false,
+        "explanation": "Ruled out: afebrile with diffuse bilateral wheezes rather than focal crackles."
+      },
+      {
+        "id": "dx_foreign_body",
+        "label": "Aspirated Foreign Body",
+        "is_correct": false,
+        "explanation": "Ruled out: bilateral symmetric wheezes rather than unilateral localized wheeze or sudden choking episode."
+      }
+    ],
+    "optimal_next_test": "Pulse oximetry & peak expiratory flow reassessment after albuterol",
+    "optimal_next_test_options": [
+      "Reassess SpO2 and lung sounds after albuterol",
+      "Routine chest X-ray before bronchodilator",
+      "Rapid Strep test"
+    ],
+    "plan": [
+      "Administer inhaled albuterol (HFA with spacer or nebulizer) immediately",
+      "Start short course of oral prednisolone for airway inflammation",
+      "Reassess SpO2 and breath sounds; update Asthma Action Plan"
+    ]
+  },
+  "second_opinion_nudge": {
+    "trigger_if_missed_tool": "rapid_strep",
+    "secondary_missed_tool": "inspection_general",
+    "nudge_message": "Hold on—before finalizing Devon Brooks’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Asthma Exacerbation (Mild–Moderate)."
+  },
+  "svg_debrief": {
+    "title": "Airway Bronchospasm & Expiratory Flow",
+    "caption": "Smooth muscle constriction and mucosal edema narrow bronchioles, creating high-pitched wheezes during exhalation.",
+    "illustration_alt": "Two-panel cutaway comparing a normal relaxed bronchiole with a constricted, inflamed asthmatic bronchiole.",
+    "left_panel": {
+      "label": "Normal Bronchiole",
+      "subtitle": "Baseline",
+      "nodes": [
+        "Relaxed smooth muscle ring",
+        "Wide open airway lumen",
+        "Quiet laminar airflow"
+      ]
+    },
+    "right_panel": {
+      "label": "Asthma Exacerbation",
+      "subtitle": "Active Finding",
+      "nodes": [
+        "Constricted smooth muscle",
+        "Swollen airway lining + mucus",
+        "Turbulent expiratory wheeze"
+      ]
+    }
+  },
+  "optional_deep_dive": {
+    "title": "Zoom Deeper · Behind Devon Brooks’s Acute Asthma Exacerbation (Mild–Moderate)",
+    "subtitle": "Explore how rapid antigen tests work and why completing 10 days of amoxicillin protects the heart valves.",
+    "concept_ids": [
+      "bacterial_vs_viral_cell",
+      "beta_lactam_pharmacology",
+      "immune_pyrexia",
+      "antipyretic_masking"
+    ],
+    "physics_model": {
+      "concept_id": "immune_pyrexia",
+      "title": "Immune Signal Lab · Fever & Centor Criteria",
+      "prompt": "Explore how bacterial toxins trigger inflammatory signals and raise the hypothalamic temperature set-point.",
+      "takeaway": "Fever plus absent cough shifts probability strongly enough to justify a Rapid Strep swab—without replacing the swab itself."
+    },
+    "bio_chem_model": {
+      "concept_id": "bacterial_vs_viral_cell",
+      "title": "Bio & Chem Lab · Why Amoxicillin Targets Strep (Not Viruses)",
+      "prompt": "Compare Group A Streptococcus bacteria against respiratory viruses to see why antibiotics require a confirmed bacterial target.",
+      "takeaway": "Amoxicillin blocks peptidoglycan cell-wall cross-linking in Streptococcus pyogenes. Completing the 10-day course prevents delayed autoimmune rheumatic fever."
+    }
+  },
+  "debrief_known_vs_untested": {
+    "known_proved": [
+      "Chest tightness and expiratory wheezing triggered by exercise + recent viral URI",
+      "History of mild asthma with incomplete relief from single home albuterol dose",
+      "Afebrile, no productive sputum",
+      "SpO2 94% RA, RR 28/min, HR 116 bpm, Temp 37.1 °C",
+      "Diffuse bilateral expiratory wheezes with prolonged expiration on stethoscope",
+      "Mild subcostal retractions"
+    ],
+    "not_tested": [
+      "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
+    ]
+  },
+  "socratic_hints": [
+    "Review Devon Brooks's chief complaint and vital signs first.",
+    "Compare your focused exam findings against the top differential diagnoses.",
+    "Confirm which red-flag conditions you have ruled out before finalizing your plan."
+  ]
+}

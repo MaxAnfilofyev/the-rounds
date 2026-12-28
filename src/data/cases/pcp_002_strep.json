@@ -82,7 +82,9 @@
       "reliability": {
         "completeness": "partial",
         "accuracy": "accurate",
-        "distortions": ["Mentions her classroom strep exposure only when asked about sick contacts"]
+        "distortions": [
+          "Mentions her classroom strep exposure only when asked about sick contacts"
+        ]
       },
       "terminology_expectation": {
         "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
@@ -99,7 +101,16 @@
           "id": "maya_cough_cold",
           "label": "Any cough or runny nose?",
           "question": "Have you had any cough, runny nose, sneezing, or hoarse voice?",
-          "keywords": ["cough", "nose", "runny", "sneeze", "cold", "hoarse", "voice", "congestion"],
+          "keywords": [
+            "cough",
+            "nose",
+            "runny",
+            "sneeze",
+            "cold",
+            "hoarse",
+            "voice",
+            "congestion"
+          ],
           "response": "No cough at all, and my nose isn't runny either. My voice feels normal—it just really stings to swallow.",
           "clue_tag": "Acute sore throat WITHOUT cough, runny nose, or hoarseness (points toward bacterial Strep over viral cold)",
           "time_cost_minutes": 1
@@ -108,7 +119,16 @@
           "id": "maya_contacts",
           "label": "Anyone sick at school?",
           "question": "Has anyone in your class or at home been sick with a sore throat or strep?",
-          "keywords": ["sick", "school", "class", "friend", "contact", "exposure", "strep", "home"],
+          "keywords": [
+            "sick",
+            "school",
+            "class",
+            "friend",
+            "contact",
+            "exposure",
+            "strep",
+            "home"
+          ],
           "response": "Yeah, actually—two kids sitting near me in math class stayed home earlier this week with strep throat.",
           "clue_tag": "Close classroom exposure to confirmed Strep throat this week",
           "time_cost_minutes": 1
@@ -117,7 +137,18 @@
           "id": "maya_neck_swallow",
           "label": "Trouble swallowing or breathing?",
           "question": "Does your neck hurt on the outside, and are you having any trouble breathing or drooling?",
-          "keywords": ["swallow", "drool", "breath", "neck", "lump", "bump", "jaw", "node", "gland", "muffled"],
+          "keywords": [
+            "swallow",
+            "drool",
+            "breath",
+            "neck",
+            "lump",
+            "bump",
+            "jaw",
+            "node",
+            "gland",
+            "muffled"
+          ],
           "response": "The front of my neck right under my jaw feels a little puffy and sore when I press it. I can breathe totally fine and no drooling—just hurts to swallow.",
           "clue_tag": "Tender anterior neck (lymph nodes); airway patent, no drooling or muffled voice",
           "time_cost_minutes": 1
@@ -158,7 +189,9 @@
       "reliability": {
         "completeness": "partial",
         "accuracy": "accurate",
-        "distortions": ["Waits to be asked directly about the 6:00 a.m. acetaminophen dose"]
+        "distortions": [
+          "Waits to be asked directly about the 6:00 a.m. acetaminophen dose"
+        ]
       },
       "terminology_expectation": {
         "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
@@ -175,7 +208,16 @@
           "id": "raj_timeline",
           "label": "Exact timeline & home fever",
           "question": "When did the sore throat and fever start?",
-          "keywords": ["when", "start", "timeline", "long", "fever", "yesterday", "hours", "temp"],
+          "keywords": [
+            "when",
+            "start",
+            "timeline",
+            "long",
+            "fever",
+            "yesterday",
+            "hours",
+            "temp"
+          ],
           "response": "She was totally fine at breakfast yesterday, then called from school around 2 p.m. with a sharp sore throat. By bedtime she felt warm and had a mild headache.",
           "clue_tag": "Abrupt ~24h onset sore throat, fever, and mild headache",
           "time_cost_minutes": 1
@@ -184,7 +226,17 @@
           "id": "raj_meds",
           "label": "Any medicine given at home?",
           "question": "Did you give her any pain or fever medicine today?",
-          "keywords": ["med", "tylenol", "acetaminophen", "ibuprofen", "motrin", "advil", "home", "gave", "dose"],
+          "keywords": [
+            "med",
+            "tylenol",
+            "acetaminophen",
+            "ibuprofen",
+            "motrin",
+            "advil",
+            "home",
+            "gave",
+            "dose"
+          ],
           "response": "Yes, I gave her acetaminophen around 6:00 a.m.—about three hours ago—so she could swallow breakfast and get here comfortably.",
           "clue_tag": "Acetaminophen given 3 hours ago (may partially blunt fever)",
           "time_cost_minutes": 1
@@ -193,7 +245,16 @@
           "id": "raj_allergies",
           "label": "Allergies & past strep/tonsils",
           "question": "Does Maya have any medication allergies or history of strep throat?",
-          "keywords": ["allerg", "penicillin", "amoxicillin", "history", "past", "tonsil", "strep", "antibiotic"],
+          "keywords": [
+            "allerg",
+            "penicillin",
+            "amoxicillin",
+            "history",
+            "past",
+            "tonsil",
+            "strep",
+            "antibiotic"
+          ],
           "response": "No drug allergies at all. She took amoxicillin once at age six with zero side effects, and she still has her tonsils.",
           "clue_tag": "NKDA (previously tolerated amoxicillin); intact tonsils",
           "time_cost_minutes": 1
@@ -246,7 +307,16 @@
           "id": "samir_strep_dose",
           "label": "Amoxicillin dose for Strep (36 kg)",
           "question": "What is first-line dosing for confirmed strep throat in an 11yo (36 kg, NKDA)?",
-          "keywords": ["dose", "dosing", "amoxicillin", "penicillin", "strep", "antibiotic", "mg", "kg"],
+          "keywords": [
+            "dose",
+            "dosing",
+            "amoxicillin",
+            "penicillin",
+            "strep",
+            "antibiotic",
+            "mg",
+            "kg"
+          ],
           "response": "PharmD Samir: For confirmed GAS pharyngitis with NKDA, first-line is amoxicillin 50 mg/kg once daily (max 1,000 mg/day—so 1,000 mg once daily for 36 kg) for 10 full days to prevent rheumatic fever. Pair with ibuprofen/acetaminophen for throat comfort.",
           "clue_tag": "PharmD: GAS first-line amoxicillin 1,000 mg once daily × 10d (max dose reached at 36 kg)",
           "time_cost_minutes": 2
@@ -266,7 +336,9 @@
       "reliability": {
         "completeness": "minimal",
         "accuracy": "mostly",
-        "distortions": ["Did not ask about cough, sick contacts, or morning acetaminophen"]
+        "distortions": [
+          "Did not ask about cough, sick contacts, or morning acetaminophen"
+        ]
       },
       "knows": [
         "11yo Maya Patel arrived with father Raj for sore throat",
@@ -277,8 +349,12 @@
         "Classroom strep exposure",
         "Morning acetaminophen dose"
       ],
-      "can_do": ["Provide static 08:55 triage note"],
-      "cannot_do": ["Reply live (off shift)"],
+      "can_do": [
+        "Provide static 08:55 triage note"
+      ],
+      "cannot_do": [
+        "Reply live (off shift)"
+      ],
       "static_note": "08:55 Triage Handoff (Walk-In Room 3): 11yo Maya Patel accompanied by father Raj. Dad reports sore throat and feeling hot since yesterday afternoon. Intake vitals sheet left blank—please collect fresh in room. Cough status, school exposure, and home meds not asked at check-in."
     }
   ],
@@ -327,8 +403,7 @@
     "inspection_general",
     "vitals_temp",
     "vitals_bp",
-    "stethoscope",
-    "rapid_strep"
+    "stethoscope"
   ],
   "catalog_available": [
     "rapid_strep",
@@ -370,7 +445,10 @@
     {
       "id": "os_pcp_intake",
       "name": "Pediatric Intake Vitals Bundle",
-      "includes": ["vitals_temp", "vitals_bp"],
+      "includes": [
+        "vitals_temp",
+        "vitals_bp"
+      ],
       "time_cost_minutes": 2
     }
   ],
@@ -383,8 +461,24 @@
       "placement_micro_step": "Ask Maya to say 'ahhh' with a penlight to inspect tonsils and uvula, then gently palpate the front of her neck below her jaw for tender lymph nodes.",
       "patient_specific_rationale": "Tonsillar exudates and tender anterior cervical lymph nodes are classic Centor/McIsaac clues that push likelihood toward Group A Strep over a viral cold.",
       "level_2_prompt": "Why does looking at Maya's tonsils and feeling the front of her neck help distinguish viral vs. bacterial sore throat?",
-      "required_terms": ["exudate", "lymphadenopathy"],
-      "accepted_plain_keywords": ["tonsil", "white", "patch", "swollen", "node", "gland", "neck", "tender", "throat", "strep", "exudate", "lymph"],
+      "required_terms": [
+        "exudate",
+        "lymphadenopathy"
+      ],
+      "accepted_plain_keywords": [
+        "tonsil",
+        "white",
+        "patch",
+        "swollen",
+        "node",
+        "gland",
+        "neck",
+        "tender",
+        "throat",
+        "strep",
+        "exudate",
+        "lymph"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
       "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
@@ -398,13 +492,28 @@
       "placement_micro_step": "Place the oral digital probe under Maya's tongue.",
       "patient_specific_rationale": "Fever ≥ 38.0 °C (100.4 °F) is a core Centor criterion—and remember to check if home acetaminophen blunted a higher peak.",
       "level_2_prompt": "Why is confirming Maya's temperature key in deciding whether to swab for strep?",
-      "required_terms": ["pyrexia", "fever"],
-      "accepted_plain_keywords": ["fever", "centor", "strep", "hot", "temp", "tylenol", "acetaminophen", "pyrexia", "bacteria"],
+      "required_terms": [
+        "pyrexia",
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "fever",
+        "centor",
+        "strep",
+        "hot",
+        "temp",
+        "tylenol",
+        "acetaminophen",
+        "pyrexia",
+        "bacteria"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "38.8 °C (101.8 °F) — Febrile",
       "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
       "status": "abnormal",
-      "vital_keys": ["temp"]
+      "vital_keys": [
+        "temp"
+      ]
     },
     {
       "tool_id": "vitals_bp",
@@ -414,13 +523,33 @@
       "placement_micro_step": "Measure seated BP, pulse, breathing rate, and confirm clinic scale weight (kg).",
       "patient_specific_rationale": "Confirms Maya is hemodynamically stable and gives exact weight (36.0 kg) for safe antibiotic and pain-reliever dosing.",
       "level_2_prompt": "Why do we confirm weight and vital signs before prescribing for strep throat?",
-      "required_terms": ["perfusion", "weight"],
-      "accepted_plain_keywords": ["stable", "dose", "dosing", "weight", "blood pressure", "heart", "oxygen", "safe", "kg", "perfusion"],
+      "required_terms": [
+        "perfusion",
+        "weight"
+      ],
+      "accepted_plain_keywords": [
+        "stable",
+        "dose",
+        "dosing",
+        "weight",
+        "blood pressure",
+        "heart",
+        "oxygen",
+        "safe",
+        "kg",
+        "perfusion"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
       "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
       "status": "normal",
-      "vital_keys": ["bp", "hr", "rr", "spo2", "weight"]
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ]
     },
     {
       "tool_id": "stethoscope",
@@ -430,8 +559,21 @@
       "placement_micro_step": "Listen across posterior lung fields and cardiac apex.",
       "patient_specific_rationale": "Clear lungs help rule out a lower-airway infection such as pneumonia as the cause of fever.",
       "level_2_prompt": "Why listen to Maya's lungs even when her main complaint is her throat?",
-      "required_terms": ["auscultation", "vesicular"],
-      "accepted_plain_keywords": ["lung", "pneumonia", "clear", "breath", "cough", "fever", "heart", "murmur", "chest"],
+      "required_terms": [
+        "auscultation",
+        "vesicular"
+      ],
+      "accepted_plain_keywords": [
+        "lung",
+        "pneumonia",
+        "clear",
+        "breath",
+        "cough",
+        "fever",
+        "heart",
+        "murmur",
+        "chest"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
       "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
@@ -445,8 +587,22 @@
       "placement_micro_step": "Gently swab both tonsils and the posterior pharyngeal wall (avoiding tongue and cheeks) and run the point-of-care antigen strip.",
       "patient_specific_rationale": "Even with classic Centor signs, clinical exam alone cannot confirm bacterial Group A Strep. A rapid swab prevents unnecessary antibiotics for viral look-alikes.",
       "level_2_prompt": "Why do guidelines ask us to run a Rapid Strep Swab before prescribing antibiotics?",
-      "required_terms": ["antigen", "streptococcal"],
-      "accepted_plain_keywords": ["confirm", "viral", "bacteria", "strep", "unnecessary", "antibiotic", "test", "swab", "positive", "resistance"],
+      "required_terms": [
+        "antigen",
+        "streptococcal"
+      ],
+      "accepted_plain_keywords": [
+        "confirm",
+        "viral",
+        "bacteria",
+        "strep",
+        "unnecessary",
+        "antibiotic",
+        "test",
+        "swab",
+        "positive",
+        "resistance"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "Rapid GAS Antigen: POSITIVE",
       "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",

@@ -3,7 +3,12 @@ import { FollowUp } from './components/FollowUp';
 import { findArea } from './lib/examViews';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
-import { CASE_REGISTRY } from './data/caseRegistry';
+import {
+  CASE_PRACTICE_STEPS,
+  CASE_REGISTRY,
+  CASE_SHORT_LABELS,
+  PLAYABLE_CASE_IDS,
+} from './data/caseRegistry';
 import { UNIFIED_CATALOG, type CatalogItem } from './data/catalogItems';
 import {
   buildUnifiedGlossary,
@@ -118,7 +123,10 @@ function formatAttendingWelcome(
   if (targetCase.case_id === 'pcp_002_strep') {
     return `${greeting} Room 3 is ready: ${ptFirst} (${targetCase.patient.age}) is here with a sore throat and fever. Vital Signs start blank. Talk with ${ptFirst} or ${cgLabel}, check her throat and temp, and notice your new Rapid Strep Swab in the bottom tray. Asking me anything costs zero visit time.`;
   }
-  return `${greeting} Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with ${ptFirst} or ${cgLabel}, or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.`;
+  if (targetCase.case_id === 'pcp_001_otitis') {
+    return `${greeting} Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with ${ptFirst} or ${cgLabel}, or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.`;
+  }
+  return `${greeting} You're seeing ${targetCase.patient.name} (${targetCase.title}). Start by gathering history from ${ptFirst} or ${cgLabel}, check vitals, and choose the focused exams you think are relevant. Asking me for Socratic guidance costs zero visit time.`;
 }
 
 function buildInitialThreads(
@@ -329,7 +337,7 @@ export function App() {
   );
   const [briefing, setBriefing] = useState(!initialSession?.minutesUsed);
   const [followUp, setFollowUp] = useState(false);
-  const [examArea, setExamArea] = useState('throat');
+  const [examArea, setExamArea] = useState('');
   const inspectArea = (area: string) => {
     setExamArea(area);
     setEquippedToolId('inspection_general');
@@ -2000,12 +2008,22 @@ export function App() {
 
       {/* First-Time & Returning User Interactive Spotlight Walkthrough */}
       {followUp && <FollowUp close={() => setFollowUp(false)} />}
-      {!followUp && <Briefing open={briefing} title={CASE_FILE.title} subtitle="Primary care · Case briefing"
+      {!followUp && <Briefing open={briefing} title={CASE_FILE.title} subtitle={`${CASE_FILE.specialty} · Case briefing`}
         onClose={() => setBriefing(false)} lightDismiss={false}
         footer={<div className="exam-actions">
-          <button className="btn" onClick={() => handleSelectCase('pcp_001_otitis')}>1 · Ear pain</button>
-          <button className="btn" onClick={() => handleSelectCase('pcp_002_strep')}>2 · Sore throat</button>
-          <button className="btn" onClick={() => setFollowUp(true)}>3 · Family follow-up</button>
+          <select
+            aria-label="Switch clinical case"
+            className="stage-select"
+            value={activeCaseId}
+            onChange={(e) => handleSelectCase(e.target.value)}
+          >
+            {PLAYABLE_CASE_IDS.map((id) => (
+              <option key={id} value={id}>
+                {CASE_SHORT_LABELS[id] ?? id}
+              </option>
+            ))}
+          </select>
+          <button className="btn" onClick={() => setFollowUp(true)}>Family follow-up</button>
           <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
         </div>}>
         <img className="briefing-photo" src={resolveCaseMediaUrl(CASE_FILE.sensory_media.patient_visual)}
@@ -2014,10 +2032,13 @@ export function App() {
         <p>{CASE_FILE.patient.chief_complaint}</p>
         <h3>What to practice</h3>
         <ol>
-          <li>Ask the child and parent how the symptoms began.</li>
-          <li>{activeCaseId === 'pcp_001_otitis' ? 'Compare both ears and explain what looks different.'
-            : 'Inspect the throat and check the neck for tenderness.'}</li>
-          <li>Decide whether testing is needed and explain your plan to the family.</li>
+          {(CASE_PRACTICE_STEPS[activeCaseId] ?? [
+            'Gather a focused history of how the symptoms began.',
+            'Perform targeted physical exams and review vital signs.',
+            'Formulate a differential diagnosis and explain your treatment plan.',
+          ]).map((step) => (
+            <li key={step}>{step}</li>
+          ))}
         </ol>
       </Briefing>}
       <WalkthroughModal

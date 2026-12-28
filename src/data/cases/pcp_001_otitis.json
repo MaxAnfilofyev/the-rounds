@@ -84,7 +84,9 @@
       "reliability": {
         "completeness": "partial",
         "accuracy": "mostly",
-        "distortions": ["Vague about exact number of days; says 'like water got stuck' even though he has not been swimming"]
+        "distortions": [
+          "Vague about exact number of days; says 'like water got stuck' even though he has not been swimming"
+        ]
       },
       "terminology_expectation": {
         "stage_1": "Respond naturally as a 7-year-old. If the clinician uses big medical words, gently react like a kid ('do you mean the hurting part?').",
@@ -101,7 +103,16 @@
           "id": "leo_side",
           "label": "Which ear hurts, and how does it feel?",
           "question": "Which ear is bothering you, Leo, and does the outside hurt if you touch it?",
-          "keywords": ["which", "side", "left", "right", "hurt", "pain", "touch", "outside"],
+          "keywords": [
+            "which",
+            "side",
+            "left",
+            "right",
+            "hurt",
+            "pain",
+            "touch",
+            "outside"
+          ],
           "response": "Just my right ear. Pushing the outside part is okay, it's way inside that feels tight and pokey—especially when I lie flat on my pillow.",
           "clue_tag": "Right-sided deep otalgia, worse supine; no outer canal tenderness",
           "time_cost_minutes": 1
@@ -110,7 +121,17 @@
           "id": "leo_swim_drain",
           "label": "Any swimming or fluid leaking out?",
           "question": "Have you been swimming lately, or noticed any fluid or pus coming out of your ear?",
-          "keywords": ["swim", "pool", "water", "drain", "fluid", "leak", "discharge", "otorrhea", "wet"],
+          "keywords": [
+            "swim",
+            "pool",
+            "water",
+            "drain",
+            "fluid",
+            "leak",
+            "discharge",
+            "otorrhea",
+            "wet"
+          ],
           "response": "Nope, it's way too cold for the pool! And my pillow was dry—nothing dripped out, it just sounds muffled like I'm under a blanket.",
           "clue_tag": "No recent swimming; no otorrhea; muffled hearing on right",
           "time_cost_minutes": 1
@@ -119,7 +140,16 @@
           "id": "leo_cold_throat",
           "label": "Sore throat, cough, or runny nose?",
           "question": "Have you had a cold, cough, or sore throat recently?",
-          "keywords": ["cold", "cough", "throat", "nose", "runny", "sneeze", "sick", "sniffle"],
+          "keywords": [
+            "cold",
+            "cough",
+            "throat",
+            "nose",
+            "runny",
+            "sneeze",
+            "sick",
+            "sniffle"
+          ],
           "response": "I had a big runny nose all week at school, so I blew my nose a lot. My throat doesn't really hurt today and I'm not coughing much.",
           "clue_tag": "Recent viral upper respiratory cold; minimal cough, no sore throat",
           "time_cost_minutes": 1
@@ -164,7 +194,9 @@
       "reliability": {
         "completeness": "partial",
         "accuracy": "accurate",
-        "distortions": ["Omits the 5:00 a.m. ibuprofen dose unless the clinician specifically asks about home medicines"]
+        "distortions": [
+          "Omits the 5:00 a.m. ibuprofen dose unless the clinician specifically asks about home medicines"
+        ]
       },
       "terminology_expectation": {
         "stage_1": "Use warm everyday parent language. When the clinician uses plain terms, respond clearly; if the clinician uses clinical words, briefly echo what they mean.",
@@ -181,7 +213,16 @@
           "id": "elena_timeline",
           "label": "Exact timeline of cold & ear pain",
           "question": "When did the cold start, and when did the ear pain begin?",
-          "keywords": ["when", "timeline", "long", "start", "days", "cold", "began", "hours"],
+          "keywords": [
+            "when",
+            "timeline",
+            "long",
+            "start",
+            "days",
+            "cold",
+            "began",
+            "hours"
+          ],
           "response": "The runny nose started five days ago on Monday. By Thursday night he started tugging at his right ear, and last night—about 36 hours into the ear pain—he couldn't sleep at all and felt warm to the touch.",
           "clue_tag": "5-day URI followed by ~36h worsening right ear pain and nocturnal fever",
           "time_cost_minutes": 1
@@ -190,7 +231,18 @@
           "id": "elena_meds",
           "label": "Any medicine given at home?",
           "question": "Did you give him any fever medicine, pain relievers, or ear drops at home?",
-          "keywords": ["med", "ibuprofen", "tylenol", "acetaminophen", "motrin", "advil", "drop", "home", "gave", "dose"],
+          "keywords": [
+            "med",
+            "ibuprofen",
+            "tylenol",
+            "acetaminophen",
+            "motrin",
+            "advil",
+            "drop",
+            "home",
+            "gave",
+            "dose"
+          ],
           "response": "Oh—yes! I gave him a dose of children's ibuprofen around 5:00 a.m., about four hours ago, so he could rest a little. I didn't put any drops in his ear because I wasn't sure if that was safe.",
           "clue_tag": "Ibuprofen given 4 hours ago (may partially mask fever & pain); no ear drops used",
           "time_cost_minutes": 1
@@ -199,7 +251,16 @@
           "id": "elena_allergies",
           "label": "Allergies, past ear infections, weight",
           "question": "Does Leo have any medication allergies or a history of ear infections?",
-          "keywords": ["allerg", "penicillin", "amoxicillin", "history", "past", "infection", "weight", "antibiotic"],
+          "keywords": [
+            "allerg",
+            "penicillin",
+            "amoxicillin",
+            "history",
+            "past",
+            "infection",
+            "weight",
+            "antibiotic"
+          ],
           "response": "No drug allergies at all—he took amoxicillin once when he was four without any rash or stomach trouble. No ear tubes, and he hasn't had an ear infection in over two years.",
           "clue_tag": "NKDA (tolerated amoxicillin previously); no recurrent AOM or tubes",
           "time_cost_minutes": 1
@@ -257,7 +318,17 @@
           "id": "samir_dosing",
           "label": "Check pediatric amoxicillin dosing (24 kg)",
           "question": "If this is uncomplicated acute otitis media in a 7yo (24 kg, NKDA), what is first-line pediatric dosing?",
-          "keywords": ["dose", "dosing", "amoxicillin", "antibiotic", "mg", "kg", "first-line", "rx", "prescription"],
+          "keywords": [
+            "dose",
+            "dosing",
+            "amoxicillin",
+            "antibiotic",
+            "mg",
+            "kg",
+            "first-line",
+            "rx",
+            "prescription"
+          ],
           "response": "PharmD Samir: For uncomplicated AOM with NKDA, first-line is high-dose amoxicillin 80–90 mg/kg/day divided twice daily (for 24 kg: ~1,000 mg twice daily, 5–7 days for age ≥6). Always pair with scheduled weight-based analgesia (ibuprofen or acetaminophen) since pain relief starts immediately.",
           "clue_tag": "PharmD: High-dose amoxicillin 80–90 mg/kg/day BID (5–7d for age ≥6) + analgesia",
           "time_cost_minutes": 2
@@ -266,7 +337,16 @@
           "id": "samir_watchful",
           "label": "When is watchful waiting appropriate?",
           "question": "For a 7-year-old with unilateral ear pain, when is watchful waiting vs. immediate antibiotic reasonable?",
-          "keywords": ["watchful", "wait", "observe", "delay", "safety", "severe", "criteria", "guideline"],
+          "keywords": [
+            "watchful",
+            "wait",
+            "observe",
+            "delay",
+            "safety",
+            "severe",
+            "criteria",
+            "guideline"
+          ],
           "response": "PharmD Samir: For children ≥2 years with unilateral non-severe AOM (otalgia <48h, temp <39 °C), AAP guidelines support either immediate amoxicillin OR shared-decision watchful waiting with a safety-net backup Rx if no improvement in 48–72h. Remember to check if antipyretics masked a higher fever.",
           "clue_tag": "PharmD: Age ≥6 unilateral AOM supports amoxicillin OR 48h safety-net watchful waiting + analgesia",
           "time_cost_minutes": 2
@@ -286,7 +366,9 @@
       "reliability": {
         "completeness": "minimal",
         "accuracy": "mostly",
-        "distortions": ["Rushed morning handoff; omitted laterality and did not ask about home ibuprofen"]
+        "distortions": [
+          "Rushed morning handoff; omitted laterality and did not ask about home ibuprofen"
+        ]
       },
       "knows": [
         "Patient Leo Alvarez, age 7, accompanied by mother Elena",
@@ -298,8 +380,12 @@
         "Morning ibuprofen dose",
         "Otoscopic findings"
       ],
-      "can_do": ["Provide static 08:42 triage note"],
-      "cannot_do": ["Reply live (off shift since 09:00)"],
+      "can_do": [
+        "Provide static 08:42 triage note"
+      ],
+      "cannot_do": [
+        "Reply live (off shift since 09:00)"
+      ],
       "static_note": "08:42 Triage Handoff (Walk-In Room 2): 7yo Leo Alvarez accompanied by mother Elena. Mom reports cold symptoms earlier this week and a rough night with poor sleep. Family mentioned 'ear trouble' at check-in desk, did not specify laterality. Triage thermometer battery failed mid-intake—left vital signs sheet completely blank for the clinician to collect fresh in room. No home meds documented at front desk."
     }
   ],
@@ -399,7 +485,10 @@
     {
       "id": "os_pcp_intake",
       "name": "Pediatric Intake Vitals Bundle",
-      "includes": ["vitals_temp", "vitals_bp"],
+      "includes": [
+        "vitals_temp",
+        "vitals_bp"
+      ],
       "time_cost_minutes": 2
     }
   ],
@@ -412,8 +501,26 @@
       "placement_micro_step": "Check behind both ears (mastoid area) for redness or swelling, gently press the right tragus, and inspect the throat with a penlight.",
       "patient_specific_rationale": "Checking the outer ear and mastoid bone separates an external canal infection or dangerous bone spread from a middle ear problem, while inspecting the throat checks for pharyngitis.",
       "level_2_prompt": "Before reaching for the penlight, why is pressing the tragus and checking behind Leo's right ear useful right now?",
-      "required_terms": ["mastoid", "tragus", "erythema"],
-      "accepted_plain_keywords": ["swelling", "behind", "outer", "canal", "bone", "tender", "red", "throat", "spread", "infect", "outside", "mastoid", "tragus"],
+      "required_terms": [
+        "mastoid",
+        "tragus",
+        "erythema"
+      ],
+      "accepted_plain_keywords": [
+        "swelling",
+        "behind",
+        "outer",
+        "canal",
+        "bone",
+        "tender",
+        "red",
+        "throat",
+        "spread",
+        "infect",
+        "outside",
+        "mastoid",
+        "tragus"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "No mastoid tenderness; tragus non-tender; mild clear nasal discharge",
       "finding_detail": "Pinna and tragus non-tender (reduces suspicion for otitis externa). Mastoid process flat, cool, and non-tender without erythema. Oropharynx mildly pink without exudates or tonsillar enlargement.",
@@ -427,13 +534,30 @@
       "placement_micro_step": "Use an oral digital probe under the tongue (avoiding a tympanic probe in the tender right ear canal).",
       "patient_specific_rationale": "Confirming whether Leo has a true pyrexia (fever) helps gauge infection severity and interpret his clinical picture—especially if home antipyretics were given earlier.",
       "level_2_prompt": "Why does measuring Leo's temperature matter specifically for our plan today?",
-      "required_terms": ["pyrexia", "fever"],
-      "accepted_plain_keywords": ["fever", "infection", "severe", "severity", "hot", "warm", "ibuprofen", "temp", "pyrexia", "antibiotic", "watchful"],
+      "required_terms": [
+        "pyrexia",
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "fever",
+        "infection",
+        "severe",
+        "severity",
+        "hot",
+        "warm",
+        "ibuprofen",
+        "temp",
+        "pyrexia",
+        "antibiotic",
+        "watchful"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "38.6 °C (101.5 °F) — Febrile",
       "finding_detail": "Oral temperature 38.6 °C (101.5 °F). Remember to check Comms & People for recent antipyretics that could partially blunt a higher peak fever.",
       "status": "abnormal",
-      "vital_keys": ["temp"]
+      "vital_keys": [
+        "temp"
+      ]
     },
     {
       "tool_id": "vitals_bp",
@@ -443,13 +567,35 @@
       "placement_micro_step": "Fit a pediatric cuff on Leo's right upper arm (sleeve pushed up, seated calmly), count radial pulse for 30s, and confirm clinic scale weight.",
       "patient_specific_rationale": "Checking circulation and breathing confirms Leo is hemodynamically stable (not septic or dehydrated), and an accurate weight in kilograms is required for safe pediatric medication dosing.",
       "level_2_prompt": "Why is checking Leo's baseline vitals and weight helpful before we decide on treatment?",
-      "required_terms": ["perfusion", "tachycardia"],
-      "accepted_plain_keywords": ["stable", "dehydrat", "dose", "dosing", "weight", "blood pressure", "heart", "safe", "perfusion", "sepsis", "tachycardia", "oxygen"],
+      "required_terms": [
+        "perfusion",
+        "tachycardia"
+      ],
+      "accepted_plain_keywords": [
+        "stable",
+        "dehydrat",
+        "dose",
+        "dosing",
+        "weight",
+        "blood pressure",
+        "heart",
+        "safe",
+        "perfusion",
+        "sepsis",
+        "tachycardia",
+        "oxygen"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "BP 98/62 · HR 108 · RR 20 · SpO2 99% · 24.0 kg",
       "finding_detail": "Hemodynamically stable and well-perfused. Mildly brisk heart rate (108 bpm) matches fever and discomfort. Weight confirmed at 24.0 kg for pediatric dosing.",
       "status": "normal",
-      "vital_keys": ["bp", "hr", "rr", "spo2", "weight"]
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ]
     },
     {
       "tool_id": "otoscope",
@@ -459,8 +605,26 @@
       "placement_micro_step": "Attach a clean pediatric speculum, examine the healthy left ear first to establish Leo's baseline, then gently pull the right pinna up and back while bracing your hand against his cheek.",
       "patient_specific_rationale": "Directly visualizing both tympanic membranes is the single decisive check: it lets you contrast a normal pearly drum against bulging, erythema, and middle-ear effusion.",
       "level_2_prompt": "Why is looking at BOTH tympanic membranes with the otoscope the key tie-breaker for Leo?",
-      "required_terms": ["tympanic", "effusion", "erythema"],
-      "accepted_plain_keywords": ["eardrum", "drum", "bulg", "red", "fluid", "compare", "both", "baseline", "middle ear", "tympanic", "effusion", "erythema", "canal"],
+      "required_terms": [
+        "tympanic",
+        "effusion",
+        "erythema"
+      ],
+      "accepted_plain_keywords": [
+        "eardrum",
+        "drum",
+        "bulg",
+        "red",
+        "fluid",
+        "compare",
+        "both",
+        "baseline",
+        "middle ear",
+        "tympanic",
+        "effusion",
+        "erythema",
+        "canal"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "Right TM bulging, erythematous, amber effusion · Left TM normal",
       "finding_detail": "Right ear: External canal clear; tympanic membrane markedly bulging, erythematous, opaque with amber middle-ear effusion and loss of light reflex. Left ear: Pearly-gray translucent tympanic membrane with crisp triangular cone of light.",
@@ -474,8 +638,23 @@
       "placement_micro_step": "Warm the pediatric diaphragm, listen symmetrically across posterior lung fields during quiet breaths, and auscultate the cardiac apex.",
       "patient_specific_rationale": "Because Leo had a week-long cold and now has a fever, listening to his lungs confirms the fever isn't coming from an evolving pneumonia or lower-airway process.",
       "level_2_prompt": "Why is auscultating Leo's lungs worthwhile given his recent cold and fever?",
-      "required_terms": ["auscultation", "vesicular"],
-      "accepted_plain_keywords": ["lung", "pneumonia", "breath", "cough", "chest", "clear", "cold", "wheez", "crackl", "fever", "heart"],
+      "required_terms": [
+        "auscultation",
+        "vesicular"
+      ],
+      "accepted_plain_keywords": [
+        "lung",
+        "pneumonia",
+        "breath",
+        "cough",
+        "chest",
+        "clear",
+        "cold",
+        "wheez",
+        "crackl",
+        "fever",
+        "heart"
+      ],
       "mastery_threshold_cases": 2,
       "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 108 bpm",
       "finding_detail": "Clear vesicular breath sounds bilaterally without wheezes or crackles. Regular cardiac rhythm at 108 bpm without murmur.",

@@ -1,7 +1,12 @@
 {
   "patients": {
+    "pcp_001_otitis": "7-year-old boy",
     "pcp_002_strep": "11-year-old South Asian girl",
-    "pcp_001_otitis": "7-year-old boy"
+    "pcp_003_asthma": "9-year-old Black boy",
+    "pcp_004_cellulitis": "54-year-old Latina woman",
+    "pcp_005_uti": "24-year-old East Asian woman",
+    "pcp_006_conjunctivitis": "6-year-old Caucasian boy",
+    "pcp_007_pneumonia": "62-year-old Black man"
   },
   "areas": {
     "feet": ["foot|feet|toes?|toenails?", "Skin is intact. No visible swelling or rash."],
@@ -19,6 +24,11 @@
   },
   "overrides": {
     "pcp_001_otitis": {"nose": "A small amount of clear nasal discharge is visible."},
-    "pcp_002_strep": {"throat": "Both tonsils are enlarged with white patches. The uvula is centered.", "neck": "Front of the neck. Check below the jaw on each side for tenderness."}
+    "pcp_002_strep": {"throat": "Both tonsils are enlarged with white patches. The uvula is centered.", "neck": "Front of the neck. Check below the jaw on each side for tenderness."},
+    "pcp_003_asthma": {"neck": "Mild use of sternocleidomastoid muscles on inspiration; no jugular venous distension.", "hands": "Fingers and nailbeds are pink with normal capillary refill and no clubbing or cyanosis."},
+    "pcp_004_cellulitis": {"legs": "Well-demarcated 10 by 7 cm patch of bright erythema and mild swelling on the right anterior shin surrounding a small healing scrape; no pus or blisters.", "skin": "Warm erythematous plaque on the right anterior shin with intact surrounding skin."},
+    "pcp_005_uti": {"abdomen": "Soft, flat abdomen covered by a knit sweater; mild tenderness in the lower suprapubic area only."},
+    "pcp_006_conjunctivitis": {"eyes": "Diffuse pinkness of the conjunctiva in both eyes (right more than left) with mild yellow mucopurulent crusting at the right inner corner; clear corneas and normal pupils."},
+    "pcp_007_pneumonia": {"hands": "Nailbeds are pink with no cyanosis or clubbing.", "legs": "Lower legs and ankles show no pitting edema or calf swelling."}
   }
 }

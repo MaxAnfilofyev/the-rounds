@@ -50,8 +50,21 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   onSelectTerm,
   onRecordScienceConcepts,
 }) => {
+  const buildInitialScienceMessage = (): ScienceTutorMessage => {
+    if (!focusConceptId && caseContext && !/otitis|ear pain/i.test(caseContext)) {
+      return {
+        id: 'sci-welcome-case',
+        sender: 'tutor',
+        domain: 'biology',
+        text: `Welcome to the Science Bench! Let’s explore the underlying physiology behind this case (${caseContext}). Ask me how the anatomy, inflammation, or treatment mechanism works—without spoiling your diagnosis.`,
+        followUpQuestion: 'What part of this patient’s symptoms or exam findings are you most curious about scientifically?',
+      };
+    }
+    return buildConceptStarterMessage(focusConceptId ?? undefined);
+  };
+
   const [messages, setMessages] = useState<ScienceTutorMessage[]>(() => [
-    buildConceptStarterMessage(focusConceptId ?? undefined),
+    buildInitialScienceMessage(),
   ]);
   const [activeDomain, setActiveDomain] = useState<'all' | ConceptDomain>('all');
   const [topicsOpen, setTopicsOpen] = useState(false);

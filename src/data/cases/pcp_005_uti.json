@@ -1,0 +1,695 @@
+{
+  "case_id": "pcp_005_uti",
+  "title": "Case #5 · Burning & Urgency",
+  "subtitle": "Room 6 · 24-year-old woman with painful urination and frequency for two days",
+  "stage": 1,
+  "specialty": "Adult Primary Care",
+  "assistant_tier": "none_solo",
+  "entry_mode": "fresh_intake",
+  "budget": {
+    "time_minutes": 20,
+    "max_questions": null,
+    "test_cost_cap": null
+  },
+  "patient": {
+    "name": "Hannah Kim",
+    "age": 24,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
+    "race_ethnicity": null,
+    "status": "responsive",
+    "chief_complaint": "It burns every time I pee and I feel like I have to go every twenty minutes.",
+    "pain_level": 5,
+    "pain_description": "Sharp burning dysuria (5/10) with mild lower suprapubic pressure",
+    "known_at_start": {
+      "name": true,
+      "age": true,
+      "sex_gender": true,
+      "race_ethnicity": false,
+      "chief_complaint": true
+    },
+    "unknown_placeholders": {
+      "name": "Unidentified Patient",
+      "age": "Age Unknown",
+      "sex_gender": "Sex Unknown",
+      "chief_complaint": "Unspecified intake — gather history"
+    },
+    "interview_behavior": [
+      "direct_pain_description",
+      "omits_until_asked"
+    ],
+    "vitals": {
+      "temp": "37.2 °C (99.0 °F)",
+      "hr": "78 bpm",
+      "bp": "112/70 mmHg",
+      "rr": "14 /min",
+      "spo2": "99% RA",
+      "weight": "56.0 kg"
+    }
+  },
+  "contacts": [
+    {
+      "id": "patient_leo",
+      "name": "Hannah Kim",
+      "role": "Patient (Age 24)",
+      "availability": "in_person",
+      "availability_label": "In Person · Live",
+      "persona_prompt": "24-year-old woman named Hannah Kim with acute uncomplicated cystitis (lower UTI). Articulate, mildly uncomfortable.",
+      "static_note": null,
+      "greeting": "It has been burning every time I pee since yesterday morning, and I feel like I have to run to the bathroom every twenty minutes.",
+      "fallback_reply": "Just stinging when I urinate and a little pressure right above my pubic bone.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "knows": [
+        "Burning dysuria, frequency, and urgency for 36 hours",
+        "Mild lower suprapubic pressure",
+        "No fever, no chills, no back or flank pain, no nausea",
+        "Not pregnant (LMP 2 weeks ago); no drug allergies"
+      ],
+      "does_not_know": [
+        "Urinalysis dipstick results"
+      ],
+      "can_do": [
+        "Describe urinary symptoms clearly"
+      ],
+      "cannot_do": [
+        "Interpret urinalysis"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": [
+          "Mentions her classroom strep exposure only when asked about sick contacts"
+        ]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
+        "stage_2": "Stay clear and realistic as an 11-year-old.",
+        "stage_3": "Keep language authentic to an 11-year-old feeling under the weather."
+      },
+      "suggested_prompts": [
+        {
+          "id": "hannah_symptoms",
+          "question": "When did the burning start, and are you having urgency or frequency?",
+          "keywords": [
+            "burn",
+            "start",
+            "urgency",
+            "frequency",
+            "pee",
+            "urin"
+          ],
+          "response": "Yesterday morning. It stings sharply every time I go, and I feel an urgent need to pee every twenty minutes even if barely anything comes out.",
+          "clue_tag": "Classic acute dysuria, frequency, and urgency (36 hours)"
+        },
+        {
+          "id": "hannah_redflags",
+          "question": "Have you had any fever, chills, nausea, or pain in your back or sides?",
+          "keywords": [
+            "fever",
+            "chills",
+            "back",
+            "flank",
+            "side",
+            "nausea",
+            "vomit"
+          ],
+          "response": "No fever, no chills, no nausea, and my back feels completely normal—just mild pressure low in the front.",
+          "clue_tag": "No systemic or flank symptoms (argues against pyelonephritis)"
+        },
+        {
+          "id": "hannah_preg",
+          "question": "Any chance of pregnancy, vaginal discharge, or medication allergies?",
+          "keywords": [
+            "pregnan",
+            "discharge",
+            "allerg",
+            "period"
+          ],
+          "response": "No chance of pregnancy—my period was two weeks ago—no vaginal discharge, and no drug allergies.",
+          "clue_tag": "Non-pregnant, no vaginitis symptoms, no drug allergies"
+        }
+      ],
+      "avatar_initials": "HK"
+    },
+    {
+      "id": "mom_elena",
+      "name": "Nurse Triage Note",
+      "role": "Clinic Triage",
+      "availability": "in_person",
+      "availability_label": "In Person · Live",
+      "persona_prompt": "Clinic triage nurse reporting objective intake lab results concisely.",
+      "static_note": null,
+      "greeting": "Intake urinalysis dipstick is back: positive leukocyte esterase, positive nitrites, trace blood. Urine pregnancy test is negative.",
+      "fallback_reply": "Vitals are normal and she had no flank tenderness at intake.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "speaks_for": "patient_leo",
+      "knows": [
+        "UA positive for leukocyte esterase and nitrites",
+        "Urine hCG negative",
+        "No flank tenderness noted"
+      ],
+      "does_not_know": [
+        "Final antibiotic prescription"
+      ],
+      "can_do": [
+        "Confirm onset timeline, home acetaminophen timing, and allergies",
+        "Help decide on comfort care and complete the antibiotic course if indicated"
+      ],
+      "cannot_do": [
+        "Confirm objective vitals, tonsillar appearance, or swab result"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": [
+          "Waits to be asked directly about the 6:00 a.m. acetaminophen dose"
+        ]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
+        "stage_2": "Ask politely for clarification if heavy jargon is used unexplained.",
+        "stage_3": "Realistic parent focused on knowing why a swab or antibiotic is needed."
+      },
+      "suggested_prompts": [
+        {
+          "id": "triage_ua",
+          "question": "What did the point-of-care urinalysis and pregnancy test show?",
+          "keywords": [
+            "ua",
+            "urinalysis",
+            "dipstick",
+            "nitrite",
+            "leukocyte",
+            "pregnan"
+          ],
+          "response": "Leukocyte esterase is 2+, nitrites are positive, trace blood, and urine hCG is negative.",
+          "clue_tag": "Positive leukocyte esterase + positive nitrites confirms bacterial UTI"
+        }
+      ],
+      "avatar_initials": "RN"
+    },
+    {
+      "id": "pharm_samir",
+      "name": "Samir Patel, PharmD",
+      "role": "Clinic Pharmacist",
+      "availability": "text_page",
+      "availability_label": "Text / Page · Async (2 min)",
+      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about Group A Strep dosing and Centor/swab confirmation.",
+      "static_note": null,
+      "page_cost_minutes": 2,
+      "greeting": "Clinic Pharmacy here. Send me the patient’s age, weight, working diagnosis, and any allergies when you’d like a dosing or regimen consult.",
+      "fallback_reply": "I can help with first-line options and weight-based dosing once you share your working diagnosis and patient weight/allergies.",
+      "language_register": "clinical",
+      "responsiveness": "responsive",
+      "knows": [
+        "Hannah Kim (24y) presenting with: It burns every time I pee and I feel like I have to go every twenty minutes."
+      ],
+      "does_not_know": [
+        "Final clinician diagnosis until exam is completed"
+      ],
+      "can_do": [
+        "Verify weight-based dosing for 36 kg and allergy safety"
+      ],
+      "cannot_do": [
+        "Swab the throat or inspect tonsils"
+      ],
+      "reliability": {
+        "completeness": "full",
+        "accuracy": "accurate"
+      },
+      "terminology_expectation": {
+        "stage_1": "Accept plain English warmly and echo clinical shorthand once in context.",
+        "stage_2": "Confirm weight, NKDA, and swab result before committing to dosing.",
+        "stage_3": "Expect concise SBAR paging."
+      },
+      "disclosure_by_stage": {
+        "stage_1": "Offer clear dosing guidance right away.",
+        "stage_2": "Ask for missing safety anchors first.",
+        "stage_3": "Flag missing swab confirmation before dosing."
+      },
+      "suggested_prompts": [
+        {
+          "id": "pcp_005_uti_pharm_q1",
+          "question": "What is the first-line medication and dosing for this patient?",
+          "keywords": [
+            "dose",
+            "dosing",
+            "antibiotic",
+            "medication",
+            "first-line",
+            "treat"
+          ],
+          "response": "For acute uncomplicated cystitis in a non-pregnant adult with no allergies, nitrofurantoin 100 mg BID for 5 days is first-line. Avoid fluoroquinolones for simple cystitis.",
+          "clue_tag": "Pharmacist confirmed first-line regimen"
+        }
+      ]
+    },
+    {
+      "id": "rn_chloe",
+      "name": "Chloe Vance, RN",
+      "role": "Morning Triage Nurse",
+      "availability": "notes_only",
+      "availability_label": "Off Shift · Notes Only",
+      "persona_prompt": null,
+      "note_timestamp": "08:55 · Shift Ended at 09:00",
+      "language_register": "clinical",
+      "responsiveness": "unresponsive",
+      "reliability": {
+        "completeness": "minimal",
+        "accuracy": "mostly",
+        "distortions": [
+          "Did not ask about cough, sick contacts, or morning acetaminophen"
+        ]
+      },
+      "knows": [
+        "Hannah Kim (24y) presenting with: It burns every time I pee and I feel like I have to go every twenty minutes."
+      ],
+      "does_not_know": [
+        "Final clinician diagnosis until exam is completed"
+      ],
+      "can_do": [
+        "Provide static 08:55 triage note"
+      ],
+      "cannot_do": [
+        "Reply live (off shift)"
+      ],
+      "static_note": "24y woman with 36 hours of dysuria and frequency. Afebrile. Point-of-care UA positive for leukocyte esterase and nitrites; urine hCG negative.",
+      "greeting": "24y woman with 36 hours of dysuria and frequency. Afebrile. Point-of-care UA positive for leukocyte esterase and nitrites; urine hCG negative."
+    }
+  ],
+  "sensory_media": {
+    "patient_visual": "/media/pcp-005-bedside-patient.jpg",
+    "patient_visual_alt": "24-year-old East Asian woman sitting on an outpatient clinic exam table looking mildly uncomfortable.",
+    "bedside_cues": [
+      {
+        "id": "cue_afebrile_uti",
+        "label": "Afebrile & comfortable at rest",
+        "clinical_meaning": "Reassuring against upper tract infection (pyelonephritis)"
+      },
+      {
+        "id": "cue_suprapubic",
+        "label": "Mild suprapubic discomfort only",
+        "clinical_meaning": "Localizes inflammation to the bladder (cystitis)"
+      },
+      {
+        "id": "cue_no_flank",
+        "label": "No flank/back guarding",
+        "clinical_meaning": "Absence of costovertebral angle (CVA) tenderness"
+      }
+    ],
+    "exam_overlays": {
+      "otoscope_right": "/media/pcp-001-otoscope-left.jpg",
+      "otoscope_left": "/media/pcp-001-otoscope-left.jpg"
+    },
+    "auscultation_audio": {
+      "lungs": {
+        "file": "synth:vesicular_normal",
+        "baseline_comparison": "synth:vesicular_baseline",
+        "label": "Bilateral Lung Fields (Posterior Base)",
+        "patient_description": "Clear vesicular breath sounds throughout all fields; no wheezes, crackles, or rhonchi.",
+        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
+      },
+      "heart": {
+        "file": "synth:heart_108bpm",
+        "baseline_comparison": "synth:heart_85bpm_baseline",
+        "label": "Precordium (Mitral / Apex)",
+        "patient_description": "Regular S1 and S2 at 104 bpm (mildly brisk with fever), no murmurs, rubs, or gallops.",
+        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+      }
+    }
+  },
+  "suggested_starter_tray": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "catalog_available": [
+    "rapid_strep",
+    "otoscope",
+    "cbc_bmp",
+    "chest_xray"
+  ],
+  "rx_options": [
+    {
+      "id": "rx_nitrofurantoin",
+      "name": "Nitrofurantoin 100 mg BID × 5 days",
+      "category": "First-Line Antibiotic",
+      "rationale": "First-line targeted therapy for uncomplicated cystitis with high urinary concentration and low resistance.",
+      "is_recommended": true
+    },
+    {
+      "id": "rx_hydration",
+      "name": "Oral Hydration + Optional Phenazopyridine",
+      "category": "Symptom Relief",
+      "rationale": "Helps flush bacteria and eases burning during the first 24–48 hours.",
+      "is_recommended": true
+    },
+    {
+      "id": "rx_cipro",
+      "name": "Ciprofloxacin (Fluoroquinolone)",
+      "category": "Broad-Spectrum Antibiotic",
+      "rationale": "Avoid as first-line for simple cystitis due to collateral resistance and side effects.",
+      "is_recommended": false
+    },
+    {
+      "id": "rx_watchful",
+      "name": "No Antibiotics — Cranberry Juice Only",
+      "category": "Non-Pharmacologic",
+      "rationale": "Insufficient for symptomatic, dipstick-positive bacterial cystitis.",
+      "is_recommended": false
+    }
+  ],
+  "order_sets": [
+    {
+      "id": "os_pcp_intake",
+      "name": "Pediatric Intake Vitals Bundle",
+      "includes": [
+        "vitals_temp",
+        "vitals_bp"
+      ],
+      "time_cost_minutes": 2
+    }
+  ],
+  "tool_mastery_gates": [
+    {
+      "tool_id": "inspection_general",
+      "label": "Throat, Tonsils & Neck Nodes",
+      "category": "exam",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Inspect Hannah Kim carefully and select a body area in the Focused Exam view to record your objective findings.",
+      "patient_specific_rationale": "Provides objective clinical data for Hannah Kim (56.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Hannah Kim?",
+      "required_terms": [
+        "exudate",
+        "lymphadenopathy"
+      ],
+      "accepted_plain_keywords": [
+        "tonsil",
+        "white",
+        "patch",
+        "swollen",
+        "node",
+        "gland",
+        "neck",
+        "tender",
+        "throat",
+        "strep",
+        "exudate",
+        "lymph"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
+      "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
+      "status": "abnormal",
+      "raw_finding": "Soft abdomen with mild suprapubic tenderness to deep palpation. No costovertebral angle (CVA) tenderness bilaterally.",
+      "clinical_interpretation": "Localized lower urinary tract tenderness without kidney involvement.",
+      "plain_summary": "Mild tenderness over the bladder; no back/kidney pain."
+    },
+    {
+      "tool_id": "vitals_temp",
+      "label": "Thermometer (Temperature)",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Place the oral digital thermometer probe under Hannah Kim’s tongue to measure body temperature.",
+      "patient_specific_rationale": "Provides objective clinical data for Hannah Kim (56.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Hannah Kim?",
+      "required_terms": [
+        "pyrexia",
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "fever",
+        "centor",
+        "strep",
+        "hot",
+        "temp",
+        "tylenol",
+        "acetaminophen",
+        "pyrexia",
+        "bacteria"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "38.8 °C (101.8 °F) — Febrile",
+      "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
+      "status": "abnormal",
+      "vital_keys": [
+        "temp"
+      ],
+      "raw_finding": "Oral temperature 37.2 °C (99.0 °F).",
+      "clinical_interpretation": "Afebrile — supports uncomplicated lower UTI (cystitis).",
+      "plain_summary": "Normal temperature (no fever)."
+    },
+    {
+      "tool_id": "vitals_bp",
+      "label": "BP Cuff, Pulse & Weight",
+      "category": "vitals",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Measure Hannah Kim’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
+      "patient_specific_rationale": "Provides objective clinical data for Hannah Kim (56.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Hannah Kim?",
+      "required_terms": [
+        "perfusion",
+        "weight"
+      ],
+      "accepted_plain_keywords": [
+        "stable",
+        "dose",
+        "dosing",
+        "weight",
+        "blood pressure",
+        "heart",
+        "oxygen",
+        "safe",
+        "kg",
+        "perfusion"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
+      "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
+      "status": "normal",
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ],
+      "raw_finding": "BP 112/70 mmHg, HR 78 bpm, RR 14/min, SpO2 99% RA, Weight 56.0 kg.",
+      "clinical_interpretation": "Normal vital signs.",
+      "plain_summary": "All vital signs are normal."
+    },
+    {
+      "tool_id": "stethoscope",
+      "label": "Stethoscope (Lungs & Heart)",
+      "category": "sensory",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Listen to Hannah Kim’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
+      "patient_specific_rationale": "Provides objective clinical data for Hannah Kim (56.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Hannah Kim?",
+      "required_terms": [
+        "auscultation",
+        "vesicular"
+      ],
+      "accepted_plain_keywords": [
+        "lung",
+        "pneumonia",
+        "clear",
+        "breath",
+        "cough",
+        "fever",
+        "heart",
+        "murmur",
+        "chest"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
+      "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
+      "status": "normal",
+      "raw_finding": "Lungs clear bilaterally; normal S1/S2 heart sounds.",
+      "clinical_interpretation": "Normal cardiopulmonary exam.",
+      "plain_summary": "Clear lungs and normal heartbeat."
+    },
+    {
+      "tool_id": "rapid_strep",
+      "label": "Rapid Strep Swab (NEW)",
+      "category": "labs",
+      "time_cost_minutes": 3,
+      "placement_micro_step": "Swab both tonsils and the posterior pharynx on Hannah Kim if bacterial pharyngitis is suspected.",
+      "patient_specific_rationale": "Provides objective clinical data for Hannah Kim (56.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Rapid Strep Swab finding important for evaluating Hannah Kim?",
+      "required_terms": [
+        "antigen",
+        "streptococcal"
+      ],
+      "accepted_plain_keywords": [
+        "confirm",
+        "viral",
+        "bacteria",
+        "strep",
+        "unnecessary",
+        "antibiotic",
+        "test",
+        "swab",
+        "positive",
+        "resistance"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Rapid GAS Antigen: POSITIVE",
+      "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",
+      "status": "abnormal"
+    }
+  ],
+  "delegated_handoffs": [],
+  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Hannah Kim’s primary complaint. (Deducts 1–2 simulated minutes.)",
+  "wild_goose_options": [],
+  "glossary_terms": [
+    {
+      "term": "pharyngitis",
+      "plain_english": "Inflammation of the back of the throat (pharynx), causing soreness and pain when swallowing.",
+      "roots": "pharynx (Greek: throat) + -itis (inflammation)"
+    },
+    {
+      "term": "odynophagia",
+      "plain_english": "Painful swallowing—often sharp or stinging when food or water passes inflamed tonsils.",
+      "roots": "odyne (Greek: pain) + phagein (Greek: to eat/swallow)"
+    },
+    {
+      "term": "exudate",
+      "plain_english": "White or yellow protein-rich patches oozing onto inflamed tonsils during infection.",
+      "roots": "ex- (Latin: out) + sudare (Latin: to ooze)"
+    },
+    {
+      "term": "lymphadenopathy",
+      "plain_english": "Swollen or tender lymph nodes (glands) reacting to nearby infection.",
+      "roots": "lympha (Latin: water/lymph) + aden (Greek: gland) + -pathy (condition)"
+    },
+    {
+      "term": "streptococcal",
+      "plain_english": "Caused by Streptococcus bacteria (Group A Strep is the classic bacterial cause of strep throat).",
+      "roots": "streptos (Greek: twisted chain) + kokkos (Greek: berry/sphere)"
+    },
+    {
+      "term": "antigen",
+      "plain_english": "A surface marker protein on a microbe that rapid tests detect directly in minutes.",
+      "roots": "anti- (against) + -gen (generating an immune response)"
+    }
+  ],
+  "soap_ground_truth": {
+    "subjective_key_clues": [
+      "36 hours of dysuria, urinary frequency, and urgency",
+      "Afebrile, no flank pain, no nausea/vomiting",
+      "Negative pregnancy test, no allergies"
+    ],
+    "objective_key_clues": [
+      "Temp 37.2 °C, normal vitals",
+      "Mild suprapubic tenderness, no CVA tenderness",
+      "Urinalysis: (+) leukocyte esterase, (+) nitrites"
+    ],
+    "diagnosis": {
+      "primary_id": "dx_cystitis",
+      "primary_label": "Acute Uncomplicated Cystitis (Lower UTI)",
+      "icd_hint": "N30.00"
+    },
+    "differentials": [
+      {
+        "id": "dx_cystitis",
+        "label": "Acute Uncomplicated Cystitis",
+        "is_correct": true,
+        "explanation": "Classic dysuria/frequency, suprapubic tenderness, afebrile, and positive leukocyte esterase + nitrites."
+      },
+      {
+        "id": "dx_pyelo",
+        "label": "Acute Pyelonephritis",
+        "is_correct": false,
+        "explanation": "Ruled out: afebrile, no chills, no flank pain, and no CVA tenderness."
+      },
+      {
+        "id": "dx_vaginitis",
+        "label": "Acute Vaginitis",
+        "is_correct": false,
+        "explanation": "Less likely: no vaginal discharge or irritation, and nitrites are strongly positive."
+      }
+    ],
+    "optimal_next_test": "Point-of-care Urinalysis (already positive — no culture needed for first uncomplicated episode)",
+    "optimal_next_test_options": [
+      "Point-of-care Urinalysis dipstick",
+      "Renal ultrasound",
+      "CT Abdomen/Pelvis"
+    ],
+    "plan": [
+      "Prescribe nitrofurantoin 100 mg twice daily for 5 days",
+      "Encourage hydration and discuss return precautions (fever, flank pain, vomiting)"
+    ]
+  },
+  "second_opinion_nudge": {
+    "trigger_if_missed_tool": "rapid_strep",
+    "secondary_missed_tool": "inspection_general",
+    "nudge_message": "Hold on—before finalizing Hannah Kim’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Uncomplicated Cystitis (Lower UTI)."
+  },
+  "svg_debrief": {
+    "title": "Lower vs. Upper Urinary Tract Infection",
+    "caption": "Distinguishing bladder-confined cystitis from kidney-involving pyelonephritis determines antibiotic choice and urgency.",
+    "illustration_alt": "Two-panel urinary tract cutaway comparing bladder mucosal inflammation in cystitis with kidney pelvis involvement in pyelonephritis.",
+    "left_panel": {
+      "label": "Uncomplicated Cystitis",
+      "subtitle": "Baseline",
+      "nodes": [
+        "Inflammation confined to bladder",
+        "Dysuria + suprapubic pressure",
+        "Afebrile, no CVA tenderness"
+      ]
+    },
+    "right_panel": {
+      "label": "Pyelonephritis (Red Flag)",
+      "subtitle": "Active Finding",
+      "nodes": [
+        "Ascends ureters to kidneys",
+        "High fever + chills + nausea",
+        "Flank / CVA tenderness"
+      ]
+    }
+  },
+  "optional_deep_dive": {
+    "title": "Zoom Deeper · Behind Hannah Kim’s Acute Uncomplicated Cystitis (Lower UTI)",
+    "subtitle": "Explore how rapid antigen tests work and why completing 10 days of amoxicillin protects the heart valves.",
+    "concept_ids": [
+      "bacterial_vs_viral_cell",
+      "beta_lactam_pharmacology",
+      "immune_pyrexia",
+      "antipyretic_masking"
+    ],
+    "physics_model": {
+      "concept_id": "immune_pyrexia",
+      "title": "Immune Signal Lab · Fever & Centor Criteria",
+      "prompt": "Explore how bacterial toxins trigger inflammatory signals and raise the hypothalamic temperature set-point.",
+      "takeaway": "Fever plus absent cough shifts probability strongly enough to justify a Rapid Strep swab—without replacing the swab itself."
+    },
+    "bio_chem_model": {
+      "concept_id": "bacterial_vs_viral_cell",
+      "title": "Bio & Chem Lab · Why Amoxicillin Targets Strep (Not Viruses)",
+      "prompt": "Compare Group A Streptococcus bacteria against respiratory viruses to see why antibiotics require a confirmed bacterial target.",
+      "takeaway": "Amoxicillin blocks peptidoglycan cell-wall cross-linking in Streptococcus pyogenes. Completing the 10-day course prevents delayed autoimmune rheumatic fever."
+    }
+  },
+  "debrief_known_vs_untested": {
+    "known_proved": [
+      "36 hours of dysuria, urinary frequency, and urgency",
+      "Afebrile, no flank pain, no nausea/vomiting",
+      "Negative pregnancy test, no allergies",
+      "Temp 37.2 °C, normal vitals",
+      "Mild suprapubic tenderness, no CVA tenderness",
+      "Urinalysis: (+) leukocyte esterase, (+) nitrites"
+    ],
+    "not_tested": [
+      "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
+    ]
+  },
+  "socratic_hints": [
+    "Review Hannah Kim's chief complaint and vital signs first.",
+    "Compare your focused exam findings against the top differential diagnoses.",
+    "Confirm which red-flag conditions you have ruled out before finalizing your plan."
+  ]
+}

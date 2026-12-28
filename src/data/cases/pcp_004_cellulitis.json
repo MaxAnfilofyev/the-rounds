@@ -1,0 +1,696 @@
+{
+  "case_id": "pcp_004_cellulitis",
+  "title": "Case #4 · Red, Swollen Shin",
+  "subtitle": "Room 5 · 54-year-old woman with spreading warmth and redness on her right lower leg",
+  "stage": 1,
+  "specialty": "Adult Primary Care",
+  "assistant_tier": "none_solo",
+  "entry_mode": "fresh_intake",
+  "budget": {
+    "time_minutes": 20,
+    "max_questions": null,
+    "test_cost_cap": null
+  },
+  "patient": {
+    "name": "Rosa Delgado",
+    "age": 54,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
+    "race_ethnicity": null,
+    "status": "responsive",
+    "chief_complaint": "My right shin got scraped gardening three days ago and now it is hot, red, and throbbing.",
+    "pain_level": 6,
+    "pain_description": "Throbbing localized right anterior shin pain (6/10), tender to light touch",
+    "known_at_start": {
+      "name": true,
+      "age": true,
+      "sex_gender": true,
+      "race_ethnicity": false,
+      "chief_complaint": true
+    },
+    "unknown_placeholders": {
+      "name": "Unidentified Patient",
+      "age": "Age Unknown",
+      "sex_gender": "Sex Unknown",
+      "chief_complaint": "Unspecified intake — gather history"
+    },
+    "interview_behavior": [
+      "direct_pain_description",
+      "omits_until_asked"
+    ],
+    "vitals": {
+      "temp": "38.1 °C (100.6 °F)",
+      "hr": "92 bpm",
+      "bp": "128/78 mmHg",
+      "rr": "16 /min",
+      "spo2": "98% RA",
+      "weight": "68.0 kg"
+    }
+  },
+  "contacts": [
+    {
+      "id": "patient_leo",
+      "name": "Rosa Delgado",
+      "role": "Patient (Age 54)",
+      "availability": "in_person",
+      "availability_label": "In Person · Live",
+      "persona_prompt": "54-year-old Latina woman named Rosa Delgado with right lower-extremity non-purulent cellulitis. Clear historian, mildly anxious about the spreading redness.",
+      "static_note": null,
+      "greeting": "I scraped my right shin on a rose bush while gardening three days ago, and since yesterday the redness has been spreading and feels really hot.",
+      "fallback_reply": "It is mostly right on the front of my right shin—hot, tight, and throbbing when I stand up.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "knows": [
+        "Scraped right anterior shin on a rose bush 3 days ago",
+        "Redness and warmth expanded noticeably over the last 24 hours",
+        "Felt mildly chilled last night",
+        "No calf cramping, no recent long flights or surgery"
+      ],
+      "does_not_know": [
+        "Whether she needs oral or IV antibiotics"
+      ],
+      "can_do": [
+        "Show her right shin for inspection",
+        "Describe pain and timeline"
+      ],
+      "cannot_do": [
+        "Diagnose DVT vs. cellulitis"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": [
+          "Mentions her classroom strep exposure only when asked about sick contacts"
+        ]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
+        "stage_2": "Stay clear and realistic as an 11-year-old.",
+        "stage_3": "Keep language authentic to an 11-year-old feeling under the weather."
+      },
+      "suggested_prompts": [
+        {
+          "id": "rosa_onset",
+          "question": "How did the redness on your shin start and how fast has it spread?",
+          "keywords": [
+            "start",
+            "spread",
+            "scrape",
+            "garden",
+            "shin",
+            "red"
+          ],
+          "response": "I brushed against a rose bush Friday afternoon. By yesterday it turned bright red, and this morning the hot patch looks twice as big.",
+          "clue_tag": "Clear skin barrier breach with rapidly expanding erythema over 24 hours"
+        },
+        {
+          "id": "rosa_dvt",
+          "question": "Have you had any calf pain, recent long travel, or leg swelling before this?",
+          "keywords": [
+            "calf",
+            "travel",
+            "flight",
+            "surgery",
+            "clot",
+            "dvt"
+          ],
+          "response": "No long trips, no surgeries, and my calf itself feels fine—all the pain and heat are right on the front of my shin around the scrape.",
+          "clue_tag": "No DVT risk factors; tenderness localized to superficial anterior shin"
+        },
+        {
+          "id": "rosa_fever",
+          "question": "Have you noticed any fever, chills, or pus draining from the scrape?",
+          "keywords": [
+            "fever",
+            "chills",
+            "pus",
+            "drain",
+            "blister"
+          ],
+          "response": "I felt chilly last night and a bit warm today, but the scrape itself is dry—no pus or blisters.",
+          "clue_tag": "Low-grade fever/chills without purulent drainage (non-purulent cellulitis)"
+        }
+      ],
+      "avatar_initials": "RD"
+    },
+    {
+      "id": "mom_elena",
+      "name": "Elena Delgado",
+      "role": "Sister (by phone / accompanying)",
+      "availability": "in_person",
+      "availability_label": "In Person · Live",
+      "persona_prompt": "Rosa’s sister, supportive and observant of how fast the redness grew.",
+      "static_note": null,
+      "greeting": "I drove Rosa in because the red patch on her shin looked twice as big this morning compared to yesterday.",
+      "fallback_reply": "She is otherwise healthy and takes her blood pressure pill every day, no allergies.",
+      "language_register": "lay",
+      "responsiveness": "responsive",
+      "speaks_for": "patient_leo",
+      "knows": [
+        "Rosa has well-controlled hypertension, no diabetes",
+        "No penicillin or cephalosporin allergies",
+        "Tetanus booster was 2 years ago"
+      ],
+      "does_not_know": [
+        "Exact antibiotic choice"
+      ],
+      "can_do": [
+        "Confirm onset timeline, home acetaminophen timing, and allergies",
+        "Help decide on comfort care and complete the antibiotic course if indicated"
+      ],
+      "cannot_do": [
+        "Confirm objective vitals, tonsillar appearance, or swab result"
+      ],
+      "reliability": {
+        "completeness": "partial",
+        "accuracy": "accurate",
+        "distortions": [
+          "Waits to be asked directly about the 6:00 a.m. acetaminophen dose"
+        ]
+      },
+      "terminology_expectation": {
+        "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
+        "stage_2": "Ask politely for clarification if heavy jargon is used unexplained.",
+        "stage_3": "Realistic parent focused on knowing why a swab or antibiotic is needed."
+      },
+      "suggested_prompts": [
+        {
+          "id": "elena_d_history",
+          "question": "Does Rosa have diabetes, circulation problems, or any antibiotic allergies?",
+          "keywords": [
+            "diabetes",
+            "allerg",
+            "penicillin",
+            "history",
+            "tetanus"
+          ],
+          "response": "No diabetes and no drug allergies. She had a tetanus booster two years ago and only takes a mild blood pressure pill.",
+          "clue_tag": "No diabetes, no beta-lactam allergy, tetanus up to date"
+        }
+      ],
+      "avatar_initials": "ED"
+    },
+    {
+      "id": "pharm_samir",
+      "name": "Samir Patel, PharmD",
+      "role": "Clinic Pharmacist",
+      "availability": "text_page",
+      "availability_label": "Text / Page · Async (2 min)",
+      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about Group A Strep dosing and Centor/swab confirmation.",
+      "static_note": null,
+      "page_cost_minutes": 2,
+      "greeting": "Clinic Pharmacy here. Send me the patient’s age, weight, working diagnosis, and any allergies when you’d like a dosing or regimen consult.",
+      "fallback_reply": "I can help with first-line options and weight-based dosing once you share your working diagnosis and patient weight/allergies.",
+      "language_register": "clinical",
+      "responsiveness": "responsive",
+      "knows": [
+        "Rosa Delgado (54y) presenting with: My right shin got scraped gardening three days ago and now it is hot, red, and throbbing."
+      ],
+      "does_not_know": [
+        "Final clinician diagnosis until exam is completed"
+      ],
+      "can_do": [
+        "Verify weight-based dosing for 36 kg and allergy safety"
+      ],
+      "cannot_do": [
+        "Swab the throat or inspect tonsils"
+      ],
+      "reliability": {
+        "completeness": "full",
+        "accuracy": "accurate"
+      },
+      "terminology_expectation": {
+        "stage_1": "Accept plain English warmly and echo clinical shorthand once in context.",
+        "stage_2": "Confirm weight, NKDA, and swab result before committing to dosing.",
+        "stage_3": "Expect concise SBAR paging."
+      },
+      "disclosure_by_stage": {
+        "stage_1": "Offer clear dosing guidance right away.",
+        "stage_2": "Ask for missing safety anchors first.",
+        "stage_3": "Flag missing swab confirmation before dosing."
+      },
+      "suggested_prompts": [
+        {
+          "id": "pcp_004_cellulitis_pharm_q1",
+          "question": "What is the first-line medication and dosing for this patient?",
+          "keywords": [
+            "dose",
+            "dosing",
+            "antibiotic",
+            "medication",
+            "first-line",
+            "treat"
+          ],
+          "response": "For uncomplicated non-purulent lower-extremity cellulitis without beta-lactam allergy, oral cephalexin 500 mg QID for 5–7 days covers beta-hemolytic Streptococci and MSSA. Mark the erythema border and recheck in 48 hours.",
+          "clue_tag": "Pharmacist confirmed first-line regimen"
+        }
+      ]
+    },
+    {
+      "id": "rn_chloe",
+      "name": "Chloe Vance, RN",
+      "role": "Morning Triage Nurse",
+      "availability": "notes_only",
+      "availability_label": "Off Shift · Notes Only",
+      "persona_prompt": null,
+      "note_timestamp": "08:55 · Shift Ended at 09:00",
+      "language_register": "clinical",
+      "responsiveness": "unresponsive",
+      "reliability": {
+        "completeness": "minimal",
+        "accuracy": "mostly",
+        "distortions": [
+          "Did not ask about cough, sick contacts, or morning acetaminophen"
+        ]
+      },
+      "knows": [
+        "Rosa Delgado (54y) presenting with: My right shin got scraped gardening three days ago and now it is hot, red, and throbbing."
+      ],
+      "does_not_know": [
+        "Final clinician diagnosis until exam is completed"
+      ],
+      "can_do": [
+        "Provide static 08:55 triage note"
+      ],
+      "cannot_do": [
+        "Reply live (off shift)"
+      ],
+      "static_note": "54y woman with 3-day history of gardening scrape on right anterior shin, now with expanding erythema, warmth, and low-grade fever. Stable vitals.",
+      "greeting": "54y woman with 3-day history of gardening scrape on right anterior shin, now with expanding erythema, warmth, and low-grade fever. Stable vitals."
+    }
+  ],
+  "sensory_media": {
+    "patient_visual": "/media/pcp-004-bedside-patient.jpg",
+    "patient_visual_alt": "54-year-old Latina woman sitting on an outpatient clinic exam table wearing an olive cardigan.",
+    "bedside_cues": [
+      {
+        "id": "cue_leg_guard",
+        "label": "Guarding right lower leg",
+        "clinical_meaning": "Localized tenderness and pain over the right anterior tibia"
+      },
+      {
+        "id": "cue_low_fever",
+        "label": "Mildly flushed with low-grade fever",
+        "clinical_meaning": "Systemic inflammatory response (38.1 °C) consistent with bacterial skin infection"
+      },
+      {
+        "id": "cue_stable",
+        "label": "Hemodynamically stable & alert",
+        "clinical_meaning": "Appropriate for outpatient oral antibiotic therapy with close follow-up"
+      }
+    ],
+    "exam_overlays": {
+      "otoscope_right": "/media/pcp-001-otoscope-left.jpg",
+      "otoscope_left": "/media/pcp-001-otoscope-left.jpg"
+    },
+    "auscultation_audio": {
+      "lungs": {
+        "file": "synth:vesicular_normal",
+        "baseline_comparison": "synth:vesicular_baseline",
+        "label": "Bilateral Lung Fields (Posterior Base)",
+        "patient_description": "Clear vesicular breath sounds throughout all fields; no wheezes, crackles, or rhonchi.",
+        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
+      },
+      "heart": {
+        "file": "synth:heart_108bpm",
+        "baseline_comparison": "synth:heart_85bpm_baseline",
+        "label": "Precordium (Mitral / Apex)",
+        "patient_description": "Regular S1 and S2 at 104 bpm (mildly brisk with fever), no murmurs, rubs, or gallops.",
+        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+      }
+    }
+  },
+  "suggested_starter_tray": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "catalog_available": [
+    "rapid_strep",
+    "otoscope",
+    "cbc_bmp",
+    "chest_xray"
+  ],
+  "rx_options": [
+    {
+      "id": "rx_cephalexin",
+      "name": "Oral Cephalexin 500 mg QID × 5–7 days",
+      "category": "First-Line Antibiotic",
+      "rationale": "Targets beta-hemolytic Streptococci and MSSA in non-purulent cellulitis.",
+      "is_recommended": true
+    },
+    {
+      "id": "rx_elevation",
+      "name": "Leg Elevation + Pen-Mark Erythema Border",
+      "category": "Supportive Care",
+      "rationale": "Reduces edema and lets the patient track whether redness recedes or expands.",
+      "is_recommended": true
+    },
+    {
+      "id": "rx_hydrocortisone",
+      "name": "Topical Hydrocortisone Cream Only",
+      "category": "Topical Steroid",
+      "rationale": "Inappropriate — treats allergic dermatitis, not bacterial cellulitis.",
+      "is_recommended": false
+    },
+    {
+      "id": "rx_anticoag",
+      "name": "Empiric Anticoagulation (Apixaban)",
+      "category": "Anticoagulant",
+      "rationale": "Not indicated without DVT confirmation.",
+      "is_recommended": false
+    }
+  ],
+  "order_sets": [
+    {
+      "id": "os_pcp_intake",
+      "name": "Pediatric Intake Vitals Bundle",
+      "includes": [
+        "vitals_temp",
+        "vitals_bp"
+      ],
+      "time_cost_minutes": 2
+    }
+  ],
+  "tool_mastery_gates": [
+    {
+      "tool_id": "inspection_general",
+      "label": "Throat, Tonsils & Neck Nodes",
+      "category": "exam",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Inspect Rosa Delgado carefully and select a body area in the Focused Exam view to record your objective findings.",
+      "patient_specific_rationale": "Provides objective clinical data for Rosa Delgado (68.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Rosa Delgado?",
+      "required_terms": [
+        "exudate",
+        "lymphadenopathy"
+      ],
+      "accepted_plain_keywords": [
+        "tonsil",
+        "white",
+        "patch",
+        "swollen",
+        "node",
+        "gland",
+        "neck",
+        "tender",
+        "throat",
+        "strep",
+        "exudate",
+        "lymph"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
+      "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
+      "status": "abnormal",
+      "raw_finding": "Well-demarcated 10 × 7 cm area of erythema, warmth, and mild edema on the right anterior shin around a small healed abrasion. No fluctuance, no purulent drainage, no crepitus.",
+      "clinical_interpretation": "Non-purulent lower-extremity cellulitis without abscess.",
+      "plain_summary": "Hot, swollen, tender red patch on the right shin with no pus pocket."
+    },
+    {
+      "tool_id": "vitals_temp",
+      "label": "Thermometer (Temperature)",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Place the oral digital thermometer probe under Rosa Delgado’s tongue to measure body temperature.",
+      "patient_specific_rationale": "Provides objective clinical data for Rosa Delgado (68.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Rosa Delgado?",
+      "required_terms": [
+        "pyrexia",
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "fever",
+        "centor",
+        "strep",
+        "hot",
+        "temp",
+        "tylenol",
+        "acetaminophen",
+        "pyrexia",
+        "bacteria"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "38.8 °C (101.8 °F) — Febrile",
+      "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
+      "status": "abnormal",
+      "vital_keys": [
+        "temp"
+      ],
+      "raw_finding": "Oral temperature 38.1 °C (100.6 °F).",
+      "clinical_interpretation": "Low-grade fever supporting bacterial soft-tissue infection.",
+      "plain_summary": "Mild fever (100.6 °F)."
+    },
+    {
+      "tool_id": "vitals_bp",
+      "label": "BP Cuff, Pulse & Weight",
+      "category": "vitals",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Measure Rosa Delgado’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
+      "patient_specific_rationale": "Provides objective clinical data for Rosa Delgado (68.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Rosa Delgado?",
+      "required_terms": [
+        "perfusion",
+        "weight"
+      ],
+      "accepted_plain_keywords": [
+        "stable",
+        "dose",
+        "dosing",
+        "weight",
+        "blood pressure",
+        "heart",
+        "oxygen",
+        "safe",
+        "kg",
+        "perfusion"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
+      "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
+      "status": "normal",
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ],
+      "raw_finding": "BP 128/78 mmHg, HR 92 bpm, RR 16/min, SpO2 98% RA, Weight 68.0 kg.",
+      "clinical_interpretation": "Stable vitals without signs of sepsis.",
+      "plain_summary": "Blood pressure and oxygen are normal."
+    },
+    {
+      "tool_id": "stethoscope",
+      "label": "Stethoscope (Lungs & Heart)",
+      "category": "sensory",
+      "time_cost_minutes": 2,
+      "placement_micro_step": "Listen to Rosa Delgado’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
+      "patient_specific_rationale": "Provides objective clinical data for Rosa Delgado (68.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Rosa Delgado?",
+      "required_terms": [
+        "auscultation",
+        "vesicular"
+      ],
+      "accepted_plain_keywords": [
+        "lung",
+        "pneumonia",
+        "clear",
+        "breath",
+        "cough",
+        "fever",
+        "heart",
+        "murmur",
+        "chest"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
+      "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
+      "status": "normal",
+      "raw_finding": "Lungs clear bilaterally; regular heart rate and rhythm without murmurs.",
+      "clinical_interpretation": "No cardiopulmonary complications.",
+      "plain_summary": "Clear lungs and steady heartbeat."
+    },
+    {
+      "tool_id": "rapid_strep",
+      "label": "Rapid Strep Swab (NEW)",
+      "category": "labs",
+      "time_cost_minutes": 3,
+      "placement_micro_step": "Swab both tonsils and the posterior pharynx on Rosa Delgado if bacterial pharyngitis is suspected.",
+      "patient_specific_rationale": "Provides objective clinical data for Rosa Delgado (68.0 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Rapid Strep Swab finding important for evaluating Rosa Delgado?",
+      "required_terms": [
+        "antigen",
+        "streptococcal"
+      ],
+      "accepted_plain_keywords": [
+        "confirm",
+        "viral",
+        "bacteria",
+        "strep",
+        "unnecessary",
+        "antibiotic",
+        "test",
+        "swab",
+        "positive",
+        "resistance"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Rapid GAS Antigen: POSITIVE",
+      "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",
+      "status": "abnormal"
+    }
+  ],
+  "delegated_handoffs": [],
+  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Rosa Delgado’s primary complaint. (Deducts 1–2 simulated minutes.)",
+  "wild_goose_options": [],
+  "glossary_terms": [
+    {
+      "term": "pharyngitis",
+      "plain_english": "Inflammation of the back of the throat (pharynx), causing soreness and pain when swallowing.",
+      "roots": "pharynx (Greek: throat) + -itis (inflammation)"
+    },
+    {
+      "term": "odynophagia",
+      "plain_english": "Painful swallowing—often sharp or stinging when food or water passes inflamed tonsils.",
+      "roots": "odyne (Greek: pain) + phagein (Greek: to eat/swallow)"
+    },
+    {
+      "term": "exudate",
+      "plain_english": "White or yellow protein-rich patches oozing onto inflamed tonsils during infection.",
+      "roots": "ex- (Latin: out) + sudare (Latin: to ooze)"
+    },
+    {
+      "term": "lymphadenopathy",
+      "plain_english": "Swollen or tender lymph nodes (glands) reacting to nearby infection.",
+      "roots": "lympha (Latin: water/lymph) + aden (Greek: gland) + -pathy (condition)"
+    },
+    {
+      "term": "streptococcal",
+      "plain_english": "Caused by Streptococcus bacteria (Group A Strep is the classic bacterial cause of strep throat).",
+      "roots": "streptos (Greek: twisted chain) + kokkos (Greek: berry/sphere)"
+    },
+    {
+      "term": "antigen",
+      "plain_english": "A surface marker protein on a microbe that rapid tests detect directly in minutes.",
+      "roots": "anti- (against) + -gen (generating an immune response)"
+    }
+  ],
+  "soap_ground_truth": {
+    "subjective_key_clues": [
+      "Minor skin break (gardening scrape) 3 days ago",
+      "Expanding redness, warmth, and throbbing pain over 24 hours",
+      "Low-grade fever/chills, no DVT risk factors"
+    ],
+    "objective_key_clues": [
+      "Temp 38.1 °C, stable BP 128/78 mmHg",
+      "10 × 7 cm warm, tender, erythematous plaque on right anterior shin",
+      "No fluctuance, purulence, or calf cord"
+    ],
+    "diagnosis": {
+      "primary_id": "dx_cellulitis",
+      "primary_label": "Non-Purulent Lower-Extremity Cellulitis",
+      "icd_hint": "L03.115"
+    },
+    "differentials": [
+      {
+        "id": "dx_cellulitis",
+        "label": "Non-Purulent Cellulitis",
+        "is_correct": true,
+        "explanation": "Classic expanding erythema, warmth, tenderness, and low-grade fever after skin barrier breach."
+      },
+      {
+        "id": "dx_dvt",
+        "label": "Deep Vein Thrombosis (DVT)",
+        "is_correct": false,
+        "explanation": "Less likely: clear portal of entry, superficial warmth/erythema, no unilateral calf swelling or immobilization."
+      },
+      {
+        "id": "dx_contact_derm",
+        "label": "Allergic Contact Dermatitis",
+        "is_correct": false,
+        "explanation": "Ruled out: painful and febrile rather than intensely pruritic with vesicles."
+      }
+    ],
+    "optimal_next_test": "Mark erythema borders with skin pen & 48-hour clinical recheck",
+    "optimal_next_test_options": [
+      "Mark skin borders & recheck in 48 hours",
+      "Routine blood cultures in stable outpatient",
+      "Topical fungal scraping"
+    ],
+    "plan": [
+      "Start oral cephalexin targeting Streptococci",
+      "Outline border with a pen and elevate the right leg",
+      "Return immediately for spreading redness, high fever, or worsening pain"
+    ]
+  },
+  "second_opinion_nudge": {
+    "trigger_if_missed_tool": "rapid_strep",
+    "secondary_missed_tool": "inspection_general",
+    "nudge_message": "Hold on—before finalizing Rosa Delgado’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Non-Purulent Lower-Extremity Cellulitis."
+  },
+  "svg_debrief": {
+    "title": "Dermal & Subcutaneous Bacterial Spread",
+    "caption": "Bacteria entering through a minor skin break trigger localized dermal inflammation, vasodilation, and edema.",
+    "illustration_alt": "Two-panel skin cutaway showing intact epidermis versus bacterial invasion and inflammatory edema in cellulitis.",
+    "left_panel": {
+      "label": "Intact Skin Barrier",
+      "subtitle": "Baseline",
+      "nodes": [
+        "Continuous epidermis",
+        "Normal dermal capillaries",
+        "No neutrophil infiltrate"
+      ]
+    },
+    "right_panel": {
+      "label": "Cellulitis",
+      "subtitle": "Active Finding",
+      "nodes": [
+        "Micro-abrasion entry point",
+        "Dilated vessels → warmth & redness",
+        "Fluid & immune cells → swelling"
+      ]
+    }
+  },
+  "optional_deep_dive": {
+    "title": "Zoom Deeper · Behind Rosa Delgado’s Non-Purulent Lower-Extremity Cellulitis",
+    "subtitle": "Explore how rapid antigen tests work and why completing 10 days of amoxicillin protects the heart valves.",
+    "concept_ids": [
+      "bacterial_vs_viral_cell",
+      "beta_lactam_pharmacology",
+      "immune_pyrexia",
+      "antipyretic_masking"
+    ],
+    "physics_model": {
+      "concept_id": "immune_pyrexia",
+      "title": "Immune Signal Lab · Fever & Centor Criteria",
+      "prompt": "Explore how bacterial toxins trigger inflammatory signals and raise the hypothalamic temperature set-point.",
+      "takeaway": "Fever plus absent cough shifts probability strongly enough to justify a Rapid Strep swab—without replacing the swab itself."
+    },
+    "bio_chem_model": {
+      "concept_id": "bacterial_vs_viral_cell",
+      "title": "Bio & Chem Lab · Why Amoxicillin Targets Strep (Not Viruses)",
+      "prompt": "Compare Group A Streptococcus bacteria against respiratory viruses to see why antibiotics require a confirmed bacterial target.",
+      "takeaway": "Amoxicillin blocks peptidoglycan cell-wall cross-linking in Streptococcus pyogenes. Completing the 10-day course prevents delayed autoimmune rheumatic fever."
+    }
+  },
+  "debrief_known_vs_untested": {
+    "known_proved": [
+      "Minor skin break (gardening scrape) 3 days ago",
+      "Expanding redness, warmth, and throbbing pain over 24 hours",
+      "Low-grade fever/chills, no DVT risk factors",
+      "Temp 38.1 °C, stable BP 128/78 mmHg",
+      "10 × 7 cm warm, tender, erythematous plaque on right anterior shin",
+      "No fluctuance, purulence, or calf cord"
+    ],
+    "not_tested": [
+      "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
+    ]
+  },
+  "socratic_hints": [
+    "Review Rosa Delgado's chief complaint and vital signs first.",
+    "Compare your focused exam findings against the top differential diagnoses.",
+    "Confirm which red-flag conditions you have ruled out before finalizing your plan."
+  ]
+}
