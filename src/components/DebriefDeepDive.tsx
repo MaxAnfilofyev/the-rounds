@@ -155,8 +155,50 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
         {deepDive.subtitle}
       </p>
 
-      {/* Lab 1: Physics Micro-Model */}
-      {deepDive.physics_model && (
+      {/* Case-specific Physiology Overview for non-otitis cases */}
+      {caseFile.case_id !== 'pcp_001_otitis' && caseFile.svg_debrief && (
+        <details className="deep-dive-details" open={defaultOpen}>
+          <summary className="deep-dive-summary">
+            <span className="deep-dive-summary-label">
+              <FlaskConical size={15} aria-hidden="true" style={{ color: 'var(--jade)', flexShrink: 0 }} />
+              <span>{caseFile.svg_debrief.title}</span>
+            </span>
+            <span className="deep-dive-badge">Case Mechanism</span>
+          </summary>
+          <div className="deep-dive-body">
+            <p style={{ margin: '0 0 0.65rem', fontSize: '0.84rem', color: 'var(--ink-muted)' }}>
+              <GlossaryText
+                text={caseFile.svg_debrief.caption}
+                terms={caseFile.glossary_terms}
+                onSelectTerm={onSelectTerm}
+              />
+            </p>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.65rem' }}>
+              <div className="box">
+                <p className="section-kicker">{caseFile.svg_debrief.left_panel.subtitle}</p>
+                <h4 style={{ margin: '0.15rem 0 0.4rem' }}>{caseFile.svg_debrief.left_panel.label}</h4>
+                <ul className="soap-list">
+                  {caseFile.svg_debrief.left_panel.nodes.map((node) => (
+                    <li key={node}>{node}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="box box--jade">
+                <p className="section-kicker" style={{ color: 'var(--jade)' }}>{caseFile.svg_debrief.right_panel.subtitle}</p>
+                <h4 style={{ margin: '0.15rem 0 0.4rem' }}>{caseFile.svg_debrief.right_panel.label}</h4>
+                <ul className="soap-list">
+                  {caseFile.svg_debrief.right_panel.nodes.map((node) => (
+                    <li key={node}>{node}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </details>
+      )}
+
+      {/* Lab 1: Physics Micro-Model (Case #1 Otitis Media only) */}
+      {caseFile.case_id === 'pcp_001_otitis' && deepDive.physics_model && (
         <details className="deep-dive-details" open={defaultOpen}>
           <summary className="deep-dive-summary">
             <span className="deep-dive-summary-label">
@@ -488,8 +530,8 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
         </details>
       )}
 
-      {/* Lab 2: Biology & Chemistry Micro-Model */}
-      {deepDive.bio_chem_model && (
+      {/* Lab 2: Biology & Chemistry Micro-Model (Case #1 Otitis Media only) */}
+      {caseFile.case_id === 'pcp_001_otitis' && deepDive.bio_chem_model && (
         <details className="deep-dive-details" open={defaultOpen}>
           <summary className="deep-dive-summary">
             <span className="deep-dive-summary-label">
@@ -839,6 +881,7 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
 
           <div className="deep-dive-body">
             <SocraticScienceTutor
+              key={caseFile.case_id}
               terms={caseFile.glossary_terms}
               scaffolding={scaffolding}
               focusConceptId={focusConceptId}
