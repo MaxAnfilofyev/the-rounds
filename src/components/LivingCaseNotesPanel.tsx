@@ -37,7 +37,7 @@ interface LivingCaseNotesPanelProps {
  * Starter ideas shown ONLY in Guided mode (Stage 1)
  * or on-demand single hint in Stage 2 ('fading') — completely absent in Stage 3-4 ('freeform').
  */
-const STARTER_POSSIBILITY_IDEAS = [
+const DEFAULT_IDEAS = [
   {
     label: 'Middle Ear Infection (Acute Otitis Media)',
     suggestedTest: 'Look at both eardrums with the Ear Scope',
@@ -165,6 +165,12 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
     });
   };
 
+  const adultVisit = caseFile.case_id !== 'pcp_001_otitis';
+  const STARTER_POSSIBILITY_IDEAS = caseFile.delivery?.ideas ?? (caseFile.case_id==='pcp_005_uti' ? [
+    {label:'Cystitis',suggestedTest:'Review urine dipstick and symptoms'},
+    {label:'Pyelonephritis',suggestedTest:'Check temperature and flank tenderness'},
+    {label:'Vaginitis',suggestedTest:'Ask about discharge and irritation'},
+  ] : adultVisit ? caseFile.soap_ground_truth.differentials.map(d=>({label:d.condition ?? (d as unknown as {label:string}).label,suggestedTest:'Compare with the recorded findings'})) : DEFAULT_IDEAS);
   const activeCount = soapDraft.differentials.filter(
     (d) => d.status === 'active',
   ).length;
@@ -344,12 +350,12 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                   <span
                     className={`vital-inline-val ${
                       measuredVitals.temp
-                        ? 'vital-inline-val--abnormal'
+                        ? adultVisit ? '' : 'vital-inline-val--abnormal'
                         : 'vital-inline-val--blank'
                     }`}
                   >
                     {measuredVitals.temp
-                      ? `${measuredVitals.temp} · Fever`
+                      ? adultVisit ? measuredVitals.temp : `${measuredVitals.temp} · Fever`
                       : '-- (Check needed)'}
                   </span>
                 </div>
@@ -453,7 +459,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                   id="possibility-freeform-input"
                   type="text"
                   className="text-input"
-                  placeholder="Write a possibility (e.g., middle ear infection)…"
+                  placeholder={adultVisit ? 'Write a possibility…' : 'Write a possibility (e.g., middle ear infection)…'}
                   value={possibilityInput}
                   onChange={(e) => setPossibilityInput(e.target.value)}
                 />
@@ -541,7 +547,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                       setShowFadingHint(false);
                     }}
                   >
-                    Idea: Think inner vs. outer ear space (click to draft)
+                    {adultVisit ? 'Consider where the symptoms originate' : 'Idea: Think inner vs. outer ear space (click to draft)'}
                   </button>
                 </div>
               )}

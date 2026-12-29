@@ -1,9 +1,9 @@
 {
   "case_id": "pcp_003_asthma",
   "title": "Case #3 · Wheezing & Tight Chest",
-  "subtitle": "Room 4 · 9-year-old boy with shortness of breath after soccer practice",
+  "subtitle": "Room 4 · 21-year-old woman with shortness of breath after soccer practice",
   "stage": 1,
-  "specialty": "Pediatric Primary Care",
+  "specialty": "Adult Primary Care",
   "assistant_tier": "none_solo",
   "entry_mode": "fresh_intake",
   "budget": {
@@ -12,10 +12,10 @@
     "test_cost_cap": null
   },
   "patient": {
-    "name": "Devon Brooks",
-    "age": 9,
-    "pronouns": "he/him",
-    "sex_gender": "Male (he/him)",
+    "name": "Dana Brooks",
+    "age": 21,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
     "race_ethnicity": null,
     "status": "responsive",
     "chief_complaint": "My chest feels tight and it whistles when I breathe out.",
@@ -44,17 +44,18 @@
       "bp": "104/66 mmHg",
       "rr": "28 /min",
       "spo2": "94% RA",
-      "weight": "31.5 kg"
-    }
+      "weight": "58.0 kg"
+    },
+    "voice_rate": 1.04
   },
   "contacts": [
     {
       "id": "patient_leo",
-      "name": "Devon Brooks",
-      "role": "Patient (Age 9)",
+      "name": "Dana Brooks",
+      "role": "Patient (Age 21)",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "9-year-old boy named Devon Brooks with mild-to-moderate acute asthma exacerbation. Speaks in slightly shorter sentences, calm but winded.",
+      "persona_prompt": "21-year-old woman named Dana Brooks with mild-to-moderate acute asthma exacerbation. Speaks in slightly shorter sentences, calm but winded.",
       "static_note": null,
       "greeting": "My chest got really tight during soccer practice and I can hear a whistling sound when I breathe out.",
       "fallback_reply": "It mostly just feels tight in my chest, especially when I try to blow air all the way out.",
@@ -62,13 +63,13 @@
       "responsiveness": "responsive",
       "knows": [
         "Chest tightness and expiratory wheezing started during soccer in cool air",
-        "Dry cough has been waking him up at night this week",
-        "Used his blue albuterol inhaler once 2 hours ago with only brief relief",
+        "Dry cough has been waking her up at night this week",
+        "Used her blue albuterol inhaler once 2 hours ago with only brief relief",
         "No fever, no sore throat, no productive sputum"
       ],
       "does_not_know": [
         "Current oxygen saturation",
-        "Whether he needs oral steroids"
+        "Whether she needs oral steroids"
       ],
       "can_do": [
         "Describe breathing tightness and cough clearly",
@@ -81,13 +82,13 @@
         "completeness": "partial",
         "accuracy": "accurate",
         "distortions": [
-          "Mentions her classroom strep exposure only when asked about sick contacts"
+          "Gives details about symptom onset when asked"
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
-        "stage_2": "Stay clear and realistic as an 11-year-old.",
-        "stage_3": "Keep language authentic to an 11-year-old feeling under the weather."
+        "stage_1": "Respond in natural adult plain language. Gently ask what big medical words mean if dropped unexplained.",
+        "stage_2": "Stay clear and realistic as a young adult.",
+        "stage_3": "Keep language authentic to a young adult feeling under the weather."
       },
       "suggested_prompts": [
         {
@@ -135,13 +136,13 @@
     {
       "id": "mom_elena",
       "name": "Marcus Brooks",
-      "role": "Father / Caregiver",
+      "role": "Father / Support person",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "Marcus Brooks, Devon’s father. Attentive, knows Devon’s asthma history and medication list.",
+      "persona_prompt": "Marcus Brooks, Dana’s father. Attentive, knows Dana’s asthma history and medication list. She invited you to join the visit. Let her answer first and add details with her permission.",
       "static_note": null,
-      "greeting": "Devon has mild asthma and usually only needs his rescue inhaler before winter sports, but today it did not fully open him up.",
-      "fallback_reply": "He is alert and talking, just breathing faster than normal and still whistling on exhale.",
+      "greeting": "Dana has mild asthma and usually only needs her rescue inhaler before winter sports, but today it did not fully open her up.",
+      "fallback_reply": "She is alert and talking, just breathing faster than normal and still whistling on exhale.",
       "language_register": "lay",
       "responsiveness": "responsive",
       "speaks_for": "patient_leo",
@@ -160,7 +161,7 @@
         "Help decide on comfort care and complete the antibiotic course if indicated"
       ],
       "cannot_do": [
-        "Confirm objective vitals, tonsillar appearance, or swab result"
+        "Confirm exam findings or test results"
       ],
       "reliability": {
         "completeness": "partial",
@@ -170,14 +171,14 @@
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
+        "stage_1": "Respond in warm everyday language; appreciate clear plain-English explanations.",
         "stage_2": "Ask politely for clarification if heavy jargon is used unexplained.",
-        "stage_3": "Realistic parent focused on knowing why a swab or antibiotic is needed."
+        "stage_3": "Supportive relative who wants to understand the plan."
       },
       "suggested_prompts": [
         {
           "id": "marcus_history",
-          "question": "Has he ever been hospitalized or needed steroids for his asthma?",
+          "question": "Has she ever been hospitalized or needed steroids for her asthma?",
           "keywords": [
             "history",
             "hospital",
@@ -185,7 +186,7 @@
             "prednisone",
             "asthma"
           ],
-          "response": "Never hospitalized, and he only needed oral steroids once two winters ago after a bad cold. He had a mild runny nose three days ago.",
+          "response": "Never hospitalized, and she only needed oral steroids once two winters ago after a bad cold. She had a mild runny nose three days ago.",
           "clue_tag": "Prior viral-triggered asthma flare; no ICU/intubation history"
         },
         {
@@ -209,24 +210,24 @@
       "role": "Clinic Pharmacist",
       "availability": "text_page",
       "availability_label": "Text / Page · Async (2 min)",
-      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about Group A Strep dosing and Centor/swab confirmation.",
+      "persona_prompt": "Clinic pharmacist. Review medications for Dana Brooks using the adult case history and current findings.",
       "static_note": null,
       "page_cost_minutes": 2,
       "greeting": "Clinic Pharmacy here. Send me the patient’s age, weight, working diagnosis, and any allergies when you’d like a dosing or regimen consult.",
-      "fallback_reply": "I can help with first-line options and weight-based dosing once you share your working diagnosis and patient weight/allergies.",
+      "fallback_reply": "What treatment are you considering? Please include current medicines and allergies.",
       "language_register": "clinical",
       "responsiveness": "responsive",
       "knows": [
-        "Devon Brooks (9y) presenting with: My chest feels tight and it whistles when I breathe out."
+        "Dana Brooks (21y) presenting with: My chest feels tight and it whistles when I breathe out."
       ],
       "does_not_know": [
         "Final clinician diagnosis until exam is completed"
       ],
       "can_do": [
-        "Verify weight-based dosing for 36 kg and allergy safety"
+        "Review adult prescribing and allergy safety"
       ],
       "cannot_do": [
-        "Swab the throat or inspect tonsils"
+        "Examine the patient"
       ],
       "reliability": {
         "completeness": "full",
@@ -234,13 +235,11 @@
       },
       "terminology_expectation": {
         "stage_1": "Accept plain English warmly and echo clinical shorthand once in context.",
-        "stage_2": "Confirm weight, NKDA, and swab result before committing to dosing.",
+        "stage_2": "Confirm allergies and relevant findings before discussing treatment.",
         "stage_3": "Expect concise SBAR paging."
       },
       "disclosure_by_stage": {
-        "stage_1": "Offer clear dosing guidance right away.",
-        "stage_2": "Ask for missing safety anchors first.",
-        "stage_3": "Flag missing swab confirmation before dosing."
+        "stage_1": "Ask for the proposed treatment."
       },
       "suggested_prompts": [
         {
@@ -254,7 +253,7 @@
             "first-line",
             "treat"
           ],
-          "response": "For a mild-to-moderate pediatric asthma exacerbation (31.5 kg), give inhaled albuterol via spacer or nebulizer and a short 3–5 day course of oral prednisolone (1–2 mg/kg/day).",
+          "response": "For a mild-to-moderate adult asthma exacerbation (58 kg), give inhaled albuterol via spacer or nebulizer and a short 3–5 day course of oral prednisolone according to the adult protocol.",
           "clue_tag": "Pharmacist confirmed first-line regimen"
         }
       ]
@@ -277,7 +276,7 @@
         ]
       },
       "knows": [
-        "Devon Brooks (9y) presenting with: My chest feels tight and it whistles when I breathe out."
+        "Dana Brooks (21y) presenting with: My chest feels tight and it whistles when I breathe out."
       ],
       "does_not_know": [
         "Final clinician diagnosis until exam is completed"
@@ -288,13 +287,13 @@
       "cannot_do": [
         "Reply live (off shift)"
       ],
-      "static_note": "9y boy with history of mild asthma presenting with acute wheezing and chest tightness after soccer. Incomplete relief from home albuterol. Ready for vitals and lung auscultation.",
-      "greeting": "9y boy with history of mild asthma presenting with acute wheezing and chest tightness after soccer. Incomplete relief from home albuterol. Ready for vitals and lung auscultation."
+      "static_note": "21y woman with history of mild asthma presenting with acute wheezing and chest tightness after soccer. Incomplete relief from home albuterol. Ready for vitals and lung auscultation.",
+      "greeting": "21y woman with history of mild asthma presenting with acute wheezing and chest tightness after soccer. Incomplete relief from home albuterol. Ready for vitals and lung auscultation."
     }
   ],
   "sensory_media": {
-    "patient_visual": "/media/pcp-003-bedside-patient.jpg",
-    "patient_visual_alt": "9-year-old boy sitting upright on a pediatric exam table leaning slightly forward with hands on his knees.",
+    "patient_visual": "/media/pcp-005-bedside-patient.jpg",
+    "patient_visual_alt": "Dana Brooks, age 21, at the clinic.",
     "bedside_cues": [
       {
         "id": "cue_posture",
@@ -322,14 +321,14 @@
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
         "patient_description": "Diffuse bilateral high-pitched expiratory wheezes with prolonged expiratory phase; no focal crackles.",
-        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
+        "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
         "file": "synth:heart_108bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 116 bpm (mild tachycardia), no murmurs, rubs, or gallops.",
-        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+        "baseline_description": "Calm resting adult baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
       }
     }
   },
@@ -340,7 +339,6 @@
     "stethoscope"
   ],
   "catalog_available": [
-    "rapid_strep",
     "otoscope",
     "cbc_bmp",
     "chest_xray"
@@ -371,14 +369,14 @@
       "id": "rx_cough_syrup",
       "name": "Over-the-Counter Cough Suppressant",
       "category": "Antitussive",
-      "rationale": "Does not treat bronchospasm and is not recommended in pediatric asthma.",
+      "rationale": "Does not treat bronchospasm and is not recommended in adult asthma.",
       "is_recommended": false
     }
   ],
   "order_sets": [
     {
       "id": "os_pcp_intake",
-      "name": "Pediatric Intake Vitals Bundle",
+      "name": "Adult Intake Vitals Bundle",
       "includes": [
         "vitals_temp",
         "vitals_bp"
@@ -389,33 +387,24 @@
   "tool_mastery_gates": [
     {
       "tool_id": "inspection_general",
-      "label": "Throat, Tonsils & Neck Nodes",
+      "label": "Breathing effort",
       "category": "exam",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Inspect Devon Brooks carefully and select a body area in the Focused Exam view to record your objective findings.",
-      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Devon Brooks?",
+      "placement_micro_step": "Inspect Dana Brooks carefully and select a body area in the Focused Exam view to record your objective findings.",
+      "patient_specific_rationale": "Provides objective clinical data for Dana Brooks (58 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Dana Brooks?",
       "required_terms": [
-        "exudate",
-        "lymphadenopathy"
+        "breathing",
+        "retractions"
       ],
       "accepted_plain_keywords": [
-        "tonsil",
-        "white",
-        "patch",
-        "swollen",
-        "node",
-        "gland",
-        "neck",
-        "tender",
-        "throat",
-        "strep",
-        "exudate",
-        "lymph"
+        "breathing",
+        "retractions",
+        "ribs"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
-      "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
+      "finding_summary": "Mild pulling-in below the ribs when breathing in; no upper airway stridor.",
+      "finding_detail": "Mild subcostal retractions, speaking in 5–6 word phrases, pink mucous membranes, no stridor.",
       "status": "abnormal",
       "raw_finding": "Mild subcostal retractions, speaking in 5–6 word phrases, pink mucous membranes, no stridor.",
       "clinical_interpretation": "Increased work of breathing from lower airway obstruction.",
@@ -426,17 +415,17 @@
       "label": "Thermometer (Temperature)",
       "category": "vitals",
       "time_cost_minutes": 1,
-      "placement_micro_step": "Place the oral digital thermometer probe under Devon Brooks’s tongue to measure body temperature.",
-      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Devon Brooks?",
+      "placement_micro_step": "Place the oral digital thermometer probe under Dana Brooks’s tongue to measure body temperature.",
+      "patient_specific_rationale": "Provides objective clinical data for Dana Brooks (58 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Dana Brooks?",
       "required_terms": [
         "pyrexia",
         "fever"
       ],
       "accepted_plain_keywords": [
         "fever",
-        "centor",
-        "strep",
+        "fever",
+        "temperature",
         "hot",
         "temp",
         "tylenol",
@@ -445,8 +434,8 @@
         "bacteria"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "38.8 °C (101.8 °F) — Febrile",
-      "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
+      "finding_summary": "Normal body temperature (no fever).",
+      "finding_detail": "Oral temperature 37.1 °C (98.8 °F).",
       "status": "abnormal",
       "vital_keys": [
         "temp"
@@ -460,9 +449,9 @@
       "label": "BP Cuff, Pulse & Weight",
       "category": "vitals",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Measure Devon Brooks’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
-      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Devon Brooks?",
+      "placement_micro_step": "Measure Dana Brooks’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
+      "patient_specific_rationale": "Provides objective clinical data for Dana Brooks (58 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Dana Brooks?",
       "required_terms": [
         "perfusion",
         "weight"
@@ -480,8 +469,8 @@
         "perfusion"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
-      "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
+      "finding_summary": "Fast breathing and heart rate with slightly low oxygen (94%).",
+      "finding_detail": "BP 104/66 mmHg, HR 116 bpm, RR 28/min, SpO2 94% on room air, Weight 58 kg.",
       "status": "normal",
       "vital_keys": [
         "bp",
@@ -490,7 +479,7 @@
         "spo2",
         "weight"
       ],
-      "raw_finding": "BP 104/66 mmHg, HR 116 bpm, RR 28/min, SpO2 94% on room air, Weight 31.5 kg.",
+      "raw_finding": "BP 104/66 mmHg, HR 116 bpm, RR 28/min, SpO2 94% on room air, Weight 58 kg.",
       "clinical_interpretation": "Mild tachycardia, tachypnea, and borderline hypoxia (SpO2 94%).",
       "plain_summary": "Fast breathing and heart rate with slightly low oxygen (94%)."
     },
@@ -499,9 +488,9 @@
       "label": "Stethoscope (Lungs & Heart)",
       "category": "sensory",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Listen to Devon Brooks’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
-      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Devon Brooks?",
+      "placement_micro_step": "Listen to Dana Brooks’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
+      "patient_specific_rationale": "Provides objective clinical data for Dana Brooks (58 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Dana Brooks?",
       "required_terms": [
         "auscultation",
         "vesicular"
@@ -518,76 +507,22 @@
         "chest"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
-      "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
+      "finding_summary": "Musical whistling sounds on exhale across both lungs (wheezing).",
+      "finding_detail": "Bilateral diffuse high-pitched expiratory wheezes with prolonged expiratory phase. Good air entry at bases; no focal crackles.",
       "status": "normal",
       "raw_finding": "Bilateral diffuse high-pitched expiratory wheezes with prolonged expiratory phase. Good air entry at bases; no focal crackles.",
       "clinical_interpretation": "Diffuse lower airway bronchospasm classic for acute asthma exacerbation.",
       "plain_summary": "Musical whistling sounds on exhale across both lungs (wheezing)."
-    },
-    {
-      "tool_id": "rapid_strep",
-      "label": "Rapid Strep Swab (NEW)",
-      "category": "labs",
-      "time_cost_minutes": 3,
-      "placement_micro_step": "Swab both tonsils and the posterior pharynx on Devon Brooks if bacterial pharyngitis is suspected.",
-      "patient_specific_rationale": "Provides objective clinical data for Devon Brooks (31.5 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Rapid Strep Swab finding important for evaluating Devon Brooks?",
-      "required_terms": [
-        "antigen",
-        "streptococcal"
-      ],
-      "accepted_plain_keywords": [
-        "confirm",
-        "viral",
-        "bacteria",
-        "strep",
-        "unnecessary",
-        "antibiotic",
-        "test",
-        "swab",
-        "positive",
-        "resistance"
-      ],
-      "mastery_threshold_cases": 2,
-      "finding_summary": "Rapid GAS Antigen: POSITIVE",
-      "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",
-      "status": "abnormal"
     }
   ],
   "delegated_handoffs": [],
-  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Devon Brooks’s primary complaint. (Deducts 1–2 simulated minutes.)",
+  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Dana Brooks’s primary complaint. (Deducts 1–2 simulated minutes.)",
   "wild_goose_options": [],
   "glossary_terms": [
     {
-      "term": "pharyngitis",
-      "plain_english": "Inflammation of the back of the throat (pharynx), causing soreness and pain when swallowing.",
-      "roots": "pharynx (Greek: throat) + -itis (inflammation)"
-    },
-    {
-      "term": "odynophagia",
-      "plain_english": "Painful swallowing—often sharp or stinging when food or water passes inflamed tonsils.",
-      "roots": "odyne (Greek: pain) + phagein (Greek: to eat/swallow)"
-    },
-    {
-      "term": "exudate",
-      "plain_english": "White or yellow protein-rich patches oozing onto inflamed tonsils during infection.",
-      "roots": "ex- (Latin: out) + sudare (Latin: to ooze)"
-    },
-    {
-      "term": "lymphadenopathy",
-      "plain_english": "Swollen or tender lymph nodes (glands) reacting to nearby infection.",
-      "roots": "lympha (Latin: water/lymph) + aden (Greek: gland) + -pathy (condition)"
-    },
-    {
-      "term": "streptococcal",
-      "plain_english": "Caused by Streptococcus bacteria (Group A Strep is the classic bacterial cause of strep throat).",
-      "roots": "streptos (Greek: twisted chain) + kokkos (Greek: berry/sphere)"
-    },
-    {
-      "term": "antigen",
-      "plain_english": "A surface marker protein on a microbe that rapid tests detect directly in minutes.",
-      "roots": "anti- (against) + -gen (generating an immune response)"
+      "term": "Airway Bronchospasm & Expiratory Flow",
+      "plain_english": "Smooth muscle constriction and mucosal edema narrow bronchioles, creating high-pitched wheezes during exhalation.",
+      "roots": ""
     }
   ],
   "soap_ground_truth": {
@@ -639,9 +574,9 @@
     ]
   },
   "second_opinion_nudge": {
-    "trigger_if_missed_tool": "rapid_strep",
+    "trigger_if_missed_tool": "vitals_temp",
     "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Devon Brooks’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Asthma Exacerbation (Mild–Moderate)."
+    "nudge_message": "Hold on—before finalizing Dana Brooks’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Asthma Exacerbation (Mild–Moderate)."
   },
   "svg_debrief": {
     "title": "Airway Bronchospasm & Expiratory Flow",
@@ -667,7 +602,7 @@
     }
   },
   "optional_deep_dive": {
-    "title": "Zoom Deeper · Behind Devon Brooks’s Acute Asthma Exacerbation (Mild–Moderate)",
+    "title": "Zoom Deeper · Behind Dana Brooks’s Acute Asthma Exacerbation (Mild–Moderate)",
     "subtitle": "Explore how rapid antigen tests work and why completing 10 days of amoxicillin protects the heart valves.",
     "concept_ids": [
       "bacterial_vs_viral_cell",
@@ -677,15 +612,15 @@
     ],
     "physics_model": {
       "concept_id": "immune_pyrexia",
-      "title": "Immune Signal Lab · Fever & Centor Criteria",
-      "prompt": "Explore how bacterial toxins trigger inflammatory signals and raise the hypothalamic temperature set-point.",
-      "takeaway": "Fever plus absent cough shifts probability strongly enough to justify a Rapid Strep swab—without replacing the swab itself."
+      "title": "Normal Bronchiole",
+      "prompt": "How does this compare with Asthma Exacerbation?",
+      "takeaway": "Relaxed smooth muscle ring · Wide open airway lumen · Quiet laminar airflow"
     },
     "bio_chem_model": {
       "concept_id": "bacterial_vs_viral_cell",
-      "title": "Bio & Chem Lab · Why Amoxicillin Targets Strep (Not Viruses)",
-      "prompt": "Compare Group A Streptococcus bacteria against respiratory viruses to see why antibiotics require a confirmed bacterial target.",
-      "takeaway": "Amoxicillin blocks peptidoglycan cell-wall cross-linking in Streptococcus pyogenes. Completing the 10-day course prevents delayed autoimmune rheumatic fever."
+      "title": "Asthma Exacerbation",
+      "prompt": "How does this compare with Normal Bronchiole?",
+      "takeaway": "Constricted smooth muscle · Swollen airway lining + mucus · Turbulent expiratory wheeze"
     }
   },
   "debrief_known_vs_untested": {
@@ -702,7 +637,7 @@
     ]
   },
   "socratic_hints": [
-    "Review Devon Brooks's chief complaint and vital signs first.",
+    "Review Dana Brooks's chief complaint and vital signs first.",
     "Compare your focused exam findings against the top differential diagnoses.",
     "Confirm which red-flag conditions you have ruled out before finalizing your plan."
   ]

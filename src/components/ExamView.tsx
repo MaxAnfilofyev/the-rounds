@@ -11,6 +11,7 @@ const illustrations: Partial<Record<string, string>> = {
   feet: feetPlate,
 };
 
+const reviewed: Record<string, { src: string; finding: string; reviewer: string; date: string }> = {};
 interface Props {
   caseId: string;
   area: string;
@@ -22,19 +23,38 @@ interface Props {
 
 export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Props) {
   const { asset } = area ? examInfo(caseId, area) : { asset: undefined };
-  const plate = caseId === 'pcp_002_strep' ? illustrations[area] : undefined;
+  const description = area ? examInfo(caseId, area).description : '';
+  const entry = reviewed[caseId + '/' + area];
+  const approved = entry?.finding === description && entry.reviewer && entry.date ? entry : undefined;
+  const ears: Record<string, string> = {
+    'left eardrum': '/media/pcp-001-otoscope-left.jpg',
+    'right eardrum': '/media/pcp-001-otoscope-right.jpg',
+  };
+  const plate =
+    approved?.src ??
+    (caseId === 'pcp_002_strep'
+      ? illustrations[area]
+      : caseId === 'pcp_001_otitis'
+        ? ears[area]
+        : undefined);
   const [src, setSrc] = useState('');
   const [error, setError] = useState('');
   const [attempt, setAttempt] = useState(0);
   const neck = Boolean(asset && area === 'neck');
   const safeTitle = area ? (asset?.title ?? `Inspect ${area}`) : 'Focused Visual Exam';
-  const safeCaption = neck && palpated
-    ? asset!.caption
-    : 'Observe the image closely and record your findings in Case Notes. Ask Dr. Chen if you want Socratic guidance.';
+  const safeCaption =
+    neck && palpated
+      ? asset!.caption
+      : 'Observe the image closely and record your findings in Case Notes. Ask Dr. Chen if you want help with diagnosis or treatment.';
 
   useEffect(() => {
     if (!area) {
       setSrc('');
+      setError('');
+      return;
+    }
+    if (plate) {
+      setSrc(plate);
       setError('');
       return;
     }
@@ -73,7 +93,8 @@ export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Pr
       </div>
       {!area ? (
         <div role="status" style={{ padding: '1rem 0.25rem', color: 'var(--ink-muted)' }}>
-          Choose a body area above to capture a focused clinical photo. No image is generated until you select an area.
+          Choose a body area above to capture a focused clinical photo. No image is generated until you
+          select an area.
         </div>
       ) : src ? (
         <button
@@ -102,9 +123,23 @@ export function ExamView({ caseId, area, choose, zoom, palpated, onPalpate }: Pr
           )}
         </div>
       )}
-      {area && src && src === plate && <small>Case illustration · Select to zoom.</small>}
+      {area && src && src === plate && (
+        <small>
+          {approved
+            ? 'Reviewed by ' + approved.reviewer + ' · ' + approved.date
+            : 'Case illustration · Select to zoom.'}
+        </small>
+      )}
       {area && src && src !== plate && (
-        <small>AI clinical photo · Saved for reuse · Observe carefully before recording in Case Notes.</small>
+        <small>
+          AI-generated illustration · Not clinically reviewed. Check against the case findings.
+        </small>
+      )}
+      {area && !plate && (src || error) && (
+        <details>
+          <summary>Compare with case findings</summary>
+          <p>{description}</p>
+        </details>
       )}
       {area && <p aria-live="polite">{safeCaption}</p>}
       {neck && !palpated && (

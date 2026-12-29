@@ -3,6 +3,8 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 export type Action =
+  | 'urine_dipstick'
+  | 'inspection_general'
   | 'maya'
   | 'raj'
   | 'chen'
@@ -27,7 +29,7 @@ export function dispose(root: T.Object3D) {
   used.forEach((x) => x.dispose());
 }
 
-export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolean) {
+export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolean, adult = false) {
   const sphere = new T.SphereGeometry(1, 20, 14);
   const cube = new T.BoxGeometry();
   const round = new RoundedBoxGeometry(1, 1, 1, 2, 0.1);
@@ -98,23 +100,35 @@ export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolea
   sun.position.set(-4, 6, 4);
   scene.add(sun);
   const room = group(scene, 0, 0, 0);
-  shape(room, '#b6d1c8', 0, 1.7, -1.42, 14, 10, 0.12, cube);
-  shape(room, '#759d91', 0, 0.43, -1.34, 10, 0.86, 0.06, cube);
-  shape(room, cream, 0, 0.88, -1.29, 10, 0.045, 0.065);
-  for (let i = -16; i <= 16; i++)
-    shape(room, i % 2 ? '#dcb288' : '#d4a87d', i * 0.29, -0.04, 4, 0.288, 0.08, 12, cube);
-  for (let i = 0; i < 3; i++) {
-    shape(room, cream, -2.95 + i * 0.53, 1.91, -1.31, 0.54, 1.86, 0.09);
-    shape(room, '#ceefff', -2.95 + i * 0.53, 1.91, -1.24, 0.49, 1.78, 0.06, cube);
+  if (adult) {
+    for (const side of [-1, 1]) {
+      shape(room, '#c6dcd4', side * 4.5, 1.7, 0, 0.1, 6, 10, cube);
+      shape(room, cream, side * 4.43, 0.12, 0, 0.04, 0.24, 10, cube);
+      shape(room, '#c6dcd4', 0, 1.7, side * 4.55, 10, 6, 0.1, cube);
+      shape(room, cream, 0, 0.12, side * 4.47, 10, 0.24, 0.04, cube);
+      shape(room, oak, side * 2.7, 1.16, 4.43, 1.1, 2.32, 0.08);
+      ball(room, metal, side * 2.32, 1.02, 4.34, 0.05, 0.05, 0.05);
+    }
+    shape(room, cream, 0, 3.4, 0, 10, 0.1, 10, cube);
   }
-  shape(room, cream, -2.42, 0.98, -1.16, 1.77, 0.08, 0.3);
+  const rear = adult ? group(room, 0, 0, -3) : room;
+  shape(rear, '#b6d1c8', 0, 1.7, -1.42, 14, 10, 0.12, cube);
+  shape(rear, '#759d91', 0, 0.43, -1.34, 10, 0.86, 0.06, cube);
+  shape(rear, cream, 0, 0.88, -1.29, 10, 0.045, 0.065);
+  for (let i = -16; i <= 16; i++)
+    shape(room, i % 2 ? '#dcb288' : '#d4a87d', i * 0.29, -0.04, adult ? 0 : 4, 0.288, 0.08, 12, cube);
+  for (let i = 0; i < 3; i++) {
+    shape(rear, cream, -2.95 + i * 0.53, 1.91, -1.31, 0.54, 1.86, 0.09);
+    shape(rear, '#ceefff', -2.95 + i * 0.53, 1.91, -1.24, 0.49, 1.78, 0.06, cube);
+  }
+  shape(rear, cream, -2.42, 0.98, -1.16, 1.77, 0.08, 0.3);
   for (let i = 0; i < 4; i++) {
     const x = 1.83 + i * 0.58;
-    shape(room, oak, x, 0.45, -1, 0.575, 0.9, 0.6);
-    shape(room, '#dcaa79', x, 2.12, -1.14, 0.575, 0.81, 0.4);
-    shape(room, ink, x - 0.2, 1.86, -0.92, 0.025, 0.14, 0.03);
+    shape(rear, oak, x, 0.45, -1, 0.575, 0.9, 0.6);
+    shape(rear, '#dcaa79', x, 2.12, -1.14, 0.575, 0.81, 0.4);
+    shape(rear, ink, x - 0.2, 1.86, -0.92, 0.025, 0.14, 0.03);
   }
-  shape(room, cream, 2.7, 0.94, -0.99, 2.4, 0.08, 0.69);
+  shape(rear, cream, 2.7, 0.94, -0.99, 2.4, 0.08, 0.69);
   // Soft contact shadows stay static on both graphics backends.
   const shade = document.createElement('canvas');
   shade.width = shade.height = 128;
@@ -137,16 +151,17 @@ export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolea
     [0, 0.906, 0.06, 1, 0.55],
     [1.24, 0.561, 0.2, 0.72, 0.46],
   ]) {
+    if (adult && x !== 0) continue;
     const shadow = new T.Mesh(new T.PlaneGeometry(w, d), material);
     shadow.rotation.x = -Math.PI / 2;
     shadow.position.set(x, y, z);
     room.add(shadow);
   }
   function plant(x: number, y: number, z: number) {
-    shape(room, '#c26843', x, y + 0.1, z, 0.22, 0.2, 0.22);
+    shape(rear, '#c26843', x, y + 0.1, z, 0.22, 0.2, 0.22);
     for (let i = -2; i <= 2; i++)
       ball(
-        room,
+        rear,
         i % 2 ? '#34684b' : '#699846',
         x + i * 0.066,
         y + 0.33 - Math.abs(i) * 0.026,
@@ -159,12 +174,12 @@ export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolea
   plant(-2.8, 1.02, -1.14);
   plant(1.96, 0.98, -0.98);
   // Framed sun and mountains over the table.
-  shape(room, oak, 0.55, 2.02, -1.29, 0.81, 0.85, 0.06);
-  shape(room, cream, 0.55, 2.02, -1.25, 0.75, 0.78, 0.03, cube);
-  ball(room, '#ed994d', 0.64, 2.1, -1.22, 0.17, 0.17, 0.01);
+  shape(rear, oak, 0.55, 2.02, -1.29, 0.81, 0.85, 0.06);
+  shape(rear, cream, 0.55, 2.02, -1.25, 0.75, 0.78, 0.03, cube);
+  ball(rear, '#ed994d', 0.64, 2.1, -1.22, 0.17, 0.17, 0.01);
   for (let i = 0; i < 3; i++)
     ball(
-      room,
+      rear,
       ['#85a18a', '#3b7668', '#2b5454'][i],
       0.38 + i * 0.17,
       1.83,
@@ -174,7 +189,7 @@ export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolea
       0.012,
     );
   function model(name: string, x: number, z: number, act?: Action) {
-    const anchor = group(room, x, 0, z, act);
+    const anchor = group(rear, x, 0, z, act);
     new GLTFLoader().load(
       import.meta.env.BASE_URL + 'clinic/' + name + '.glb',
       (g) => {
@@ -188,16 +203,19 @@ export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolea
   }
   model('exam-light', -1.03, -0.42, 'throat');
   model('bedside-cabinet', -1.88, -0.65);
+
   shape(room, cream, 0, 0.4, -0.13, 1.55, 0.8, 0.68);
-  shape(room, teal, 0, 0.83, -0.13, 1.9, 0.15, 0.84);
+  shape(room, teal, 0, 0.83, -0.13, adult ? 2.2 : 1.9, 0.15, adult ? 0.92 : 0.84);
   for (let i = 0; i < 3; i++) {
     shape(room, '#ebdcc0', -0.33, 0.16 + i * 0.23, 0.216, 0.68, 0.21, 0.04);
     shape(room, metal, -0.33, 0.18 + i * 0.23, 0.25, 0.21, 0.025, 0.04);
   }
-  shape(room, teal, 1.24, 0.5, 0.1, 0.72, 0.12, 0.63);
-  shape(room, teal, 1.24, 0.83, -0.17, 0.72, 0.73, 0.12);
-  for (const x of [0.98, 1.5])
-    for (const z of [-0.12, 0.33]) rod(room, oak, [x, 0, z], [x, 0.48, z], 0.032);
+  if (!adult) {
+    shape(room, teal, 1.24, 0.5, 0.1, 0.72, 0.12, 0.63);
+    shape(room, teal, 1.24, 0.83, -0.17, 0.72, 0.73, 0.12);
+    for (const x of [0.98, 1.5])
+      for (const z of [-0.12, 0.33]) rod(room, oak, [x, 0, z], [x, 0.48, z], 0.032);
+  }
   function person(child: boolean) {
     const skin = child ? '#b97450' : '#9b5739',
       hair = '#301e21',
@@ -290,8 +308,11 @@ export function furnish(scene: T.Scene, refresh: () => void, alive: () => boolea
       0.009,
     );
   }
-  person(true);
-  person(false);
+  if (!adult) {
+    person(true);
+    person(false);
+  }
+  if (adult) return targets;
   const tray = group(room, -0.87, 0.87, 1.04);
   shape(tray, metal, 0, 0, 0, 0.75, 0.043, 0.44);
   rod(tray, metal, [0, -0.87, 0], [0, 0, 0], 0.035);

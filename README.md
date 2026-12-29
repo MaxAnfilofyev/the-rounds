@@ -73,3 +73,7 @@ npx wrangler deploy
 ```
 
 Make sure `wrangler.jsonc` points to your `EXAM_IMAGES` KV namespace ID and that your deployment domain is listed in Firebase Auth's **Authorized domains**.
+
+## Create a case
+
+Run `npm run case -- new pcp_008_example` to generate a blank draft. Follow the [case creator guide](docs/CASE_AUTHORING.md) to write role prompts, examinations, orders, scoring and debriefs. Run `npm run case -- audit` to inspect older cases.

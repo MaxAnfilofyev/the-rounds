@@ -579,7 +579,7 @@ app.post('/api/science-tutor', async (req, res) => {
       'Your disciplines are physics, biology, chemistry, and anatomy.',
       caseContext
         ? `Current case context: ${caseContext}`
-        : 'Current case context: Pediatric acute otitis media (7yo Leo, fever 38.6 °C / 101.5 °F, bulging erythematous right tympanic membrane with amber fluid, recent ibuprofen, amoxicillin vs watchful waiting).',
+        : 'Ask the learner which case or finding they want to discuss.',
       focusConceptId ? `Focused science concept: ${focusConceptId}` : '',
       activeDomain !== 'all' ? `Learner currently filtered to the ${activeDomain} lens—weave that lens in when natural.` : '',
       '',

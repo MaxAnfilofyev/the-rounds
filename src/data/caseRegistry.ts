@@ -1,31 +1,15 @@
-import case001Data from './cases/pcp_001_otitis.json';
-import case002Data from './cases/pcp_002_strep.json';
-import case003Data from './cases/pcp_003_asthma.json';
-import case004Data from './cases/pcp_004_cellulitis.json';
-import case005Data from './cases/pcp_005_uti.json';
-import case006Data from './cases/pcp_006_conjunctivitis.json';
-import case007Data from './cases/pcp_007_pneumonia.json';
 import type { CaseFile } from '../types/rounds';
-
-export const CASE_REGISTRY: Record<string, CaseFile> = {
-  pcp_001_otitis: case001Data as unknown as CaseFile,
-  pcp_002_strep: case002Data as unknown as CaseFile,
-  pcp_003_asthma: case003Data as unknown as CaseFile,
-  pcp_004_cellulitis: case004Data as unknown as CaseFile,
-  pcp_005_uti: case005Data as unknown as CaseFile,
-  pcp_006_conjunctivitis: case006Data as unknown as CaseFile,
-  pcp_007_pneumonia: case007Data as unknown as CaseFile,
-};
-
-export const PLAYABLE_CASE_IDS = [
-  'pcp_001_otitis',
-  'pcp_002_strep',
-  'pcp_003_asthma',
-  'pcp_004_cellulitis',
-  'pcp_005_uti',
-  'pcp_006_conjunctivitis',
-  'pcp_007_pneumonia',
-] as const;
+const files = import.meta.glob('./cases/*.json', { eager: true, import: 'default' }) as Record<
+  string,
+  CaseFile
+>;
+export const CASE_REGISTRY: Record<string, CaseFile> = {};
+for (const path of Object.keys(files).sort()) {
+  const file = files[path];
+  if (path !== './cases/' + file.case_id + '.json') throw Error('Case ID must match ' + path);
+  CASE_REGISTRY[file.case_id] = file;
+}
+export const PLAYABLE_CASE_IDS = Object.keys(CASE_REGISTRY);
 
 export const CASE_SHORT_LABELS: Record<string, string> = {
   pcp_001_otitis: 'Case #1 · Ear Pain',
@@ -39,7 +23,7 @@ export const CASE_SHORT_LABELS: Record<string, string> = {
 
 export const CASE_PRACTICE_STEPS: Record<string, [string, string, string]> = {
   pcp_001_otitis: [
-    'Ask the child and parent how the ear pain and fever began.',
+    'Ask Leah and her mother how the ear pain and fever began.',
     'Compare both ears with the otoscope and explain what looks different.',
     'Decide whether antibiotics or watchful waiting fits best and explain your plan.',
   ],
@@ -49,9 +33,9 @@ export const CASE_PRACTICE_STEPS: Record<string, [string, string, string]> = {
     'Decide whether a rapid strep swab is needed and explain your treatment plan.',
   ],
   pcp_003_asthma: [
-    'Ask Devon and his father about his asthma history, triggers, and home inhaler use.',
+    'Ask Dana and her father about her asthma history, triggers, and home inhaler use.',
     'Check oxygen saturation and breathing rate, and listen to both lung fields for wheezing.',
-    'Choose immediate bronchodilator + anti-inflammatory care and review his Asthma Action Plan.',
+    'Choose immediate bronchodilator + anti-inflammatory care and review her Asthma Action Plan.',
   ],
   pcp_004_cellulitis: [
     'Ask Rosa how the scrape happened, how quickly the redness spread, and screen for DVT risks.',
@@ -64,17 +48,22 @@ export const CASE_PRACTICE_STEPS: Record<string, [string, string, string]> = {
     'Distinguish uncomplicated cystitis from pyelonephritis and select first-line therapy.',
   ],
   pcp_006_conjunctivitis: [
-    'Ask Owen and his mother about morning crusting, classroom exposure, and any vision changes.',
+    'Ask Olivia and her mother about morning crusting, classroom exposure, and any vision changes.',
     'Inspect both eyes for conjunctival redness, discharge, corneal clarity, and light sensitivity.',
     'Rule out corneal or orbital red flags and recommend topical treatment and hygiene steps.',
   ],
   pcp_007_pneumonia: [
-    'Ask Arthur and his daughter about cough duration, sputum, fever, and exertional dyspnea.',
+    'Ask Amara and her sister about cough duration, sputum, fever, and exertional dyspnea.',
     'Check vitals (temperature, RR, SpO2) and listen to both lung bases for focal crackles.',
     'Assess outpatient safety (CURB-65), order a chest X-ray, and start empiric CAP therapy.',
   ],
 };
 
+for (const file of Object.values(CASE_REGISTRY)) {
+  if (!file.delivery) continue;
+  CASE_SHORT_LABELS[file.case_id] = file.delivery.shortLabel;
+  CASE_PRACTICE_STEPS[file.case_id] = file.delivery.steps;
+}
 export function getNextPlayableCaseId(currentCaseId: string): string | null {
   const idx = PLAYABLE_CASE_IDS.indexOf(currentCaseId as (typeof PLAYABLE_CASE_IDS)[number]);
   if (idx === -1 || idx + 1 >= PLAYABLE_CASE_IDS.length) return null;

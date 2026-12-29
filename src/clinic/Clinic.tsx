@@ -1,11 +1,37 @@
+import { ModalDialog } from '../components/ModalDialog';
+import { lazy, Suspense } from 'react';
+const UrinaryTract = lazy(() => import('./UrinaryTract'));
+import { kit } from './cart';
+import type { Region } from './regions';
 import { useEffect, useRef, useState } from 'react';
 import * as T from 'three/webgpu';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { bedside, poses, arms, angles, tools } from './bedside';
+import { usePatientVoice } from './patientVoice';
 import { furnish, dispose, type Action } from './scene';
-import { MessageCircle, Stethoscope, Ellipsis, Tablet, Camera, X } from 'lucide-react';
+import { MessageCircle, Stethoscope, Hand, Tablet, Eye, Menu, X } from 'lucide-react';
 import './room.css';
 
+import type { CaseFile } from '../types/rounds';
 type Props = {
-  act: (id: Action | 'close' | 'notes' | 'catalog' | 'noor' | 'room') => void;
+  caseFile: CaseFile;
+  inspect: (area: string) => void;
+  adult: boolean;
+  record: (id: string, summary?: string) => void;
+  reply?: { id: string; text: string };
+  act: (
+    id:
+      | Action
+      | 'otoscope'
+      | 'close'
+      | 'notes'
+      | 'checks'
+      | 'possibilities'
+      | 'plan'
+      | 'catalog'
+      | 'noor'
+      | 'room',
+  ) => void;
   leave: (reason?: string) => void;
   panel: string;
   findings: readonly { label: string; summary: string; measuredAtMin: number }[];
@@ -31,11 +57,8 @@ const menus = {
     feet: 'Feet',
     hands: 'Hands',
   },
-  More: {
+  Orders: {
     rapid_strep: 'Rapid strep',
-    catalog: 'All tests & tools',
-    notes: 'Diagnosis & plan',
-    room: 'Bedside observations',
   },
 };
 const labels: Partial<Record<Action, string>> = {
@@ -47,16 +70,189 @@ const labels: Partial<Record<Action, string>> = {
   vitals_bp: 'BP cuff',
 };
 
-export default function Clinic({ act, leave, panel, minutes, speaker, findings }: Props) {
+export default function Clinic({
+  act,
+  inspect,
+  leave,
+  panel,
+  minutes,
+  speaker,
+  findings,
+  adult,
+  caseFile,
+  reply,
+  record,
+}: Props) {
+  const patient = caseFile.patient.name.split(' ')[0];
+  const companion = caseFile.contacts.find((c) => c.id === 'mom_elena');
+  const uti = caseFile.case_id === 'pcp_005_uti';
+  const throat = caseFile.case_id === 'pcp_002_strep';
+  const ear = caseFile.case_id === 'pcp_001_otitis';
+  const exam = useRef<ReturnType<typeof bedside> | null>(null);
+  const [region, setRegion] = useState<Region>();
+  const [science, setScience] = useState(false);
+  const [detail, setDetail] = useState('');
+  const [leftEar, setLeftEar] = useState(false);
+  function closeUp(area: string, left = false) {
+    setLeftEar(left);
+    setDetail(area);
+    setTip('');
+    exam.current?.facialDetail(area, left);
+  }
+  const [tip, setTip] = useState('');
+  const [reaction, setReaction] = useState<{ id: string; text: string }>();
+  const [raised, setRaised] = useState(false);
+  const [pose, setPose] = useState('Sit');
+  const [atCart, setAtCart] = useState(false);
+  const [activeTool, setTool] = useState('');
+  const talking = panel === 'talk' && speaker === 'patient_leo';
+  const voice = usePatientVoice(
+    adult && (talking || (!panel && !!reaction)),
+    talking ? reply : reaction,
+    caseFile.patient.voice_rate ?? 1,
+  );
+  function select(id: string) {
+    setDetail('');
+    dismissRegion();
+    if (id === 'Legs') id = 'legs';
+    setMenu(null);
+    setReaction(undefined);
+    setAtCart(id === 'Instrument cart');
+    exam.current?.choose(id);
+    setTool(tools[id] && exam.current?.sites().length ? id : '');
+    if (poses.includes(id)) setPose(id);
+    if (arms.includes(id)) setRaised(id === 'Raise arms');
+  }
+  useEffect(() => {
+    if (!adult) return;
+    const change = (e: Event) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (poses.includes(id) || arms.includes(id)) select(id);
+    };
+    window.addEventListener('rounds:pose', change);
+    return () => window.removeEventListener('rounds:pose', change);
+  }, [adult]);
+  function regionActions(r: Region) {
+    const actions: [string, () => void][] = [];
+    const add = (label: string, run: () => void) => actions.push([label, run]);
+    const { area } = r;
+    const zoom = () => {
+      setDetail(area === 'head' ? 'eyes' : area);
+      exam.current?.zoom(r);
+    };
+    if (area === 'head') {
+      add('Eyes', () => closeUp('eyes'));
+      add('Ears', () => closeUp('outer ear'));
+      if (ear)
+        add('Otoscope', () => {
+          closeUp('outer ear');
+          act('otoscope');
+        });
+      add('Nose', () => closeUp('nose'));
+      add('Mouth', () => closeUp('mouth'));
+      add('Throat', () => closeUp('throat'));
+      add('Penlight', () => select('penlight'));
+      add('Take temperature', () => select('vitals_temp'));
+    } else {
+      add('Inspect', () => {
+        if (area === 'legs') select('legs');
+        else {
+          zoom();
+          setTip('Inspect the ' + r.label.toLowerCase() + '. Drag to change the viewing angle.');
+        }
+      });
+      if (area !== 'abdomen') add('Palpate', () => exam.current?.palpate(r));
+      if (area === 'abdomen') {
+        add('Palpate', () => select('touch'));
+        add('Auscultate', () => exam.current?.abdominal('listen'));
+        add('Percuss', () => exam.current?.abdominal('percuss'));
+      }
+      if (area === 'back' && uti) add('Check flanks', () => select('back'));
+      if (area === 'chest' || area === 'back') add('Auscultate', () => select('stethoscope'));
+      if (area === 'neck' && throat) add('Check lymph nodes', () => inspect('neck'));
+      if (area === 'hands') add('Pulse oximeter', () => select('oxygen'));
+      if (area === 'knees') add('Reflex hammer', () => select('hammer'));
+      if (r.label.endsWith('upper arm')) add('Measure blood pressure', () => select('vitals_bp'));
+      if (caseFile.delivery?.exam.area === area) add('Focused exam', () => select('case_exam'));
+    }
+    add('Zoom closer', zoom);
+    if (area !== 'head')
+      add('Clinical photo', () => {
+        zoom();
+        inspect(area);
+      });
+    return actions;
+  }
+  const options: Record<keyof typeof menus, Record<string, string>> = adult
+    ? {
+        Talk: {
+          maya: patient,
+          ...(companion ? { raj: companion.name } : {}),
+          chen: 'Dr. Chen',
+          noor: 'Dr. Noor',
+        },
+        Examine: uti
+          ? Object.fromEntries(Object.entries(tools).filter(([k]) => k !== 'case_exam'))
+          : {
+              ...(caseFile.delivery ? { case_exam: 'Examine ' + caseFile.delivery.exam.area } : {}),
+              ...(throat ? { throat: 'Penlight · Throat', neck: 'Neck nodes' } : {}),
+              ...(ear ? { otoscope: 'Otoscope' } : {}),
+              ...(caseFile.delivery?.exam.area === 'legs' ? {} : { legs: tools.legs }),
+              ...kit,
+            },
+        Orders: {
+          ...(uti ? { urine_dipstick: 'Urine tests' } : throat ? { rapid_strep: 'Rapid strep' } : {}),
+        },
+      }
+    : menus;
   const mount = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>('Room');
-  const [menu, setMenu] = useState<keyof typeof menus | 'Views' | 'Timeline' | null>(null);
+  const room = (caseFile.title + ' ' + caseFile.subtitle).match(/Room \d+/i)?.[0] ?? 'Exam room';
+  type MenuName = 'Room' | 'Talk' | 'Examine' | 'Tools' | 'Views' | 'Position' | 'Timeline' | 'Tablet';
+  const [menu, setMenu] = useState<MenuName | null>(null);
+  const instruments = ['throat', 'otoscope', ...Object.keys(kit)];
+  function dismissRegion() {
+    exam.current?.hideHighlight();
+    setRegion(undefined);
+  }
+  function toggleMenu(name: MenuName) {
+    if (adult && name === 'Tools') {
+      select(atCart ? 'Room' : 'Instrument cart');
+      return;
+    }
+    if (atCart) select('Room');
+    dismissRegion();
+    if (activeTool) {
+      exam.current?.clear();
+      setTool('');
+    }
+    setReaction(undefined);
+    setTip('');
+    setMenu(menu === name ? null : name);
+  }
+  useEffect(() => {
+    if (!menu && !region && !atCart && !activeTool && !detail) return;
+    const dismiss = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (atCart || activeTool || (detail && !panel)) select('Room');
+        setMenu(null);
+        dismissRegion();
+      }
+    };
+    window.addEventListener('keydown', dismiss);
+    return () => window.removeEventListener('keydown', dismiss);
+  }, [menu, region, atCart, activeTool, detail, panel]);
+  useEffect(() => {
+    if (!tip || activeTool) return;
+    const timer = window.setTimeout(() => setTip(''), 4000);
+    return () => window.clearTimeout(timer);
+  }, [tip, activeTool]);
   const [ready, setReady] = useState(false);
   const [hints, setHints] = useState(false);
-  const latest = useRef({ act, leave });
+  const latest = useRef({ act, leave, record });
   const position = useRef<(v: View) => void>(() => {});
   useEffect(() => {
-    latest.current = { act, leave };
+    latest.current = { act, leave, record };
   });
   useEffect(() => {
     const host = mount.current!;
@@ -89,20 +285,60 @@ export default function Clinic({ act, leave, panel, minutes, speaker, findings }
       const world = new T.Scene(),
         camera = new T.PerspectiveCamera(47, 1, 0.05, 30);
       let raf = 0;
+      let tick: ((t: number) => void) | undefined;
       const draw = () => {
         if (dead || document.hidden || raf) return;
         raf = requestAnimationFrame(() => {
           raf = 0;
           if (dead) return;
           try {
+            if (tick) tick(performance.now() / 1000);
             renderer.render(world, camera);
-            setReady(true);
-          } catch {
+            if (tick) draw();
+            if (!adult || tick) setReady(true);
+          } catch (error) {
+            console.error(error);
             fail();
           }
         });
       };
-      const targets = furnish(world, draw, () => !dead);
+      const targets = furnish(world, draw, () => !dead, adult);
+      if (adult) {
+        new GLTFLoader().load(
+          '/adult.local/rig.glb',
+          ({ scene }) => {
+            if (dead) {
+              dispose(scene);
+              return;
+            }
+            scene.userData.action = 'maya';
+            world.add(scene);
+            exam.current = bedside(
+              scene,
+              camera,
+              canvas,
+              voice.level,
+              (msg, line) => {
+                setTip(msg.startsWith('Drag to orbit') ? '' : msg);
+                setReaction(line ? { id: crypto.randomUUID(), text: line } : undefined);
+              },
+              (id, summary) => latest.current.record(id, summary),
+              caseFile,
+              (area) => {
+                setMenu(null);
+                setTip('');
+                setRegion(area);
+              },
+              select,
+            );
+            tick = exam.current.tick;
+            position.current = (v) => exam.current?.choose(v === 'Maya' ? 'Maya' : 'Room');
+            draw();
+          },
+          undefined,
+          fail,
+        );
+      }
       let selected: View = 'Room',
         offset = 0,
         forward = 0;
@@ -110,9 +346,15 @@ export default function Clinic({ act, leave, panel, minutes, speaker, findings }
         const w = host.clientWidth,
           h = host.clientHeight;
         if (!w || !h) return;
-        const [x, y, z, tx, ty, tz, r] = views[selected];
+        const [x, y, z, tx, ty, tz, r] =
+          adult && selected === 'Maya' ? [0, 1.67, 1.1, 0, 1.52, 0, 0.37] : views[selected];
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        if (adult) {
+          exam.current?.resize();
+          draw();
+          return;
+        }
         const portrait = selected === 'Room' && camera.aspect < 0.85;
         const distance = Math.max(
           z - tz,
@@ -179,10 +421,16 @@ export default function Clinic({ act, leave, panel, minutes, speaker, findings }
         );
         let hit: T.Object3D | null = ray.intersectObjects(world.children, true)[0]?.object ?? null;
         while (hit && !hit.userData.action) hit = hit.parent;
-        if (hit) latest.current.act(hit.userData.action);
+        if (hit)
+          latest.current.act(
+            adult && hit.userData.action === 'throat' ? 'inspection_general' : hit.userData.action,
+          );
       };
       const keys = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') setMenu(null);
+        if (e.key === 'Escape') {
+          setMenu(null);
+          if (adult && !document.querySelector('dialog[open]')) select('Room');
+        }
         if (
           selected !== 'Room' ||
           document.querySelector('dialog[open]') ||
@@ -195,12 +443,18 @@ export default function Clinic({ act, leave, panel, minutes, speaker, findings }
           return;
         const dir: Record<string, number[]> = { w: [0, 1], s: [0, -1], a: [-1, 0], d: [1, 0] };
         const step = dir[e.key.toLowerCase()];
+        if (step && adult) {
+          exam.current?.step(step[0], step[1]);
+          return;
+        }
         if (step) walk(offset + step[0] * 0.12, forward + step[1] * 0.12);
       };
       document.addEventListener('keydown', keys);
       document.addEventListener('visibilitychange', draw);
       canvas.addEventListener('webglcontextlost', fail);
       remove = () => {
+        exam.current?.clear();
+        exam.current = null;
         cancelAnimationFrame(raf);
         resize.disconnect();
         document.removeEventListener('keydown', keys);
@@ -226,54 +480,241 @@ export default function Clinic({ act, leave, panel, minutes, speaker, findings }
             ? 'Maya'
             : 'Room'
         : view;
-    position.current(v);
+    if (adult) {
+      setReaction(undefined);
+      setTool('');
+    }
+    dismissRegion();
+    setAtCart(false);
+    if (panel === 'talk') setDetail('');
+    if (!detail || panel === 'talk') position.current(v);
     setMenu(null);
   }, [panel, speaker, view, ready]);
   return (
     <div className="clinic" data-open={!!panel}>
-      <div ref={mount} className="clinic-stage">
-        {Object.entries(labels).map(([key, label]) => (
-          <button
-            key={key}
-            data-item={key}
-            style={{ visibility: hints && !panel ? 'visible' : 'hidden' }}
-            onClick={() => act(key as Action)}
-          >
-            {label}
-          </button>
-        ))}
+      {science && (
+        <ModalDialog
+          open
+          onClose={() => setScience(false)}
+          title="Explore the urinary tract"
+          subtitle="Dr. Noor · Anatomy and infection"
+        >
+          <Suspense fallback={<p>Loading anatomy…</p>}>
+            <UrinaryTract />
+          </Suspense>
+        </ModalDialog>
+      )}
+      <div
+        ref={mount}
+        className="clinic-stage"
+        onPointerDown={() => {
+          dismissRegion();
+          setMenu(null);
+        }}
+      >
+        {Object.entries(adult ? ({} as typeof labels) : labels)
+          .filter(([, label]) => label)
+          .map(([key, label]) => (
+            <button
+              key={key}
+              data-item={key}
+              style={{ visibility: hints && !panel ? 'visible' : 'hidden' }}
+              onClick={() => act(key as Action)}
+            >
+              {label}
+            </button>
+          ))}
       </div>
-      {!ready && <div className="clinic-load">Preparing Maya’s room…</div>}
+      {region && !panel && (
+        <div
+          role="group"
+          aria-label={region.label}
+          className="region-actions"
+          style={
+            {
+              left: region.x,
+              top: region.y,
+              '--rx': region.x + 'px',
+              '--ry': region.y + 'px',
+            } as React.CSSProperties
+          }
+        >
+          <header>
+            {region.label}
+            <button aria-label="Close region" onClick={dismissRegion}>
+              <X size={15} />
+            </button>
+          </header>
+          {regionActions(region).map(([label, run]) => (
+            <button
+              key={label}
+              onClick={() => {
+                dismissRegion();
+                run();
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      {!ready && <div className="clinic-load">Preparing {patient}’s room…</div>}
       <div className="clinic-head">
-        <button onClick={() => leave()}>← 2D visit</button>
-        {!panel && (
-          <button
-            aria-label="Visit timeline"
-            aria-expanded={menu === 'Timeline'}
-            onClick={() => setMenu(menu === 'Timeline' ? null : 'Timeline')}
-          >
-            Maya · {minutes}/20 min
-          </button>
-        )}
-        {panel ? (
-          <button onClick={() => act('close')}>
-            <X size={16} /> Back to room
-          </button>
+        {!panel ? (
+          <>
+            <button aria-expanded={menu === 'Room'} onClick={() => toggleMenu('Room')}>
+              <Menu size={18} /> {room}
+            </button>
+            <button onClick={() => act('chen')}>
+              Dr. Chen <i className="chen-dot" aria-hidden="true" />
+            </button>
+          </>
         ) : (
-          <button aria-pressed={hints} onClick={() => setHints(!hints)}>
-            {hints ? 'Hide' : 'Show'} targets
-          </button>
+          <>
+            <button onClick={() => act('close')}>
+              <X size={16} /> Back to room
+            </button>
+            {adult && talking && <button onClick={voice.toggle}>{voice.label}</button>}
+          </>
+        )}
+        {menu === 'Room' && !panel && (
+          <div className="room-popover">
+            <strong>
+              {patient} · {minutes}/{caseFile.budget.time_minutes} min
+            </strong>
+            <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
+            {!adult && (
+              <button
+                aria-pressed={hints}
+                onClick={() => {
+                  setHints(!hints);
+                  setMenu(null);
+                }}
+              >
+                {hints ? 'Hide' : 'Show'} targets
+              </button>
+            )}
+            <button onClick={() => leave()}>← 2D visit</button>
+          </div>
         )}
       </div>
       {!panel && (
         <div className="clinic-controls">
-          {menu === 'Views' && <p className="clinic-tip">Drag to move in Room view, or use W A S D.</p>}
-          {menu && (
+          {detail && !menu && !region && !activeTool && (
+            <div className="cart-picks">
+              {detail === 'outer ear' && (
+                <button onClick={() => closeUp(detail, !leftEar)}>
+                  View {leftEar ? 'right' : 'left'} ear
+                </button>
+              )}
+              {detail === 'outer ear' && ear && (
+                <button onClick={() => act('otoscope')}>Otoscope</button>
+              )}
+              {detail === 'eyes' && <button onClick={() => inspect('retina')}>Retina</button>}
+              {detail === 'hands' && <button onClick={() => inspect('fingernails')}>Fingernails</button>}
+              {detail === 'outer ear' && !ear && (
+                <button onClick={() => inspect(leftEar ? 'left eardrum' : 'right eardrum')}>
+                  Otoscope
+                </button>
+              )}
+              <button onClick={() => inspect(detail)}>Clinical photo</button>
+              <button onClick={() => select('Room')}>Room</button>
+            </div>
+          )}
+          {atCart && !menu && (
+            <div className="cart-picks" role="group" aria-label="Instrument cart">
+              {Object.entries(kit).map(([id, label]) => (
+                <button key={id} onClick={() => select(id)}>
+                  {label}
+                </button>
+              ))}
+              {throat && <button onClick={() => act('throat')}>Penlight · Throat</button>}
+              {ear && <button onClick={() => act('otoscope')}>Otoscope</button>}
+              <button onClick={() => select('Room')}>Return</button>
+            </div>
+          )}
+          {adult && ready && !menu && !atCart && (activeTool || tip) && (
+            <div className="exam-guide">
+              <div role="status">
+                {activeTool && kit[activeTool] && <strong>{kit[activeTool]} · </strong>}
+                <span className={/°|SpO₂|mmHg|BP \d/.test(tip) ? 'instrument-reading' : ''}>{tip}</span>
+                {reaction && (
+                  <div>
+                    {patient} · “{reaction.text}”
+                  </div>
+                )}
+              </div>
+              {activeTool && (
+                <div className="exam-sites">
+                  {exam.current
+                    ?.sites()
+                    .filter((s) => pose !== 'Lie on stomach' || s.label !== 'Heart')
+                    .map((s) => (
+                      <button key={s.label} onClick={() => exam.current?.apply(s)}>
+                        {s.label}
+                      </button>
+                    ))}
+                  <button onClick={() => select('Room')}>Done</button>
+                </div>
+              )}
+            </div>
+          )}
+          {!adult && menu === 'Views' && (
+            <p className="clinic-tip">Drag to move in Room view, or use W A S D.</p>
+          )}
+          {menu && menu !== 'Room' && (
             <div className="clinic-menu">
-              {menu === 'Timeline' ? (
+              {menu === 'Examine' && adult && (
+                <button onClick={() => setMenu('Position')}>Position · {pose}</button>
+              )}
+              {menu === 'Tablet' && (
+                <>
+                  <strong className="tablet-heading">
+                    {caseFile.patient.name} · {minutes}/{caseFile.budget.time_minutes} min
+                  </strong>
+                  <button onClick={() => act('notes')}>Medical records</button>
+                  <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
+                  <button onClick={() => act('room')}>Bedside observations</button>
+                  <button onClick={() => act('checks')}>Findings</button>
+                  <button
+                    onClick={() => {
+                      setMenu(null);
+                      act('catalog');
+                    }}
+                  >
+                    Lab orders &amp; medications
+                  </button>
+                  <button onClick={() => act('possibilities')}>Differential diagnosis</button>
+                  <button onClick={() => act('plan')}>Treatment plan</button>
+                  <button onClick={() => act('chen')}>Consult Dr. Chen</button>
+                  {uti && (
+                    <button
+                      onClick={() => {
+                        setMenu(null);
+                        setScience(true);
+                      }}
+                    >
+                      Urinary anatomy
+                    </button>
+                  )}
+                  <button onClick={() => act('noor')}>Learn with Dr. Noor</button>
+                </>
+              )}
+              {menu === 'Position' || (adult && menu === 'Views') ? (
+                (menu === 'Position' ? [...poses, raised ? 'Lower arms' : 'Raise arms'] : angles).map(
+                  (id) => (
+                    <button key={id} aria-pressed={pose === id} onClick={() => select(id)}>
+                      {id}
+                    </button>
+                  ),
+                )
+              ) : menu === 'Timeline' ? (
                 <section style={{ gridColumn: '1/-1', padding: 10 }}>
-                  <strong>Recorded findings</strong>
-                  {!findings.length && <p>Use Examine to check Maya and record a finding.</p>}
+                  <strong>
+                    Recorded findings · {minutes}/{caseFile.budget.time_minutes} min
+                  </strong>
+                  <button onClick={() => setMenu('Tablet')}>Back to tablet</button>
+                  {!findings.length && <p>Use Examine to check {patient} and record a finding.</p>}
                   {findings
                     .slice()
                     .reverse()
@@ -291,55 +732,68 @@ export default function Clinic({ act, leave, panel, minutes, speaker, findings }
                   </a>
                 </section>
               ) : menu === 'Views' ? (
-                Object.keys(views).map((v) => (
-                  <button
-                    key={v}
-                    onClick={() => {
-                      setView(v as View);
-                      position.current(v as View);
-                      setMenu(null);
-                    }}
-                  >
-                    {v}
-                  </button>
-                ))
+                Object.keys(views)
+                  .filter((k) => !adult || !['Raj', 'Feet'].includes(k))
+                  .map((v) => (
+                    <button
+                      key={v}
+                      onClick={() => {
+                        setView(v as View);
+                        position.current(v as View);
+                        setMenu(null);
+                      }}
+                    >
+                      {v === 'Maya' ? patient : v}
+                    </button>
+                  ))
               ) : (
-                Object.entries(menus[menu]).map(([id, name]) => (
-                  <button
-                    key={id}
-                    onClick={() => {
-                      setMenu(null);
-                      act(id as Parameters<Props['act']>[0]);
-                    }}
-                  >
-                    {name}
-                  </button>
-                ))
+                Object.entries(
+                  menu === 'Tablet' ? options.Orders : menu === 'Talk' ? options.Talk : options.Examine,
+                )
+                  .filter(
+                    ([id]) =>
+                      menu === 'Tablet' ||
+                      menu === 'Talk' ||
+                      instruments.includes(id) === (menu === 'Tools'),
+                  )
+                  .map(([id, name]) => (
+                    <button
+                      key={id}
+                      onClick={() => {
+                        setMenu(null);
+                        if (adult && tools[id]) {
+                          select(id);
+                          return;
+                        }
+                        act(id as Parameters<Props['act']>[0]);
+                      }}
+                    >
+                      {name}
+                    </button>
+                  ))
               )}
             </div>
           )}
           <nav aria-label="3D visit">
             {(
               [
-                ['Views', Camera],
                 ['Talk', MessageCircle],
-                ['Examine', Stethoscope],
-                ['More', Ellipsis],
+                ['Examine', Hand],
+                ['Tools', Stethoscope],
+                ['Views', Eye],
+                ['Tablet', Tablet],
               ] as const
             ).map(([name, Icon]) => (
               <button
                 key={name}
-                aria-expanded={menu === name}
-                onClick={() => setMenu(menu === name ? null : name)}
+                disabled={adult && !ready}
+                aria-expanded={name === 'Tools' && adult ? atCart : menu === name}
+                onClick={() => toggleMenu(name)}
               >
                 <Icon size={19} />
                 {name}
               </button>
             ))}
-            <button onClick={() => act('notes')}>
-              <Tablet size={19} />
-              Tablet
-            </button>
           </nav>
         </div>
       )}

@@ -137,8 +137,9 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   const requestedView = findArea(wildGooseInput);
   const [palpated, setPalpated] = useState(false);
   const [seen, setSeen] = useState(false);
-  const inspecting = equippedGate.tool_id === 'inspection_general';
-  const extra = inspecting && !['throat', 'neck'].includes(examArea);
+  const inspecting = equippedGate.tool_id === 'inspection_general' && (caseFile.case_id !== 'pcp_005_uti' || !!examArea);
+  const rosa = caseFile.case_id === 'pcp_004_cellulitis';
+  const extra = inspecting && (caseFile.case_id === 'pcp_005_uti' || (caseFile.delivery ? examArea!==caseFile.delivery.exam.area : rosa ? examArea !== 'legs' : !['throat', 'neck'].includes(examArea)));
   React.useEffect(() => {
     if (inspectingMaya && activeLens === 'focused' && examArea === 'throat') setSeen(true);
   }, [activeLens, inspectingMaya, examArea]);
@@ -371,6 +372,9 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                   </button>
                 )}
 
+                {caseFile.delivery && <button type="button" className="btn btn--sm btn--primary" onClick={()=>openView(caseFile.delivery!.exam.area)}>Examine {caseFile.delivery.exam.area}</button>}
+                {rosa && <button type="button" className="btn btn--sm btn--primary"
+                  onClick={() => openView('legs')}>Examine lower legs</button>}
                 {isMaya && <button type="button" className="btn btn--sm btn--primary"
                   onClick={() => openView('throat')}>Examine throat and neck</button>}
                 <button

@@ -24,7 +24,7 @@ async function visit(browser, mode) {
   const click = (name) => button(name).click();
   const back = () => click('Back to room');
   const exam = async (name) => {
-    await click('Examine');
+    await click(name === 'Neck nodes' ? 'Examine' : 'Tools');
     await click(name);
   };
   const record = () =>
@@ -59,9 +59,11 @@ async function visit(browser, mode) {
         await page.waitForTimeout(150);
       }
     }
+    await click('Room 3');
     await click('Show targets');
     await click('Maya');
     await back();
+    await click('Room 3');
     await click('Hide targets');
     for (const person of ['Raj · Dad', 'Dr. Chen', 'Dr. Noor']) {
       await click('Talk');
@@ -83,11 +85,12 @@ async function visit(browser, mode) {
     }
     await record();
     await back();
-    await click('More');
+    await click('Tablet');
     await click('Rapid strep');
     await record();
     await back();
     if (!phone) {
+      await click('Room 3');
       await click('← 2D visit');
       await page
         .locator('.pane-slot--notes')
@@ -97,8 +100,9 @@ async function visit(browser, mode) {
       await click('3D room');
       await canvas.waitFor();
     }
-    assert.match(await button('Visit timeline').innerText(), /6\/20/);
     await click('Tablet');
+    assert.match(await page.locator('.tablet-heading').innerText(), /6\/20/);
+    await click('Medical records');
     await page.getByPlaceholder(/Write a possibility/).fill('Strep throat');
     await click('Add');
     await page.locator('.pane-slot--notes select').last().selectOption({ index: 1 });

@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -8,7 +9,7 @@ const limits = new Map();
 
 function cacheFileBase(caseId, area) {
   const safe = (s) => String(s).replace(/[^a-z0-9_-]/gi, '_');
-  return path.join(CACHE_DIR, `exam-v2-${safe(caseId)}-${safe(area)}`);
+  return path.join(CACHE_DIR,'exam-v3-'+safe(caseId)+'-'+safe(area)+'-'+createHash('sha256').update(JSON.stringify([catalog.patients[caseId],catalog.overrides[caseId]?.[area]??catalog.areas[area]])).digest('hex'));
 }
 
 function readCachedImage(caseId, area) {
@@ -38,10 +39,10 @@ export function examPrompt(caseId, area) {
   const part = {
     skin: 'forearm skin',
     abdomen: 'abdomen covered by a plain t-shirt',
-    throat: 'open mouth showing the tonsils and uvula during a pediatric throat exam with a tongue depressor and penlight',
-    neck: 'front and side of the neck below the jawline during a pediatric exam',
+    throat: 'open mouth showing the tonsils and uvula during an adult throat exam with a tongue depressor and penlight',
+    neck: 'front and side of the neck below the jawline during an adult exam',
   }[area] ?? area;
-  return `Create a realistic clinical photograph of the ${part} of a fictional ${catalog.patients[caseId]} in a softly lit pediatric exam room. Close-up medical photography focused on this anatomical area only. Natural skin texture, realistic lighting, shallow depth of field, no captions, no text, no labels, no arrows, no graphic overlays. Depict only this clinical finding: ${finding}`;
+  return `Create a realistic clinical photograph of the ${part} of a fictional ${catalog.patients[caseId]} in a softly lit adult exam room. Close-up medical photography focused on this anatomical area only. Natural skin texture, realistic lighting, shallow depth of field, no captions, no text, no labels, no arrows, no graphic overlays. Depict only this clinical finding: ${finding}`;
 }
 
 export async function renderExam({ provider, apiKey }, prompt) {

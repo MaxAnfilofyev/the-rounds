@@ -1,14 +1,24 @@
 {
   "patients": {
-    "pcp_001_otitis": "7-year-old boy",
-    "pcp_002_strep": "11-year-old South Asian girl",
-    "pcp_003_asthma": "9-year-old Black boy",
-    "pcp_004_cellulitis": "54-year-old Latina woman",
-    "pcp_005_uti": "24-year-old East Asian woman",
-    "pcp_006_conjunctivitis": "6-year-old Caucasian boy",
-    "pcp_007_pneumonia": "62-year-old Black man"
+    "pcp_001_otitis": "22-year-old woman",
+    "pcp_002_strep": "20-year-old woman",
+    "pcp_003_asthma": "21-year-old woman",
+    "pcp_004_cellulitis": "26-year-old woman",
+    "pcp_005_uti": "24-year-old woman",
+    "pcp_006_conjunctivitis": "23-year-old woman",
+    "pcp_007_pneumonia": "27-year-old woman"
   },
   "areas": {
+    "retina": ["retina|fundus", "Simulated fundus view with optic disc, macula and retinal vessels. No visible focal abnormality."],
+    "fingernails": ["fingernails?|nailbeds?", "Fingernails and nail beds without visible clubbing or discoloration."],
+    "left eardrum": ["left eardrum", "Otoscope view of the left ear canal and intact translucent tympanic membrane."],
+    "right eardrum": ["right eardrum", "Otoscope view of the right ear canal and intact translucent tympanic membrane."],
+    "chest": ["chest|thorax", "Upper torso covered by a shirt. Show posture and breathing effort."],
+    "back": ["back|flanks?", "Back covered by a shirt. Show posture and symmetry."],
+    "thigh": ["thighs?", "Upper legs covered by trousers. Show symmetry."],
+    "hips": ["hips?", "Hips covered by trousers. Show alignment."],
+    "ankle": ["ankles?", "No visible swelling or bruising."],
+    "mouth": ["oral cavity|gums|tongue", "Show the tongue, gums and inner cheeks."],
     "feet": ["foot|feet|toes?|toenails?", "Skin is intact. No visible swelling or rash."],
     "hands": ["hands?|palms?|fingers?|fingernails?", "Fingers and nails appear normal. No visible rash."],
     "eyes": ["eyes?|eyelids?|pupils?|conjunctiva", "No visible redness or discharge."],
@@ -23,11 +33,11 @@
     "outer ear": ["ears?|pinna|tragus|mastoid", "No visible redness or swelling behind the ear."]
   },
   "overrides": {
-    "pcp_001_otitis": {"nose": "A small amount of clear nasal discharge is visible."},
+    "pcp_001_otitis": {"right eardrum":"Bulging red tympanic membrane with middle ear fluid.", "nose": "A small amount of clear nasal discharge is visible."},
     "pcp_002_strep": {"throat": "Both tonsils are enlarged with white patches. The uvula is centered.", "neck": "Front of the neck. Check below the jaw on each side for tenderness."},
     "pcp_003_asthma": {"neck": "Mild use of sternocleidomastoid muscles on inspiration; no jugular venous distension.", "hands": "Fingers and nailbeds are pink with normal capillary refill and no clubbing or cyanosis."},
     "pcp_004_cellulitis": {"legs": "Well-demarcated 10 by 7 cm patch of bright erythema and mild swelling on the right anterior shin surrounding a small healing scrape; no pus or blisters.", "skin": "Warm erythematous plaque on the right anterior shin with intact surrounding skin."},
-    "pcp_005_uti": {"abdomen": "Soft, flat abdomen covered by a knit sweater; mild tenderness in the lower suprapubic area only."},
+    "pcp_005_uti": {"abdomen": "Flat abdomen covered by a knit sweater. No visible distension."},
     "pcp_006_conjunctivitis": {"eyes": "Diffuse pinkness of the conjunctiva in both eyes (right more than left) with mild yellow mucopurulent crusting at the right inner corner; clear corneas and normal pupils."},
     "pcp_007_pneumonia": {"hands": "Nailbeds are pink with no cyanosis or clubbing.", "legs": "Lower legs and ankles show no pitting edema or calf swelling."}
   }

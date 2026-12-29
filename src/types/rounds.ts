@@ -137,7 +137,22 @@ export interface DelegatedHandoff {
   hidden_reality: string;
 }
 
+export interface CaseDelivery {
+ shortLabel:string;
+ steps:[string,string,string];
+ companion:boolean;
+ staff: Record<string,{greeting:string;persona:string;fallback:string;prompts:{label:string;question:string}[]}>;
+ science:{domain:ConceptDomain;label:string;question:string;explanation:string;keywords:string[]}[];
+ exam:{area:string;patientDescription:string;finding:string;reaction:string;otherAreas:Record<string,string>};
+ orders:Record<string,{summary:string;detail:string;status:'normal'|'abnormal'|'info'}>;
+ acceptedDiagnoses:string[];
+ excludedDiagnoses:string[];
+ ideas:{label:string;suggestedTest:string}[];
+ planFeedback:string;
+ review:Record<string,boolean>;
+}
 export interface CaseFile {
+  delivery?:CaseDelivery;
   case_id: string;
   title: string;
   subtitle: string;
@@ -153,6 +168,7 @@ export interface CaseFile {
   patient: {
     name: string;
     age: number;
+    voice_rate?: number;
     pronouns: string;
     sex_gender?: string;
     race_ethnicity?: string | null;
@@ -188,6 +204,12 @@ export interface CaseFile {
     decompensation_trigger: string | null;
   };
   sensory_media: {
+    abdominal_exam?: {
+      listen: string;
+      percuss: string;
+      consent?: string;
+      palpation?: Record<string, {label:string; finding:string; reply:string; discomfort:boolean}>;
+    };
     patient_visual: string | null;
     patient_visual_alt: string;
     bedside_cues: {

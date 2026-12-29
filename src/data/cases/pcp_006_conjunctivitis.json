@@ -1,9 +1,9 @@
 {
   "case_id": "pcp_006_conjunctivitis",
   "title": "Case #6 · Pink, Crusty Eye",
-  "subtitle": "Room 7 · 6-year-old boy waking up with sticky eyelids and red eyes",
+  "subtitle": "Room 7 · 23-year-old woman waking up with sticky eyelids and red eyes",
   "stage": 1,
-  "specialty": "Pediatric Primary Care",
+  "specialty": "Adult Primary Care",
   "assistant_tier": "none_solo",
   "entry_mode": "fresh_intake",
   "budget": {
@@ -12,10 +12,10 @@
     "test_cost_cap": null
   },
   "patient": {
-    "name": "Owen Gallagher",
-    "age": 6,
-    "pronouns": "he/him",
-    "sex_gender": "Male (he/him)",
+    "name": "Olivia Gallagher",
+    "age": 23,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
     "race_ethnicity": null,
     "status": "responsive",
     "chief_complaint": "My eyes were stuck shut this morning and they look pink.",
@@ -44,17 +44,18 @@
       "bp": "98/62 mmHg",
       "rr": "18 /min",
       "spo2": "99% RA",
-      "weight": "22.0 kg"
-    }
+      "weight": "57.0 kg"
+    },
+    "voice_rate": 1.03
   },
   "contacts": [
     {
       "id": "patient_leo",
-      "name": "Owen Gallagher",
-      "role": "Patient (Age 6)",
+      "name": "Olivia Gallagher",
+      "role": "Patient (Age 23)",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "6-year-old boy named Owen Gallagher with acute bacterial conjunctivitis. Cheerful, occasionally rubs his eyes.",
+      "persona_prompt": "23-year-old woman named Olivia Gallagher with acute bacterial conjunctivitis. Cheerful, occasionally rubs her eyes.",
       "static_note": null,
       "greeting": "My right eye was stuck shut with yellow crust when I woke up, and now my other eye looks pink too.",
       "fallback_reply": "It feels a little scratchy, like there is sand in it, but it does not hurt in bright light.",
@@ -79,13 +80,13 @@
         "completeness": "partial",
         "accuracy": "accurate",
         "distortions": [
-          "Mentions her classroom strep exposure only when asked about sick contacts"
+          "Gives details about symptom onset when asked"
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
-        "stage_2": "Stay clear and realistic as an 11-year-old.",
-        "stage_3": "Keep language authentic to an 11-year-old feeling under the weather."
+        "stage_1": "Respond in natural adult plain language. Gently ask what big medical words mean if dropped unexplained.",
+        "stage_2": "Stay clear and realistic as a young adult.",
+        "stage_3": "Keep language authentic to a young adult feeling under the weather."
       },
       "suggested_prompts": [
         {
@@ -122,12 +123,12 @@
     {
       "id": "mom_elena",
       "name": "Claire Gallagher",
-      "role": "Mother / Caregiver",
+      "role": "Mother / Support person",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "Claire Gallagher, Owen’s mother. Practical, asks when he can return to school.",
+      "persona_prompt": "Claire Gallagher, Olivia’s mother. Practical, asks when she can return to college. She invited you to join the visit. Let her answer first and add details with her permission.",
       "static_note": null,
-      "greeting": "Two kids in Owen’s kindergarten class had pink eye this week. His right eye started crusting yesterday afternoon.",
+      "greeting": "Two classmates in Olivia’s college class had pink eye this week. Her right eye started crusting yesterday afternoon.",
       "fallback_reply": "No fever, no ear tugging, and no eye injuries—just the pinkness and crusting.",
       "language_register": "lay",
       "responsiveness": "responsive",
@@ -145,7 +146,7 @@
         "Help decide on comfort care and complete the antibiotic course if indicated"
       ],
       "cannot_do": [
-        "Confirm objective vitals, tonsillar appearance, or swab result"
+        "Confirm exam findings or test results"
       ],
       "reliability": {
         "completeness": "partial",
@@ -155,16 +156,16 @@
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
+        "stage_1": "Respond in warm everyday language; appreciate clear plain-English explanations.",
         "stage_2": "Ask politely for clarification if heavy jargon is used unexplained.",
-        "stage_3": "Realistic parent focused on knowing why a swab or antibiotic is needed."
+        "stage_3": "Supportive relative who wants to understand the plan."
       },
       "suggested_prompts": [
         {
           "id": "claire_exposure",
-          "question": "Has anyone at school had pink eye, or did he have any eye injury or ear pain?",
+          "question": "Has anyone at college had pink eye, or did she have any eye injury or ear pain?",
           "keywords": [
-            "school",
+            "college",
             "class",
             "injury",
             "trauma",
@@ -183,24 +184,24 @@
       "role": "Clinic Pharmacist",
       "availability": "text_page",
       "availability_label": "Text / Page · Async (2 min)",
-      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about Group A Strep dosing and Centor/swab confirmation.",
+      "persona_prompt": "Clinic pharmacist. Review medications for Olivia Gallagher using the adult case history and current findings.",
       "static_note": null,
       "page_cost_minutes": 2,
       "greeting": "Clinic Pharmacy here. Send me the patient’s age, weight, working diagnosis, and any allergies when you’d like a dosing or regimen consult.",
-      "fallback_reply": "I can help with first-line options and weight-based dosing once you share your working diagnosis and patient weight/allergies.",
+      "fallback_reply": "What treatment are you considering? Please include current medicines and allergies.",
       "language_register": "clinical",
       "responsiveness": "responsive",
       "knows": [
-        "Owen Gallagher (6y) presenting with: My eyes were stuck shut this morning and they look pink."
+        "Olivia Gallagher (23y) presenting with: My eyes were stuck shut this morning and they look pink."
       ],
       "does_not_know": [
         "Final clinician diagnosis until exam is completed"
       ],
       "can_do": [
-        "Verify weight-based dosing for 36 kg and allergy safety"
+        "Review adult prescribing and allergy safety"
       ],
       "cannot_do": [
-        "Swab the throat or inspect tonsils"
+        "Examine the patient"
       ],
       "reliability": {
         "completeness": "full",
@@ -208,13 +209,11 @@
       },
       "terminology_expectation": {
         "stage_1": "Accept plain English warmly and echo clinical shorthand once in context.",
-        "stage_2": "Confirm weight, NKDA, and swab result before committing to dosing.",
+        "stage_2": "Confirm allergies and relevant findings before discussing treatment.",
         "stage_3": "Expect concise SBAR paging."
       },
       "disclosure_by_stage": {
-        "stage_1": "Offer clear dosing guidance right away.",
-        "stage_2": "Ask for missing safety anchors first.",
-        "stage_3": "Flag missing swab confirmation before dosing."
+        "stage_1": "Ask for the proposed treatment."
       },
       "suggested_prompts": [
         {
@@ -228,7 +227,7 @@
             "first-line",
             "treat"
           ],
-          "response": "For acute bacterial conjunctivitis in a 6-year-old, erythromycin ophthalmic ointment or polymyxin B/trimethoprim drops for 5–7 days is first-line. Avoid ophthalmic steroids.",
+          "response": "For acute bacterial conjunctivitis in a 23-year-old, erythromycin ophthalmic ointment or polymyxin B/trimethoprim drops for 5–7 days is first-line. Avoid ophthalmic steroids.",
           "clue_tag": "Pharmacist confirmed first-line regimen"
         }
       ]
@@ -251,7 +250,7 @@
         ]
       },
       "knows": [
-        "Owen Gallagher (6y) presenting with: My eyes were stuck shut this morning and they look pink."
+        "Olivia Gallagher (23y) presenting with: My eyes were stuck shut this morning and they look pink."
       ],
       "does_not_know": [
         "Final clinician diagnosis until exam is completed"
@@ -262,13 +261,13 @@
       "cannot_do": [
         "Reply live (off shift)"
       ],
-      "static_note": "6y boy with bilateral conjunctival redness (R > L) and yellow morning crusting. Afebrile, normal vision, no photophobia.",
-      "greeting": "6y boy with bilateral conjunctival redness (R > L) and yellow morning crusting. Afebrile, normal vision, no photophobia."
+      "static_note": "23y woman with bilateral conjunctival redness (R > L) and yellow morning crusting. Afebrile, normal vision, no photophobia.",
+      "greeting": "23y woman with bilateral conjunctival redness (R > L) and yellow morning crusting. Afebrile, normal vision, no photophobia."
     }
   ],
   "sensory_media": {
-    "patient_visual": "/media/pcp-006-bedside-patient.jpg",
-    "patient_visual_alt": "6-year-old Caucasian boy sitting on a pediatric exam table with mild redness around his right eye.",
+    "patient_visual": "/media/pcp-005-bedside-patient.jpg",
+    "patient_visual_alt": "Olivia Gallagher, age 23, at the clinic.",
     "bedside_cues": [
       {
         "id": "cue_conj_red",
@@ -296,14 +295,14 @@
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
         "patient_description": "Clear vesicular breath sounds bilaterally; no wheezes or crackles.",
-        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
+        "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
         "file": "synth:heart_108bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 94 bpm, no murmurs, rubs, or gallops.",
-        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+        "baseline_description": "Calm resting adult baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
       }
     }
   },
@@ -314,7 +313,6 @@
     "stethoscope"
   ],
   "catalog_available": [
-    "rapid_strep",
     "otoscope",
     "cbc_bmp",
     "chest_xray"
@@ -324,7 +322,7 @@
       "id": "rx_erythromycin_eye",
       "name": "Erythromycin Ophthalmic Ointment (or Polymyxin B/TMP drops)",
       "category": "Topical Antibiotic",
-      "rationale": "Shortens duration of purulent bacterial conjunctivitis and speeds safe return to school.",
+      "rationale": "Shortens duration of purulent bacterial conjunctivitis and speeds safe return to college.",
       "is_recommended": true
     },
     {
@@ -352,7 +350,7 @@
   "order_sets": [
     {
       "id": "os_pcp_intake",
-      "name": "Pediatric Intake Vitals Bundle",
+      "name": "Adult Intake Vitals Bundle",
       "includes": [
         "vitals_temp",
         "vitals_bp"
@@ -363,33 +361,24 @@
   "tool_mastery_gates": [
     {
       "tool_id": "inspection_general",
-      "label": "Throat, Tonsils & Neck Nodes",
+      "label": "Eyes",
       "category": "exam",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Inspect Owen Gallagher carefully and select a body area in the Focused Exam view to record your objective findings.",
-      "patient_specific_rationale": "Provides objective clinical data for Owen Gallagher (22.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Owen Gallagher?",
+      "placement_micro_step": "Inspect Olivia Gallagher carefully and select a body area in the Focused Exam view to record your objective findings.",
+      "patient_specific_rationale": "Provides objective clinical data for Olivia Gallagher (57 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Olivia Gallagher?",
       "required_terms": [
-        "exudate",
-        "lymphadenopathy"
+        "eye",
+        "discharge"
       ],
       "accepted_plain_keywords": [
-        "tonsil",
-        "white",
-        "patch",
-        "swollen",
-        "node",
-        "gland",
-        "neck",
-        "tender",
-        "throat",
-        "strep",
-        "exudate",
-        "lymph"
+        "eye",
+        "discharge",
+        "redness"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
-      "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
+      "finding_summary": "Redness of the eye whites with yellow discharge; clear corneas and normal eye movement.",
+      "finding_detail": "Bilateral diffuse conjunctival injection (right > left) with mucopurulent discharge at the right medial canthus. Corneas clear, pupils equal and reactive, extraocular movements intact and painless.",
       "status": "abnormal",
       "raw_finding": "Bilateral diffuse conjunctival injection (right > left) with mucopurulent discharge at the right medial canthus. Corneas clear, pupils equal and reactive, extraocular movements intact and painless.",
       "clinical_interpretation": "Uncomplicated acute bacterial conjunctivitis without corneal or orbital involvement.",
@@ -400,17 +389,17 @@
       "label": "Thermometer (Temperature)",
       "category": "vitals",
       "time_cost_minutes": 1,
-      "placement_micro_step": "Place the oral digital thermometer probe under Owen Gallagher’s tongue to measure body temperature.",
-      "patient_specific_rationale": "Provides objective clinical data for Owen Gallagher (22.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Owen Gallagher?",
+      "placement_micro_step": "Place the oral digital thermometer probe under Olivia Gallagher’s tongue to measure body temperature.",
+      "patient_specific_rationale": "Provides objective clinical data for Olivia Gallagher (57 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Olivia Gallagher?",
       "required_terms": [
         "pyrexia",
         "fever"
       ],
       "accepted_plain_keywords": [
         "fever",
-        "centor",
-        "strep",
+        "fever",
+        "temperature",
         "hot",
         "temp",
         "tylenol",
@@ -419,8 +408,8 @@
         "bacteria"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "38.8 °C (101.8 °F) — Febrile",
-      "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
+      "finding_summary": "Normal temperature.",
+      "finding_detail": "Oral temperature 37.0 °C (98.6 °F).",
       "status": "abnormal",
       "vital_keys": [
         "temp"
@@ -434,9 +423,9 @@
       "label": "BP Cuff, Pulse & Weight",
       "category": "vitals",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Measure Owen Gallagher’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
-      "patient_specific_rationale": "Provides objective clinical data for Owen Gallagher (22.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Owen Gallagher?",
+      "placement_micro_step": "Measure Olivia Gallagher’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
+      "patient_specific_rationale": "Provides objective clinical data for Olivia Gallagher (57 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Olivia Gallagher?",
       "required_terms": [
         "perfusion",
         "weight"
@@ -454,8 +443,8 @@
         "perfusion"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
-      "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
+      "finding_summary": "All vital signs are normal.",
+      "finding_detail": "BP 98/62 mmHg, HR 94 bpm, RR 18/min, SpO2 99% RA, Weight 57 kg.",
       "status": "normal",
       "vital_keys": [
         "bp",
@@ -464,8 +453,8 @@
         "spo2",
         "weight"
       ],
-      "raw_finding": "BP 98/62 mmHg, HR 94 bpm, RR 18/min, SpO2 99% RA, Weight 22.0 kg.",
-      "clinical_interpretation": "Normal pediatric vitals.",
+      "raw_finding": "BP 98/62 mmHg, HR 94 bpm, RR 18/min, SpO2 99% RA, Weight 57 kg.",
+      "clinical_interpretation": "Normal adult vitals.",
       "plain_summary": "All vital signs are normal."
     },
     {
@@ -473,9 +462,9 @@
       "label": "Stethoscope (Lungs & Heart)",
       "category": "sensory",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Listen to Owen Gallagher’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
-      "patient_specific_rationale": "Provides objective clinical data for Owen Gallagher (22.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Owen Gallagher?",
+      "placement_micro_step": "Listen to Olivia Gallagher’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
+      "patient_specific_rationale": "Provides objective clinical data for Olivia Gallagher (57 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Olivia Gallagher?",
       "required_terms": [
         "auscultation",
         "vesicular"
@@ -492,76 +481,22 @@
         "chest"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
-      "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
+      "finding_summary": "Clear lungs and normal heartbeat.",
+      "finding_detail": "Lungs clear bilaterally; normal heart sounds.",
       "status": "normal",
       "raw_finding": "Lungs clear bilaterally; normal heart sounds.",
       "clinical_interpretation": "Normal cardiopulmonary exam.",
       "plain_summary": "Clear lungs and normal heartbeat."
-    },
-    {
-      "tool_id": "rapid_strep",
-      "label": "Rapid Strep Swab (NEW)",
-      "category": "labs",
-      "time_cost_minutes": 3,
-      "placement_micro_step": "Swab both tonsils and the posterior pharynx on Owen Gallagher if bacterial pharyngitis is suspected.",
-      "patient_specific_rationale": "Provides objective clinical data for Owen Gallagher (22.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Rapid Strep Swab finding important for evaluating Owen Gallagher?",
-      "required_terms": [
-        "antigen",
-        "streptococcal"
-      ],
-      "accepted_plain_keywords": [
-        "confirm",
-        "viral",
-        "bacteria",
-        "strep",
-        "unnecessary",
-        "antibiotic",
-        "test",
-        "swab",
-        "positive",
-        "resistance"
-      ],
-      "mastery_threshold_cases": 2,
-      "finding_summary": "Rapid GAS Antigen: POSITIVE",
-      "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",
-      "status": "abnormal"
     }
   ],
   "delegated_handoffs": [],
-  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Owen Gallagher’s primary complaint. (Deducts 1–2 simulated minutes.)",
+  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Olivia Gallagher’s primary complaint. (Deducts 1–2 simulated minutes.)",
   "wild_goose_options": [],
   "glossary_terms": [
     {
-      "term": "pharyngitis",
-      "plain_english": "Inflammation of the back of the throat (pharynx), causing soreness and pain when swallowing.",
-      "roots": "pharynx (Greek: throat) + -itis (inflammation)"
-    },
-    {
-      "term": "odynophagia",
-      "plain_english": "Painful swallowing—often sharp or stinging when food or water passes inflamed tonsils.",
-      "roots": "odyne (Greek: pain) + phagein (Greek: to eat/swallow)"
-    },
-    {
-      "term": "exudate",
-      "plain_english": "White or yellow protein-rich patches oozing onto inflamed tonsils during infection.",
-      "roots": "ex- (Latin: out) + sudare (Latin: to ooze)"
-    },
-    {
-      "term": "lymphadenopathy",
-      "plain_english": "Swollen or tender lymph nodes (glands) reacting to nearby infection.",
-      "roots": "lympha (Latin: water/lymph) + aden (Greek: gland) + -pathy (condition)"
-    },
-    {
-      "term": "streptococcal",
-      "plain_english": "Caused by Streptococcus bacteria (Group A Strep is the classic bacterial cause of strep throat).",
-      "roots": "streptos (Greek: twisted chain) + kokkos (Greek: berry/sphere)"
-    },
-    {
-      "term": "antigen",
-      "plain_english": "A surface marker protein on a microbe that rapid tests detect directly in minutes.",
-      "roots": "anti- (against) + -gen (generating an immune response)"
+      "term": "Conjunctival Injection vs. Corneal Red Flags",
+      "plain_english": "Superficial conjunctival inflammation is benign and self-limited, whereas corneal or orbital signs require urgent ophthalmology care.",
+      "roots": ""
     }
   ],
   "soap_ground_truth": {
@@ -613,9 +548,9 @@
     ]
   },
   "second_opinion_nudge": {
-    "trigger_if_missed_tool": "rapid_strep",
+    "trigger_if_missed_tool": "vitals_temp",
     "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Owen Gallagher’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Bacterial Conjunctivitis."
+    "nudge_message": "Hold on—before finalizing Olivia Gallagher’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Bacterial Conjunctivitis."
   },
   "svg_debrief": {
     "title": "Conjunctival Injection vs. Corneal Red Flags",
@@ -641,7 +576,7 @@
     }
   },
   "optional_deep_dive": {
-    "title": "Zoom Deeper · Behind Owen Gallagher’s Acute Bacterial Conjunctivitis",
+    "title": "Zoom Deeper · Behind Olivia Gallagher’s Acute Bacterial Conjunctivitis",
     "subtitle": "Explore how rapid antigen tests work and why completing 10 days of amoxicillin protects the heart valves.",
     "concept_ids": [
       "bacterial_vs_viral_cell",
@@ -651,15 +586,15 @@
     ],
     "physics_model": {
       "concept_id": "immune_pyrexia",
-      "title": "Immune Signal Lab · Fever & Centor Criteria",
-      "prompt": "Explore how bacterial toxins trigger inflammatory signals and raise the hypothalamic temperature set-point.",
-      "takeaway": "Fever plus absent cough shifts probability strongly enough to justify a Rapid Strep swab—without replacing the swab itself."
+      "title": "Bacterial Conjunctivitis",
+      "prompt": "How does this compare with Red-Flag Eye Signs?",
+      "takeaway": "Diffuse pink conjunctiva · Mucopurulent lid crusting · Clear cornea, normal vision"
     },
     "bio_chem_model": {
       "concept_id": "bacterial_vs_viral_cell",
-      "title": "Bio & Chem Lab · Why Amoxicillin Targets Strep (Not Viruses)",
-      "prompt": "Compare Group A Streptococcus bacteria against respiratory viruses to see why antibiotics require a confirmed bacterial target.",
-      "takeaway": "Amoxicillin blocks peptidoglycan cell-wall cross-linking in Streptococcus pyogenes. Completing the 10-day course prevents delayed autoimmune rheumatic fever."
+      "title": "Red-Flag Eye Signs",
+      "prompt": "How does this compare with Bacterial Conjunctivitis?",
+      "takeaway": "Severe pain or photophobia · Blurred vision / hazy cornea · Painful eye movement"
     }
   },
   "debrief_known_vs_untested": {
@@ -676,7 +611,7 @@
     ]
   },
   "socratic_hints": [
-    "Review Owen Gallagher's chief complaint and vital signs first.",
+    "Review Olivia Gallagher's chief complaint and vital signs first.",
     "Compare your focused exam findings against the top differential diagnoses.",
     "Confirm which red-flag conditions you have ruled out before finalizing your plan."
   ]

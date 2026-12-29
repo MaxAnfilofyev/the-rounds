@@ -16,13 +16,13 @@ function maskApiKey(key) {
 }
 
 const PATIENT_REFERENCE_PHOTOS = {
-  pcp_001_otitis: '/media/pcp-001-bedside-patient.jpg',
-  pcp_002_strep: '/media/pcp-002-bedside-patient.jpg',
-  pcp_003_asthma: '/media/pcp-003-bedside-patient.jpg',
-  pcp_004_cellulitis: '/media/pcp-004-bedside-patient.jpg',
+  pcp_001_otitis: '/media/pcp-005-bedside-patient.jpg',
+  pcp_002_strep: '/media/pcp-005-bedside-patient.jpg',
+  pcp_003_asthma: '/media/pcp-005-bedside-patient.jpg',
+  pcp_004_cellulitis: '/media/pcp-005-bedside-patient.jpg',
   pcp_005_uti: '/media/pcp-005-bedside-patient.jpg',
-  pcp_006_conjunctivitis: '/media/pcp-006-bedside-patient.jpg',
-  pcp_007_pneumonia: '/media/pcp-007-bedside-patient.jpg',
+  pcp_006_conjunctivitis: '/media/pcp-005-bedside-patient.jpg',
+  pcp_007_pneumonia: '/media/pcp-005-bedside-patient.jpg',
 };
 
 function bytesToBase64(bytes) {
@@ -62,13 +62,13 @@ function examPrompt(caseId, area, hasReference) {
       skin: 'forearm skin',
       abdomen: 'abdomen covered by a plain t-shirt',
       throat:
-        'open mouth showing the tonsils and uvula during a pediatric throat exam with a tongue depressor and penlight',
-      neck: 'front and side of the neck below the jawline during a pediatric exam',
+        'open mouth showing the tonsils and uvula during an adult throat exam with a tongue depressor and penlight',
+      neck: 'front and side of the neck below the jawline during an adult exam',
     }[area] ?? area;
   const grounding = hasReference
     ? 'Use the attached reference photograph of this exact patient to maintain strict visual consistency: match the same person’s skin tone, facial features, hair, age, and clothing/exam room lighting so it clearly looks like the same patient. '
     : '';
-  return `${grounding}Create a realistic clinical photograph of the ${part} of this fictional ${catalog.patients[caseId]} in a softly lit pediatric exam room. Close-up medical photography focused on this anatomical area only. Natural skin texture, realistic lighting, shallow depth of field, no captions, no text, no labels, no arrows, no graphic overlays. Depict only this clinical finding: ${finding}`;
+  return `${grounding}Create a realistic clinical photograph of the ${part} of this fictional ${catalog.patients[caseId]} in a softly lit adult exam room. Close-up medical photography focused on this anatomical area only. Natural skin texture, realistic lighting, shallow depth of field, no captions, no text, no labels, no arrows, no graphic overlays. Depict only this clinical finding: ${finding}`;
 }
 
 async function verifyFirebaseUser(request) {
@@ -588,7 +588,8 @@ export default {
       const { caseId, area } = body ?? {};
       if (!examPrompt(caseId, area, false)) return new Response('Invalid case or area', { status: 400 });
 
-      const kvKey = `exam-v3:${caseId}:${area}`;
+      const fingerprint=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(examPrompt(caseId,area,false)));
+      const kvKey = 'exam-v5:'+caseId+':'+area+':'+Array.from(new Uint8Array(fingerprint),n=>n.toString(16).padStart(2,'0')).join('');
 
       // 1. Always check persistent KV storage first — never regenerate if already saved
       if (env.EXAM_IMAGES) {

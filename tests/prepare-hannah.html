@@ -1,0 +1,59 @@
+<script type="module">
+  import * as T from 'three';
+  import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+  import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+  import { MeshoptSimplifier as M } from 'meshoptimizer';
+  await M.ready;
+  const { scene } = await new GLTFLoader().loadAsync('/adult.local/Untitled-game.glb');
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const g = o.geometry,
+      m = o.material;
+    let idx = new Uint32Array(g.index.array);
+    if (!['Fitted cards', 'Cornea and iris'].includes(m.name)) {
+      const pos = g.attributes.position,
+        arr = new Float32Array(pos.count * 3);
+      for (let i = 0; i < pos.count; i++)
+        new T.Vector3().fromBufferAttribute(pos, i).toArray(arr, i * 3);
+      idx = M.simplify(
+        idx,
+        arr,
+        3,
+        Math.floor((idx.length * (m.name === 'Character surface' ? 0.39 : 0.18)) / 3) * 3,
+        0.002,
+      )[0];
+    }
+    const ids = Array.from(new Set(idx)),
+      rev = new Map(ids.map((x, i) => [x, i]));
+    g.setIndex(Array.from(idx, (x) => rev.get(x)));
+    function compact(att, name) {
+      const a =
+        name === 'skinIndex'
+          ? new Uint16Array(ids.length * 4)
+          : new Float32Array(ids.length * att.itemSize);
+      ids.forEach((x, i) => {
+        for (let j = 0; j < att.itemSize; j++) a[i * att.itemSize + j] = att.getComponent(x, j);
+      });
+      return new T.BufferAttribute(a, att.itemSize);
+    }
+    for (const [name, att] of Object.entries(g.attributes)) g.setAttribute(name, compact(att, name));
+    const keys =
+      m.name === 'Enamel and gums'
+        ? []
+        : Object.keys(o.morphTargetDictionary || {}).filter((k) =>
+            /^(eyeBlink|jawOpen|mouthSmile|mouthFunnel|browDown)/.test(k),
+          );
+    const list = keys.map((k) => compact(g.morphAttributes.position[o.morphTargetDictionary[k]]));
+    g.morphAttributes = list.length ? { position: list } : {};
+    o.morphTargetDictionary = Object.fromEntries(keys.map((k, i) => [k, i]));
+    o.morphTargetInfluences = keys.map(() => 0);
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
+    console.log(m.name, ids.length, o.isSkinnedMesh);
+  });
+  const buf = await new GLTFExporter().parseAsync(scene, { binary: true, maxTextureSize: 768 });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([buf]));
+  a.download = 'rig.glb';
+  a.click();
+</script>

@@ -260,7 +260,7 @@ export function evaluateCaseDirector(
   if (hasCleanWin && deepDiveOrHigher < 2) {
     return {
       priority: 'deepen_science',
-      headline: 'Optional Zoom Deeper: Why Did Leo’s Ear Thump at 2 a.m.?',
+      headline: 'Optional Zoom Deeper: Why Did Leah’s Ear Thump at 2 a.m.?',
       rationale:
         'You solved Room 2 cleanly! Before stepping up to Urgent Care, you can peek under the hood with two 60-second interactive models (fluid pressure physics + antibiotic biology).',
       oneNewDimension: 'Fluid pressure physics + antibiotic biology (no time pressure)',
@@ -310,7 +310,7 @@ export function evaluateCaseDirector(
     priority: 'advance_spiral',
     headline: 'Start in Room 2: Observe, Listen & Compare Both Ears',
     rationale:
-      'Begin in the Primary Care Clinic with full attending support. Gather Leo’s story from Mom and Leo, measure blank vitals, and contrast his healthy left eardrum with his sore right eardrum.',
+      'Begin in the Primary Care Clinic with full attending support. Gather Leah’s story from Mom and Leah, measure blank vitals, and contrast her healthy left eardrum with her sore right eardrum.',
     oneNewDimension: 'Hands-on bedside tools & Living Case Notes',
     suggestedActionLabel: 'Continue Room 2',
     suggestedActionType: 'resume_refresher',

@@ -80,17 +80,11 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
   const ruledOut = soapDraft.differentials.filter((d) => d.status === 'ruled_out');
   const diagnosisMatched = matchesCaseDiagnosis(caseFile.case_id, leading?.condition);
 
-  const performedIds = new Set(findings.map((f) => f.toolId));
+
   const selectedRx = caseFile.rx_options.filter((r) =>
     soapDraft.selectedRxIds.includes(r.id),
   );
   const choseInappropriateRx = selectedRx.some((r) => !r.appropriate);
-  const caseContextSummary = `${caseFile.title}: ${caseFile.patient.age}-year-old${
-    caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''
-  }, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${
-    caseFile.soap_ground_truth.diagnosis
-  }. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`;
-
   return (
     <ModalDialog
       open={open}
@@ -149,11 +143,10 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
           }`}
           aria-label="Persistent science tutor conversation"
         >
-          <SocraticScienceTutor
+          <SocraticScienceTutor key={caseFile.case_id} caseFile={caseFile}
             terms={caseFile.glossary_terms}
             scaffolding={scaffolding}
             focusConceptId={focusScienceConceptId}
-            caseContext={caseContextSummary}
             onSelectTerm={onSelectTerm}
             onRecordScienceConcepts={(conceptIds, depth) =>
               onExploreConcepts(conceptIds, depth)
@@ -219,7 +212,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         {choseInappropriateRx && (
           <p style={{ margin: '0.45rem 0 0', fontSize: '0.85rem', color: 'var(--ochre)', fontWeight: 600 }}>
             <GlossaryText
-              text="Plan note: Topical antibiotic drops or emergent ENT transfer are not indicated for uncomplicated AOM with an intact tympanic membrane."
+              text={caseFile.delivery?.planFeedback ?? 'Review the selected treatment against the case plan.'}
               terms={caseFile.glossary_terms}
               onSelectTerm={onSelectTerm}
             />
@@ -352,10 +345,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             </>
           ) : (
             <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem' }}>
-              You gathered both the bilateral ear exam and Leo&apos;s temperature on a blank fresh-intake chart.{' '}
-              {!performedIds.has('vitals_bp')
-                ? 'One gentle reminder: measuring weight & BP before prescribing confirms safe pediatric dosing.'
-                : 'Your bedside workup had zero unverified red flags.'}
+              You recorded {findings.length} findings. Compare the evidence with your proposed plan.
             </p>
           )}
         </section>

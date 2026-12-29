@@ -174,3 +174,168 @@
   font-size: 12px;
   text-align: center;
 }
+.exam-guide {
+  background: #103830ee;
+  color: white;
+  text-align: center;
+  margin: 0 auto 8px;
+  padding: 9px 13px;
+  border-radius: 18px;
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 95vw;
+  box-shadow: 0 4px 18px #15372a25;
+}
+.exam-sites {
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 7px;
+}
+.clinic .exam-sites button {
+  background: #d6f6e7;
+  color: #123d37;
+  padding: 4px 11px;
+  font-size: 12px;
+  min-height: 36px;
+}
+.clinic .exam-sites button:last-child {
+  background: #376458;
+  color: white;
+}
+.clinic-menu button[aria-pressed='true'] {
+  background: #d6f6e7;
+}
+@media (max-width: 550px) {
+  .clinic .clinic-head button {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .clinic-controls:has(.exam-guide) {
+    width: 96vw;
+  }
+  .clinic .exam-sites button {
+    padding: 3px 7px;
+  }
+}
+.clinic-head {
+  z-index: 1;
+}
+.chen-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #21865c;
+}
+.room-popover {
+  pointer-events: auto;
+  position: absolute;
+  top: 50px;
+  background: #fffdf5;
+  padding: 12px;
+  border-radius: 18px;
+  box-shadow: 0 6px 24px #1234;
+}
+.room-popover button {
+  box-shadow: none;
+  width: 100%;
+}
+.tablet-heading {
+  grid-column: 1/-1;
+  padding: 8px;
+  text-align: center;
+}
+.clinic-controls {
+  width: min(96vw, 450px);
+}
+.clinic-controls nav button {
+  padding: 6px 0;
+  min-width: 0;
+}
+.clinic-controls nav button[aria-expanded='true'],
+.clinic-controls nav button:hover {
+  background: #d6f6e7;
+  color: #123d37;
+}
+.clinic-menu,
+.exam-guide {
+  max-height: min(55dvh, calc(100dvh - 160px));
+  overflow: auto;
+}
+@media (max-width: 380px) {
+  .clinic-controls nav button {
+    font-size: 11px;
+  }
+}
+.region-actions {
+  position: fixed;
+  z-index: 3;
+  width: min(192px, 92vw);
+  max-height: min(352px, 65dvh);
+  overflow: auto;
+  background: #fffdf7;
+  border-radius: 18px;
+  padding: 6px;
+  box-shadow: 0 8px 34px #0c282744;
+  transform: translate(
+    clamp(calc(10px - var(--rx)), 16px, calc(100vw - var(--rx) - 214px)),
+    clamp(calc(8px - var(--ry)), -40%, calc(100dvh - var(--ry) - min(370px, 70dvh)))
+  );
+}
+.region-actions header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 12px;
+  color: #326052;
+}
+.clinic .region-actions button {
+  background: transparent;
+  box-shadow: none;
+  justify-content: start;
+  border-radius: 12px;
+  min-height: 40px;
+}
+.clinic .region-actions > button {
+  width: 100%;
+  font-size: 13px;
+}
+.clinic .region-actions button:hover {
+  background: #deeee7;
+}
+.cart-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  padding: 6px;
+  background: #13372ff2;
+  border-radius: 20px;
+  margin-bottom: 6px;
+}
+.clinic .cart-picks button {
+  font-size: 12px;
+  min-height: 36px;
+  padding: 4px 10px;
+}
+.instrument-reading {
+  display: inline-block;
+  color: #acffd3;
+  background: #071d21;
+  font: 600 16px monospace;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+@media (max-height: 500px) {
+  .clinic-controls:has(.cart-picks) {
+    left: auto;
+    right: 8px;
+    transform: none;
+    width: 38vw;
+  }
+  .cart-picks {
+    max-height: 50dvh;
+    overflow: auto;
+  }
+}

@@ -72,12 +72,12 @@ export interface ActiveDelegationJob {
  * as guided clinical support for learning what belongs in Living Case Notes.
  */
 const GUIDED_HIGHLIGHT_PHRASES = [
-  'waking up crying at 2 a.m. holding his ear',
+  'waking up crying at 2 a.m. holding her ear',
   'like water got stuck inside',
   'thumps when I lie down',
-  "children's ibuprofen around 5:00 a.m.",
+  "ibuprofen around 5:00 a.m.",
   'about four hours ago',
-  "didn't put any drops in his ear",
+  "didn't put any drops in her ear",
   'Just my right ear',
   'Pushing the outside part is okay',
   'especially when I lie flat',
@@ -91,7 +91,7 @@ const GUIDED_HIGHLIGHT_PHRASES = [
   'did not specify laterality',
   'Triage thermometer battery failed mid-intake',
   'No home meds documented',
-  'high-dose amoxicillin 80–90 mg/kg/day',
+  'oral amoxicillin',
   'shared-decision watchful waiting',
 ];
 
@@ -99,15 +99,15 @@ export const CASE_CAST: CastMember[] = [
   {
     id: 'patient_leo',
     group: 'patient_family',
-    shortName: 'Leo (7)',
+    shortName: 'Leah (22)',
     roleLine: 'Patient · In Room',
     availability: 'in_person',
     statusLine: 'Live',
     canDelegate: false,
     minStage: 1,
-    threadTitle: 'Patient · Leo Alvarez (Age 7)',
+    threadTitle: 'Patient · Leah Alvarez (Age 22)',
     quickPrompts: [
-      { label: 'Which ear hurts?', question: 'Which ear is bothering you, Leo, and does the outside hurt if you touch it?' },
+      { label: 'Which ear hurts?', question: 'Which ear is bothering you, Leah, and does the outside hurt if you touch it?' },
       { label: 'Any swimming or leaking?', question: 'Have you been swimming lately, or noticed any fluid leaking out of your ear?' },
       { label: 'Cold or sore throat?', question: 'Have you had a cold, cough, or sore throat recently?' },
     ],
@@ -124,8 +124,8 @@ export const CASE_CAST: CastMember[] = [
     threadTitle: 'Caregiver · Elena Alvarez (Mom)',
     quickPrompts: [
       { label: 'Exact timeline?', question: 'When did the cold start, and when did the ear pain begin?' },
-      { label: 'Any home medicine?', question: 'Did you give him any fever medicine, pain relievers, or ear drops at home?' },
-      { label: 'Drug allergies?', question: 'Does Leo have any medication allergies or a history of ear infections?' },
+      { label: 'Any home medicine?', question: 'Did Leah take any fever medicine, pain relievers, or ear drops at home?' },
+      { label: 'Drug allergies?', question: 'Does Leah have any medication allergies or a history of ear infections?' },
     ],
   },
   {
@@ -166,7 +166,7 @@ export const CASE_CAST: CastMember[] = [
     minStage: 2,
     threadTitle: 'Medical Assistant · Jordan',
     quickPrompts: [
-      { label: 'Room intake check?', question: 'Did you notice anything else when rooming Leo?' },
+      { label: 'Room intake check?', question: 'Did you notice anything else when rooming Leah?' },
     ],
     delegateTasks: [
       { id: 'del_vitals', skillId: 'vitals_bp', label: 'Measure Vital Signs & Weight', durationMin: 2 },
@@ -196,11 +196,11 @@ export const CASE_CAST: CastMember[] = [
     minStage: 1,
     threadTitle: 'Pharmacist · Samir Patel, PharmD',
     quickPrompts: [
-      { label: 'Amoxicillin dose (24 kg)', question: 'For a 7yo (24 kg, NKDA) with ear infection, what is first-line amoxicillin dosing?' },
-      { label: 'Watch & wait rules?', question: 'When is watchful waiting appropriate for a 7-year-old with one-sided ear pain?' },
+      { label: 'Amoxicillin dose (59 kg)', question: 'For a 22yo (59 kg, NKDA) with ear infection, what is first-line amoxicillin dosing?' },
+      { label: 'Watch & wait rules?', question: 'When is watchful waiting appropriate for a 22-year-old with one-sided ear pain?' },
     ],
     delegateTasks: [
-      { id: 'del_rx_check', skillId: 'soap_plan_safety', label: 'Verify 24 kg Dose & Allergy Safety', durationMin: 2 },
+      { id: 'del_rx_check', skillId: 'soap_plan_safety', label: 'Verify dose and allergy safety', durationMin: 2 },
     ],
   },
   {
@@ -214,7 +214,7 @@ export const CASE_CAST: CastMember[] = [
     minStage: 3,
     threadTitle: 'ER / ICU Nurse · Priya',
     quickPrompts: [
-      { label: 'Vital trend shifts?', question: 'How do Leo’s vital trends compare to his 5 a.m. fever spike?' },
+      { label: 'Vital trend shifts?', question: 'How do Leah’s vital trends compare to her 5 a.m. fever spike?' },
     ],
     delegateTasks: [
       { id: 'del_parallel_vitals', skillId: 'vitals_bp', label: 'Run Parallel Vital Signs + Trend', durationMin: 1 },
@@ -356,7 +356,16 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   const threadScrollRef = useRef<HTMLDivElement>(null);
   const dictation = useSpeechDictation();
 
-  const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage).map((member) => {
+  const visibleCast = CASE_CAST.filter((c) => c.minStage <= uiStage && !((caseFile.delivery?.companion===false||caseFile.case_id === 'pcp_005_uti') && c.id === 'mom_elena')).map((member) => {
+    const contactForRole=caseFile.contacts.find(c=>c.id===member.id);
+    if(caseFile.delivery && contactForRole && ['pharm_samir','rn_chloe'].includes(member.id)){
+      return {...member,shortName:contactForRole.name,threadTitle:contactForRole.role+' · '+contactForRole.name,quickPrompts:contactForRole.suggested_prompts??[]};
+    }
+    const staff=caseFile.delivery?.staff[member.id];
+    if(staff)return {...member,quickPrompts:staff.prompts};
+    if(caseFile.case_id!=='pcp_001_otitis' && ['ma_jordan','icu_priya','attending_chen'].includes(member.id)){
+      return {...member,quickPrompts:member.id==='attending_chen'?[{label:'Next step',question:'What evidence should I collect next?'},{label:'Review my plan',question:'What should I check before deciding on treatment?'}]:[{label:'Review observations',question:'What have you observed so far?'}]};
+    }
     if (member.id === 'patient_leo' || member.id === 'mom_elena') {
       const contact = caseFile.contacts.find((c) => c.id === member.id);
       if (contact) {
@@ -373,7 +382,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
             contact.suggested_prompts?.map((sp) => ({
               label: sp.label,
               question: sp.question,
-            })) ?? member.quickPrompts,
+            })) ?? [],
         };
       }
     }
@@ -889,7 +898,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               className="btn btn--sm btn--primary"
               onClick={() => onSecondOpinionAction('back')}
             >
-              {caseFile.case_id === 'pcp_002_strep' ? 'Review missing check' : 'Check Ear / Temp First'}
+              Review missing check
             </button>
             <button
               type="button"
@@ -905,15 +914,10 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
       {/* Main Message Thread, Docked Science Tutor (Dr. Noor), or Off-Shift Read-Only Note */}
       {activeMember.id === 'science_noor' ? (
         <div className="science-tutor-docked">
-          <SocraticScienceTutor
+          <SocraticScienceTutor key={caseFile.case_id} caseFile={caseFile}
             terms={caseFile.glossary_terms}
             scaffolding={scaffolding}
             focusConceptId={focusScienceConceptId}
-            caseContext={`${caseFile.title}: ${caseFile.patient.age}-year-old${
-              caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''
-            }, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${
-              caseFile.soap_ground_truth.diagnosis
-            }. Temp: ${caseFile.patient.vitals.Temp ?? 'n/a'}.`}
             onSelectTerm={onSelectTerm}
             onRecordScienceConcepts={(conceptIds, depth) =>
               onExploreConcepts?.(conceptIds, depth)
@@ -928,7 +932,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               onMouseUp={() =>
                 handleTextSelectionInSource(
                   'rn_chloe_note',
-                  'Triage note: thermometer battery failed (intake vitals blank); laterality & home meds unrecorded.',
+                  triageContact?.static_note ?? 'Triage note',
                 )
               }
               onClick={(e) => {
@@ -937,7 +941,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 openCaptureFromText(
                   'rn_chloe_note',
                   triageContact?.static_note ?? '',
-                  'Triage note: thermometer battery failed (intake vitals blank); laterality & home meds unrecorded.',
+                  triageContact?.static_note ?? 'Triage note',
                   false,
                 );
               }}
@@ -1155,6 +1159,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                   if (dictation.isListening) {
                     dictation.stop();
                   } else {
+                    if (caseFile.case_id === 'pcp_005_uti') window.dispatchEvent(new Event('rounds:listen'));
                     dictation.start(draft, (nextText) => setDraft(nextText));
                   }
                 }}

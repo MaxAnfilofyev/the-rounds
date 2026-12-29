@@ -1,3 +1,5 @@
+import {scienceFor,tutorContext} from '../lib/caseScience';
+import type {CaseFile} from '../types/rounds';
 import React, { useEffect, useRef, useState } from 'react';
 import { Atom, FlaskConical, Layers, Microscope, Send, Sparkles } from 'lucide-react';
 import type {
@@ -29,7 +31,7 @@ interface SocraticScienceTutorProps {
   terms: GlossaryTerm[];
   scaffolding: ScaffoldingProfile;
   focusConceptId?: string | null;
-  caseContext?: string;
+  caseFile: CaseFile;
   onSelectTerm: (term: GlossaryTerm) => void;
   onRecordScienceConcepts: (conceptIds: string[], depth: ConceptDepth) => void;
 }
@@ -45,21 +47,20 @@ const DOMAIN_FILTERS: { id: 'all' | ConceptDomain; label: string; icon: React.Re
 export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   terms,
   scaffolding,
-  focusConceptId,
-  caseContext,
+  focusConceptId: requestedFocus,
+  caseFile,
   onSelectTerm,
   onRecordScienceConcepts,
 }) => {
+  const lesson=scienceFor(caseFile);
+  const caseContext=tutorContext(caseFile);
+  const focusConceptId=lesson?null:requestedFocus;
   const buildInitialScienceMessage = (): ScienceTutorMessage => {
-    if (!focusConceptId && caseContext && !/otitis|ear pain/i.test(caseContext)) {
-      return {
-        id: 'sci-welcome-case',
-        sender: 'tutor',
-        domain: 'biology',
-        text: `Welcome to the Science Bench! Let’s explore the underlying physiology behind this case. Ask me how the anatomy, inflammation, or treatment mechanism works—I’ll guide you Socratically without spoiling your diagnosis.`,
-        followUpQuestion: 'What part of this patient’s symptoms or exam findings are you most curious about scientifically?',
-      };
-    }
+    if(lesson) return {
+      id:'welcome-'+caseFile.case_id,sender:'tutor',domain:lesson.prompts[0].domain,
+      text: 'Let’s explore what '+caseFile.patient.name.split(' ')[0]+' is experiencing.',
+      followUpQuestion:lesson.prompts[0].question
+    };
     return buildConceptStarterMessage(focusConceptId ?? undefined);
   };
 
@@ -107,7 +108,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         text: m.followUpQuestion ? `${m.text}\n${m.followUpQuestion}` : m.text,
       }));
     const playerTurnCount = messages.filter((m) => m.sender === 'player').length + 1;
-    const localMeta = generateScienceTutorReply(trimmed, playerTurnCount);
+    const localMeta = lesson?.reply(trimmed, playerTurnCount) ?? generateScienceTutorReply(trimmed, playerTurnCount);
 
     setMessages((prev) => [
       ...prev,
@@ -164,7 +165,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
                 : nextDepth === 'Mechanism'
                   ? 'applied'
                   : 'intuition';
-            onRecordScienceConcepts(localMeta.conceptIds, recordedDepth);
+            if(localMeta.conceptIds.length) onRecordScienceConcepts(localMeta.conceptIds, recordedDepth);
           }
         } catch {
           // Fall through to local offline mentor below
@@ -184,7 +185,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
           },
         ]);
         setLatestDepthBadge(localMeta.depthBadge);
-        onRecordScienceConcepts(localMeta.conceptIds, localMeta.recommendedDepth);
+        if(localMeta.conceptIds.length) onRecordScienceConcepts(localMeta.conceptIds, localMeta.recommendedDepth);
       }
     } finally {
       setIsThinking(false);
@@ -199,7 +200,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
         ? 2
         : 4;
 
-  const basePrompts = dynamicSuggestions ?? CASE_1_SCIENCE_PROMPTS;
+  const basePrompts = dynamicSuggestions ?? lesson?.prompts ?? CASE_1_SCIENCE_PROMPTS;
   const domainFiltered = basePrompts.filter(
     (p) => activeDomain === 'all' || p.domain === activeDomain,
   );
@@ -208,7 +209,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   ).slice(0, promptCap);
 
   return (
-    <div className="science-tutor-shell" aria-label="Socratic Science Tutor conversation">
+    <div className="science-tutor-shell" aria-label="Conversation with Dr. Noor">
       {/* Dialogue Thread */}
       <div className="science-tutor-thread" ref={logRef} aria-live="polite">
         {messages.map((msg) => (

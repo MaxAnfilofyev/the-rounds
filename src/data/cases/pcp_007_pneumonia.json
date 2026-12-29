@@ -1,7 +1,7 @@
 {
   "case_id": "pcp_007_pneumonia",
   "title": "Case #7 · Persistent Cough & Fever",
-  "subtitle": "Room 8 · 62-year-old man with 5 days of productive cough, chills, and fatigue",
+  "subtitle": "Room 8 · 27-year-old woman with 5 days of productive cough, chills, and fatigue",
   "stage": 1,
   "specialty": "Adult Primary Care",
   "assistant_tier": "none_solo",
@@ -12,10 +12,10 @@
     "test_cost_cap": null
   },
   "patient": {
-    "name": "Arthur Okafor",
-    "age": 62,
-    "pronouns": "he/him",
-    "sex_gender": "Male (he/him)",
+    "name": "Amara Okafor",
+    "age": 27,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
     "race_ethnicity": null,
     "status": "responsive",
     "chief_complaint": "I have had a deep rattling cough and fever for five days, and I get winded walking up stairs.",
@@ -44,17 +44,18 @@
       "bp": "132/80 mmHg",
       "rr": "22 /min",
       "spo2": "95% RA",
-      "weight": "84.0 kg"
-    }
+      "weight": "61.0 kg"
+    },
+    "voice_rate": 0.96
   },
   "contacts": [
     {
       "id": "patient_leo",
-      "name": "Arthur Okafor",
-      "role": "Patient (Age 62)",
+      "name": "Amara Okafor",
+      "role": "Patient (Age 27)",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "62-year-old Black man named Arthur Okafor with outpatient community-acquired pneumonia (RLL). Thoughtful, slightly fatigued.",
+      "persona_prompt": "27-year-old Black woman named Amara Okafor with outpatient community-acquired pneumonia (RLL). Thoughtful, slightly fatigued.",
       "static_note": null,
       "greeting": "I have had a deep rattling cough with yellow phlegm and fever for five days, and I got winded walking up the stairs.",
       "fallback_reply": "It aches a bit on my lower right side when I take a deep breath or cough hard.",
@@ -64,7 +65,7 @@
         "Productive cough with yellow-green sputum for 5 days",
         "Fever and chills peaking in the evenings",
         "Right lower pleuritic chest ache with deep breaths",
-        "No leg swelling, no orthopnea; quit smoking 12 years ago"
+        "No leg swelling, no orthopnea; quit smoking two years ago"
       ],
       "does_not_know": [
         "Chest X-ray results"
@@ -80,13 +81,13 @@
         "completeness": "partial",
         "accuracy": "accurate",
         "distortions": [
-          "Mentions her classroom strep exposure only when asked about sick contacts"
+          "Gives details about symptom onset when asked"
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond in natural pre-teen plain language. Gently ask what big medical words mean if dropped unexplained.",
-        "stage_2": "Stay clear and realistic as an 11-year-old.",
-        "stage_3": "Keep language authentic to an 11-year-old feeling under the weather."
+        "stage_1": "Respond in natural adult plain language. Gently ask what big medical words mean if dropped unexplained.",
+        "stage_2": "Stay clear and realistic as a young adult.",
+        "stage_3": "Keep language authentic to a young adult feeling under the weather."
       },
       "suggested_prompts": [
         {
@@ -124,13 +125,13 @@
     {
       "id": "mom_elena",
       "name": "Nadia Okafor",
-      "role": "Daughter",
+      "role": "Sister",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "Nadia Okafor, Arthur’s daughter. Attentive to his medical history.",
+      "persona_prompt": "Nadia Okafor, Amara’s sister. Attentive to her medical history. She invited you to join the visit. Let her answer first and add details with her permission.",
       "static_note": null,
-      "greeting": "He usually never complains, so when he had to stop halfway up the stairs to catch his breath I insisted we come in.",
-      "fallback_reply": "He is alert and drinking fluids, just much more wiped out than with a normal cold.",
+      "greeting": "She usually never complains, so when she had to stop halfway up the stairs to catch her breath I insisted we come in.",
+      "fallback_reply": "She is alert and drinking fluids, just much more wiped out than with a normal cold.",
       "language_register": "lay",
       "responsiveness": "responsive",
       "speaks_for": "patient_leo",
@@ -147,7 +148,7 @@
         "Help decide on comfort care and complete the antibiotic course if indicated"
       ],
       "cannot_do": [
-        "Confirm objective vitals, tonsillar appearance, or swab result"
+        "Confirm exam findings or test results"
       ],
       "reliability": {
         "completeness": "partial",
@@ -157,14 +158,14 @@
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond in warm everyday parent language; appreciate clear plain-English explanations.",
+        "stage_1": "Respond in warm everyday language; appreciate clear plain-English explanations.",
         "stage_2": "Ask politely for clarification if heavy jargon is used unexplained.",
-        "stage_3": "Realistic parent focused on knowing why a swab or antibiotic is needed."
+        "stage_3": "Supportive relative who wants to understand the plan."
       },
       "suggested_prompts": [
         {
           "id": "nadia_history",
-          "question": "What medical conditions or allergies does he have, and has he had any confusion?",
+          "question": "What medical conditions or allergies does she have, and has she had any confusion?",
           "keywords": [
             "history",
             "allerg",
@@ -172,7 +173,7 @@
             "med",
             "hypertension"
           ],
-          "response": "Just mild high blood pressure on lisinopril. No drug allergies, and his thinking is completely sharp—just tired.",
+          "response": "Just mild high blood pressure on lisinopril. No drug allergies, and her thinking is completely sharp—just tired.",
           "clue_tag": "Alert/oriented (no confusion), mild HTN, no drug allergies"
         }
       ],
@@ -184,24 +185,24 @@
       "role": "Clinic Pharmacist",
       "availability": "text_page",
       "availability_label": "Text / Page · Async (2 min)",
-      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about Group A Strep dosing and Centor/swab confirmation.",
+      "persona_prompt": "Clinic pharmacist. Review medications for Amara Okafor using the adult case history and current findings.",
       "static_note": null,
       "page_cost_minutes": 2,
       "greeting": "Clinic Pharmacy here. Send me the patient’s age, weight, working diagnosis, and any allergies when you’d like a dosing or regimen consult.",
-      "fallback_reply": "I can help with first-line options and weight-based dosing once you share your working diagnosis and patient weight/allergies.",
+      "fallback_reply": "What treatment are you considering? Please include current medicines and allergies.",
       "language_register": "clinical",
       "responsiveness": "responsive",
       "knows": [
-        "Arthur Okafor (62y) presenting with: I have had a deep rattling cough and fever for five days, and I get winded walking up stairs."
+        "Amara Okafor (27y) presenting with: I have had a deep rattling cough and fever for five days, and I get winded walking up stairs."
       ],
       "does_not_know": [
         "Final clinician diagnosis until exam is completed"
       ],
       "can_do": [
-        "Verify weight-based dosing for 36 kg and allergy safety"
+        "Review adult prescribing and allergy safety"
       ],
       "cannot_do": [
-        "Swab the throat or inspect tonsils"
+        "Examine the patient"
       ],
       "reliability": {
         "completeness": "full",
@@ -209,13 +210,11 @@
       },
       "terminology_expectation": {
         "stage_1": "Accept plain English warmly and echo clinical shorthand once in context.",
-        "stage_2": "Confirm weight, NKDA, and swab result before committing to dosing.",
+        "stage_2": "Confirm allergies and relevant findings before discussing treatment.",
         "stage_3": "Expect concise SBAR paging."
       },
       "disclosure_by_stage": {
-        "stage_1": "Offer clear dosing guidance right away.",
-        "stage_2": "Ask for missing safety anchors first.",
-        "stage_3": "Flag missing swab confirmation before dosing."
+        "stage_1": "Ask for the proposed treatment."
       },
       "suggested_prompts": [
         {
@@ -252,7 +251,7 @@
         ]
       },
       "knows": [
-        "Arthur Okafor (62y) presenting with: I have had a deep rattling cough and fever for five days, and I get winded walking up stairs."
+        "Amara Okafor (27y) presenting with: I have had a deep rattling cough and fever for five days, and I get winded walking up stairs."
       ],
       "does_not_know": [
         "Final clinician diagnosis until exam is completed"
@@ -263,13 +262,13 @@
       "cannot_do": [
         "Reply live (off shift)"
       ],
-      "static_note": "62y man with 5 days of productive cough, fever (38.7 °C), and exertional dyspnea. Alert, BP 132/80, SpO2 95% RA. Ready for lung auscultation.",
-      "greeting": "62y man with 5 days of productive cough, fever (38.7 °C), and exertional dyspnea. Alert, BP 132/80, SpO2 95% RA. Ready for lung auscultation."
+      "static_note": "27y woman with 5 days of productive cough, fever (38.7 °C), and exertional dyspnea. Alert, BP 132/80, SpO2 95% RA. Ready for lung auscultation.",
+      "greeting": "27y woman with 5 days of productive cough, fever (38.7 °C), and exertional dyspnea. Alert, BP 132/80, SpO2 95% RA. Ready for lung auscultation."
     }
   ],
   "sensory_media": {
-    "patient_visual": "/media/pcp-007-bedside-patient.jpg",
-    "patient_visual_alt": "62-year-old Black man sitting on an outpatient clinic exam table wearing a flannel shirt, looking fatigued with a tissue in hand.",
+    "patient_visual": "/media/pcp-005-bedside-patient.jpg",
+    "patient_visual_alt": "Amara Okafor, age 27, at the clinic.",
     "bedside_cues": [
       {
         "id": "cue_fatigue",
@@ -297,14 +296,14 @@
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
         "patient_description": "Localized inspiratory crackles (rales) over the right lower posterior lung base; left lung field clear.",
-        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow."
+        "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
         "file": "synth:heart_108bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 102 bpm, no S3 gallop or murmurs.",
-        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+        "baseline_description": "Calm resting adult baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
       }
     }
   },
@@ -315,7 +314,6 @@
     "stethoscope"
   ],
   "catalog_available": [
-    "rapid_strep",
     "otoscope",
     "cbc_bmp",
     "chest_xray"
@@ -353,7 +351,7 @@
   "order_sets": [
     {
       "id": "os_pcp_intake",
-      "name": "Pediatric Intake Vitals Bundle",
+      "name": "Adult Intake Vitals Bundle",
       "includes": [
         "vitals_temp",
         "vitals_bp"
@@ -364,33 +362,24 @@
   "tool_mastery_gates": [
     {
       "tool_id": "inspection_general",
-      "label": "Throat, Tonsils & Neck Nodes",
+      "label": "Breathing effort",
       "category": "exam",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Inspect Arthur Okafor carefully and select a body area in the Focused Exam view to record your objective findings.",
-      "patient_specific_rationale": "Provides objective clinical data for Arthur Okafor (84.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Arthur Okafor?",
+      "placement_micro_step": "Inspect Amara Okafor carefully and select a body area in the Focused Exam view to record your objective findings.",
+      "patient_specific_rationale": "Provides objective clinical data for Amara Okafor (61 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Physical Examination finding important for evaluating Amara Okafor?",
       "required_terms": [
-        "exudate",
-        "lymphadenopathy"
+        "breathing",
+        "effort"
       ],
       "accepted_plain_keywords": [
-        "tonsil",
-        "white",
-        "patch",
-        "swollen",
-        "node",
-        "gland",
-        "neck",
-        "tender",
-        "throat",
-        "strep",
-        "exudate",
-        "lymph"
+        "breathing",
+        "effort",
+        "chest"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "Enlarged tonsils with white exudates; tender anterior cervical nodes; uvula midline",
-      "finding_detail": "Oropharynx erythematous with bilateral tonsillar hypertrophy and patchy white exudates; uvula midline (no peritonsillar abscess). Bilateral tender anterior cervical lymphadenopathy. No palatal petechiae or rash.",
+      "finding_summary": "Alert with no leg swelling.",
+      "finding_detail": "Alert and oriented ×3, mildly fatigued, no cyanosis, no peripheral leg edema.",
       "status": "abnormal",
       "raw_finding": "Alert and oriented ×3, mildly fatigued, no cyanosis, no peripheral leg edema.",
       "clinical_interpretation": "No signs of decompensated heart failure or severe sepsis.",
@@ -401,17 +390,17 @@
       "label": "Thermometer (Temperature)",
       "category": "vitals",
       "time_cost_minutes": 1,
-      "placement_micro_step": "Place the oral digital thermometer probe under Arthur Okafor’s tongue to measure body temperature.",
-      "patient_specific_rationale": "Provides objective clinical data for Arthur Okafor (84.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Arthur Okafor?",
+      "placement_micro_step": "Place the oral digital thermometer probe under Amara Okafor’s tongue to measure body temperature.",
+      "patient_specific_rationale": "Provides objective clinical data for Amara Okafor (61 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Oral Thermometer finding important for evaluating Amara Okafor?",
       "required_terms": [
         "pyrexia",
         "fever"
       ],
       "accepted_plain_keywords": [
         "fever",
-        "centor",
-        "strep",
+        "fever",
+        "temperature",
         "hot",
         "temp",
         "tylenol",
@@ -420,8 +409,8 @@
         "bacteria"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "38.8 °C (101.8 °F) — Febrile",
-      "finding_detail": "Oral temperature 38.8 °C (101.8 °F) despite 6:00 a.m. acetaminophen—adds +1 point to Centor/McIsaac criteria.",
+      "finding_summary": "High fever (101.7 °F).",
+      "finding_detail": "Oral temperature 38.7 °C (101.7 °F).",
       "status": "abnormal",
       "vital_keys": [
         "temp"
@@ -435,9 +424,9 @@
       "label": "BP Cuff, Pulse & Weight",
       "category": "vitals",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Measure Arthur Okafor’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
-      "patient_specific_rationale": "Provides objective clinical data for Arthur Okafor (84.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Arthur Okafor?",
+      "placement_micro_step": "Measure Amara Okafor’s blood pressure, heart rate, respiratory rate, oxygen saturation (SpO2), and weight.",
+      "patient_specific_rationale": "Provides objective clinical data for Amara Okafor (61 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Vital Signs & Scale finding important for evaluating Amara Okafor?",
       "required_terms": [
         "perfusion",
         "weight"
@@ -455,8 +444,8 @@
         "perfusion"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "BP 106/68 · HR 104 · RR 18 · SpO2 99% · 36.0 kg",
-      "finding_detail": "Stable hemodynamics with mild fever-related heart rate elevation (104 bpm). Confirmed weight 36.0 kg.",
+      "finding_summary": "Elevated heart rate and breathing rate; oxygen 95% and blood pressure stable.",
+      "finding_detail": "BP 132/80 mmHg, HR 102 bpm, RR 22/min, SpO2 95% on room air, Weight 61 kg.",
       "status": "normal",
       "vital_keys": [
         "bp",
@@ -465,7 +454,7 @@
         "spo2",
         "weight"
       ],
-      "raw_finding": "BP 132/80 mmHg, HR 102 bpm, RR 22/min, SpO2 95% on room air, Weight 84.0 kg.",
+      "raw_finding": "BP 132/80 mmHg, HR 102 bpm, RR 22/min, SpO2 95% on room air, Weight 61 kg.",
       "clinical_interpretation": "Mild tachycardia and tachypnea with preserved oxygenation (95%) and stable BP.",
       "plain_summary": "Elevated heart rate and breathing rate; oxygen 95% and blood pressure stable."
     },
@@ -474,9 +463,9 @@
       "label": "Stethoscope (Lungs & Heart)",
       "category": "sensory",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Listen to Arthur Okafor’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
-      "patient_specific_rationale": "Provides objective clinical data for Arthur Okafor (84.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Arthur Okafor?",
+      "placement_micro_step": "Listen to Amara Okafor’s lungs (anterior and posterior fields) and heart sounds with the stethoscope.",
+      "patient_specific_rationale": "Provides objective clinical data for Amara Okafor (61 kg) to guide diagnosis and safe treatment.",
+      "level_2_prompt": "Why is the Stethoscope finding important for evaluating Amara Okafor?",
       "required_terms": [
         "auscultation",
         "vesicular"
@@ -493,76 +482,22 @@
         "chest"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "Lungs clear bilaterally; regular S1/S2 at 104 bpm",
-      "finding_detail": "Clear vesicular breath sounds bilaterally with no wheezes or crackles. Regular cardiac rhythm at 104 bpm.",
+      "finding_summary": "Crackling sounds localized to the lower right lung.",
+      "finding_detail": "Localized inspiratory crackles over the right lower lung base posteriorly; left lung field clear. Regular tachycardia at 102 bpm, no S3 gallop.",
       "status": "normal",
       "raw_finding": "Localized inspiratory crackles over the right lower lung base posteriorly; left lung field clear. Regular tachycardia at 102 bpm, no S3 gallop.",
       "clinical_interpretation": "Focal alveolar consolidation in the right lower lobe classic for pneumonia.",
       "plain_summary": "Crackling sounds localized to the lower right lung."
-    },
-    {
-      "tool_id": "rapid_strep",
-      "label": "Rapid Strep Swab (NEW)",
-      "category": "labs",
-      "time_cost_minutes": 3,
-      "placement_micro_step": "Swab both tonsils and the posterior pharynx on Arthur Okafor if bacterial pharyngitis is suspected.",
-      "patient_specific_rationale": "Provides objective clinical data for Arthur Okafor (84.0 kg) to guide diagnosis and safe treatment.",
-      "level_2_prompt": "Why is the Rapid Strep Swab finding important for evaluating Arthur Okafor?",
-      "required_terms": [
-        "antigen",
-        "streptococcal"
-      ],
-      "accepted_plain_keywords": [
-        "confirm",
-        "viral",
-        "bacteria",
-        "strep",
-        "unnecessary",
-        "antibiotic",
-        "test",
-        "swab",
-        "positive",
-        "resistance"
-      ],
-      "mastery_threshold_cases": 2,
-      "finding_summary": "Rapid GAS Antigen: POSITIVE",
-      "finding_detail": "Point-of-care Group A Streptococcus antigen test is POSITIVE, confirming bacterial streptococcal pharyngitis. No throat culture backup needed for positive rapid result.",
-      "status": "abnormal"
     }
   ],
   "delegated_handoffs": [],
-  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Arthur Okafor’s primary complaint. (Deducts 1–2 simulated minutes.)",
+  "wild_goose_chase_defaults": "Examined area is normal and unrelated to Amara Okafor’s primary complaint. (Deducts 1–2 simulated minutes.)",
   "wild_goose_options": [],
   "glossary_terms": [
     {
-      "term": "pharyngitis",
-      "plain_english": "Inflammation of the back of the throat (pharynx), causing soreness and pain when swallowing.",
-      "roots": "pharynx (Greek: throat) + -itis (inflammation)"
-    },
-    {
-      "term": "odynophagia",
-      "plain_english": "Painful swallowing—often sharp or stinging when food or water passes inflamed tonsils.",
-      "roots": "odyne (Greek: pain) + phagein (Greek: to eat/swallow)"
-    },
-    {
-      "term": "exudate",
-      "plain_english": "White or yellow protein-rich patches oozing onto inflamed tonsils during infection.",
-      "roots": "ex- (Latin: out) + sudare (Latin: to ooze)"
-    },
-    {
-      "term": "lymphadenopathy",
-      "plain_english": "Swollen or tender lymph nodes (glands) reacting to nearby infection.",
-      "roots": "lympha (Latin: water/lymph) + aden (Greek: gland) + -pathy (condition)"
-    },
-    {
-      "term": "streptococcal",
-      "plain_english": "Caused by Streptococcus bacteria (Group A Strep is the classic bacterial cause of strep throat).",
-      "roots": "streptos (Greek: twisted chain) + kokkos (Greek: berry/sphere)"
-    },
-    {
-      "term": "antigen",
-      "plain_english": "A surface marker protein on a microbe that rapid tests detect directly in minutes.",
-      "roots": "anti- (against) + -gen (generating an immune response)"
+      "term": "Alveolar Consolidation in Pneumonia",
+      "plain_english": "Inflammatory fluid and immune cells fill air sacs (alveoli) in one lobe, producing focal crackles and impaired gas exchange.",
+      "roots": ""
     }
   ],
   "soap_ground_truth": {
@@ -604,7 +539,7 @@
     "optimal_next_test": "PA & Lateral Chest X-Ray",
     "optimal_next_test_options": [
       "PA & Lateral Chest X-Ray",
-      "Rapid Strep swab",
+      "Focused exam",
       "Knee X-Ray"
     ],
     "plan": [
@@ -614,9 +549,9 @@
     ]
   },
   "second_opinion_nudge": {
-    "trigger_if_missed_tool": "rapid_strep",
+    "trigger_if_missed_tool": "vitals_temp",
     "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Arthur Okafor’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Community-Acquired Pneumonia (Right Lower Lobe)."
+    "nudge_message": "Hold on—before finalizing Amara Okafor’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Community-Acquired Pneumonia (Right Lower Lobe)."
   },
   "svg_debrief": {
     "title": "Alveolar Consolidation in Pneumonia",
@@ -642,7 +577,7 @@
     }
   },
   "optional_deep_dive": {
-    "title": "Zoom Deeper · Behind Arthur Okafor’s Community-Acquired Pneumonia (Right Lower Lobe)",
+    "title": "Zoom Deeper · Behind Amara Okafor’s Community-Acquired Pneumonia (Right Lower Lobe)",
     "subtitle": "Explore how rapid antigen tests work and why completing 10 days of amoxicillin protects the heart valves.",
     "concept_ids": [
       "bacterial_vs_viral_cell",
@@ -652,15 +587,15 @@
     ],
     "physics_model": {
       "concept_id": "immune_pyrexia",
-      "title": "Immune Signal Lab · Fever & Centor Criteria",
-      "prompt": "Explore how bacterial toxins trigger inflammatory signals and raise the hypothalamic temperature set-point.",
-      "takeaway": "Fever plus absent cough shifts probability strongly enough to justify a Rapid Strep swab—without replacing the swab itself."
+      "title": "Normal Alveoli",
+      "prompt": "How does this compare with Lobar Pneumonia?",
+      "takeaway": "Air-filled thin-walled sacs · Rapid O2/CO2 diffusion · Clear vesicular breath sounds"
     },
     "bio_chem_model": {
       "concept_id": "bacterial_vs_viral_cell",
-      "title": "Bio & Chem Lab · Why Amoxicillin Targets Strep (Not Viruses)",
-      "prompt": "Compare Group A Streptococcus bacteria against respiratory viruses to see why antibiotics require a confirmed bacterial target.",
-      "takeaway": "Amoxicillin blocks peptidoglycan cell-wall cross-linking in Streptococcus pyogenes. Completing the 10-day course prevents delayed autoimmune rheumatic fever."
+      "title": "Lobar Pneumonia",
+      "prompt": "How does this compare with Normal Alveoli?",
+      "takeaway": "Fluid & neutrophils fill alveoli · Reduced local gas exchange · Focal inspiratory crackles"
     }
   },
   "debrief_known_vs_untested": {
@@ -677,7 +612,7 @@
     ]
   },
   "socratic_hints": [
-    "Review Arthur Okafor's chief complaint and vital signs first.",
+    "Review Amara Okafor's chief complaint and vital signs first.",
     "Compare your focused exam findings against the top differential diagnoses.",
     "Confirm which red-flag conditions you have ruled out before finalizing your plan."
   ]

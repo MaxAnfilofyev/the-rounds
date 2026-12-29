@@ -16,11 +16,11 @@ export function examInfo(caseId: string, area: string) {
 const images = new Map<string, Promise<string>>();
 export function loadExam(caseId: string, area: string) {
   const { description } = examInfo(caseId, area);
-  const key = '/exam-cache/v3/' + [caseId, area, description].map(encodeURIComponent).join('/');
+  const key = '/exam-cache/v4/' + [caseId, data.patients[caseId as keyof typeof data.patients], area, description].map(encodeURIComponent).join('/');
   const existing = images.get(key);
   if (existing) return existing;
   const task = (async () => {
-    const cache = await window.caches?.open('rounds-exams-v3').catch(() => undefined);
+    const cache = await window.caches?.open('rounds-exams-v4').catch(() => undefined);
     const saved = await cache?.match(key).catch(() => undefined);
     if (saved) return URL.createObjectURL(await saved.blob());
     await auth.authStateReady();

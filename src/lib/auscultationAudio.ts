@@ -7,6 +7,7 @@
 export type AuscultationPreset =
   | 'synth:vesicular_normal'
   | 'synth:vesicular_baseline'
+  | 'synth:heart_78bpm'
   | 'synth:heart_108bpm'
   | 'synth:heart_85bpm_baseline';
 
@@ -17,7 +18,9 @@ class AuscultationSynth {
 
   private ensureContext(): AudioContext | null {
     if (typeof window === 'undefined') return null;
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    const AudioCtx =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return null;
     if (!this.ctx) {
       this.ctx = new AudioCtx();
@@ -57,11 +60,30 @@ class AuscultationSynth {
 
     this.activePreset = preset;
 
-    if (preset === 'synth:vesicular_normal' || preset === 'synth:vesicular_baseline') {
+    if (preset === 'synth:bowel') {
+      // Short irregular, downward-sweeping bubbles for the simulated bowel exam.
+      for (const offset of [0, 0.13, 0.24, 1.95, 2.1, 4.7, 4.82, 4.96, 5.05]) {
+        const t = ctx.currentTime + offset;
+        const osc = ctx.createOscillator(),
+          env = ctx.createGain();
+        osc.frequency.setValueAtTime(235 + Math.random() * 170, t);
+        osc.frequency.exponentialRampToValueAtTime(78, t + 0.13);
+        env.gain.setValueAtTime(0, t);
+        env.gain.linearRampToValueAtTime(0.075, t + 0.018);
+        env.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+        osc.connect(env).connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.18);
+        this.stopFns.push(() => {
+          osc.disconnect();
+          env.disconnect();
+        });
+      }
+    } else if (preset === 'synth:vesicular_normal' || preset === 'synth:vesicular_baseline') {
       const cycleSec = preset === 'synth:vesicular_normal' ? 3.0 : 3.4; // 20/min vs ~17.5/min baseline
       this.startBreathLoop(ctx, cycleSec);
-    } else if (preset === 'synth:heart_108bpm' || preset === 'synth:heart_85bpm_baseline') {
-      const bpm = preset === 'synth:heart_108bpm' ? 108 : 85;
+    } else if (/^synth:heart_[0-9]{2,3}bpm(_baseline)?$/.test(preset)) {
+      const bpm = Number(preset.match(/[0-9]+/)![0]);
       this.startHeartLoop(ctx, bpm);
     }
 

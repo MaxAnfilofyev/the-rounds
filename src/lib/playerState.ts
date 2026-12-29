@@ -89,7 +89,7 @@ export const CONCEPT_CATALOG: ConceptMetadata[] = [
     label: 'Amoxicillin Dosing & Membrane Barriers',
     domain: 'chemistry',
     plainHook: 'Why oral amoxicillin reaches the middle ear via blood while ear drops stop at an intact drum.',
-    deepQuestion: 'Why must pediatric antibiotics be scaled to body weight in kilograms?',
+    deepQuestion: 'What affects the choice of antibiotic dose in adults?',
     linkedCaseId: 'pcp_001_otitis',
   },
   {
@@ -117,7 +117,7 @@ export const SKILL_TREE_CATALOG: SkillTreeMetadata[] = [
   },
   {
     id: 'vitals_bp',
-    label: 'BP, Pulse & Pediatric Weight',
+    label: 'BP, Pulse & Adult Weight',
     layer: 'foundations',
     description: 'Assess perfusion stability and verify weight in kg prior to dosing.',
   },

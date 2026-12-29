@@ -5,7 +5,7 @@ import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
 const rounds = [
   { speaker: 'Raj', line: 'I know the test is back. Maya is scared. Should we talk outside?',
     options: ['Ask Maya how much she wants to hear.', 'Explain everything to Raj without asking Maya.'],
-    best: 0, skill: 'Include the child', feedback: 'Give Maya a choice about how she takes part.' },
+    best: 0, skill: 'Include the patient', feedback: 'Give Maya a choice about how she takes part.' },
   { speaker: 'Maya', line: 'I want to know. Did the white spots tell you what I have?',
     options: ['The spots told us everything.', 'The spots were a clue. Your swab showed strep.'],
     best: 1, skill: 'Explain evidence', feedback: 'Separate the clue you saw from the result that confirmed it.' },
@@ -24,10 +24,10 @@ export function FollowUp({ close }: { close: () => void }) {
   return <ModalDialog open onClose={close} title="The call after the visit"
     subtitle="Case 3 · Family communication" lightDismiss={false}>
     {!started ? <>
-      <img className="briefing-photo" src={resolveCaseMediaUrl('/media/pcp-002-bedside-patient.jpg')} alt="Maya in the clinic" />
+      <img className="briefing-photo" src={resolveCaseMediaUrl('/media/pcp-005-bedside-patient.jpg')} alt="Maya in the clinic" />
       <h3>Call Maya and her dad</h3>
       <p>The rapid test is back. Raj wants to talk privately, but Maya has questions too.</p>
-      <p>Practice including the child, explaining evidence in everyday language and checking understanding.</p>
+      <p>Practice including the patient, explaining evidence in everyday language and checking understanding.</p>
       <button className="btn btn--primary" onClick={() => setStarted(true)}>Start call</button>
     </> : step ? <>
       <p className="section-kicker">Conversation {answers.length + 1} of {rounds.length}</p>

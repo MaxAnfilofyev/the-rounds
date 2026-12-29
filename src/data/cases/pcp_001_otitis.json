@@ -12,10 +12,10 @@
     "test_cost_cap": null
   },
   "patient": {
-    "name": "Leo Alvarez",
-    "age": 7,
-    "pronouns": "he/him",
-    "sex_gender": "Male (he/him)",
+    "name": "Leah Alvarez",
+    "age": 22,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
     "race_ethnicity": null,
     "status": "responsive",
     "chief_complaint": "My ear feels stuffed and hurts when I lie down.",
@@ -45,53 +45,55 @@
       "bp": "98/62 mmHg",
       "rr": "20 /min",
       "spo2": "99% RA",
-      "weight": "24.0 kg"
-    }
+      "weight": "59.0 kg"
+    },
+    "voice_rate": 1.02
   },
   "contacts": [
     {
       "id": "patient_leo",
-      "name": "Leo Alvarez",
-      "role": "Patient (Age 7)",
+      "name": "Leah Alvarez",
+      "role": "Patient (Age 22)",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "Seven-year-old boy who is polite, tired, and describes pain in plain kid language. Vague about exact days; omits details unless asked directly.",
+      "persona_prompt": "22-year-old woman who is polite, tired, and describes pain in plain everyday language. Vague about exact days; omits details unless asked directly.",
       "static_note": null,
       "greeting": "Hi... my ear feels kind of full, like water got stuck in it, and it was thumping last night when I tried to sleep.",
       "fallback_reply": "Hmm, I'm not totally sure about that. It mostly just feels tight inside my right ear and hurts when I swallow or lay my head down.",
-      "language_register": "child",
+      "language_register": "lay",
       "responsiveness": "responsive",
       "knows": [
         "Right ear hurts deep inside, feels full and muffled like under a blanket",
-        "Hurts worse when lying flat on his pillow; touching outside of ear does not hurt",
-        "Had a runny nose all week at school, minimal cough, no sore throat",
-        "No swimming recently; pillow was dry with no fluid leaking"
+        "Hurts worse when lying flat on her pillow; touching outside of ear does not hurt",
+        "Had a runny nose all week at college, minimal cough, no sore throat",
+        "No swimming recently; pillow was dry with no fluid leaking",
+        "I took ibuprofen around 5 a.m. for my ear pain. I did not use ear drops."
       ],
       "does_not_know": [
-        "Exact medication names, doses, or times Mom gave ibuprofen",
+        "The exact dose in milligrams",
         "Allergy history or past medical details",
         "Exact number of days since symptoms started"
       ],
       "can_do": [
         "Point to which ear hurts",
-        "Describe how the pain feels in simple kid words",
-        "Hold still while the clinician looks inside his ears"
+        "Describe how the pain feels in simple words",
+        "Hold still while the clinician looks inside her ears"
       ],
       "cannot_do": [
         "Provide accurate medication timelines",
-        "Give medical consent or understand clinical jargon"
+        "Interpret clinical tests independently"
       ],
       "reliability": {
         "completeness": "partial",
         "accuracy": "mostly",
         "distortions": [
-          "Vague about exact number of days; says 'like water got stuck' even though he has not been swimming"
+          "Vague about exact number of days; says 'like water got stuck' even though she has not been swimming"
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Respond naturally as a 7-year-old. If the clinician uses big medical words, gently react like a kid ('do you mean the hurting part?').",
-        "stage_2": "Stay in kid-friendly language; gently look confused if the clinician uses heavy jargon without explaining.",
-        "stage_3": "Even in advanced rounds, Leo is a 7-year-old child—respond plainly and show mild confusion at jargon."
+        "stage_1": "Respond naturally as a 22-year-old. If the clinician uses big medical words, gently react like a kid ('do you mean the hurting part?').",
+        "stage_2": "Stay in plain language; gently look confused if the clinician uses heavy jargon without explaining.",
+        "stage_3": "Even in advanced rounds, Leah is a 22-year-old adult—respond plainly and show mild confusion at jargon."
       },
       "disclosure_by_stage": {
         "stage_1": "Answer warmly and directly when asked about pain, side, cold, or swimming.",
@@ -102,7 +104,7 @@
         {
           "id": "leo_side",
           "label": "Which ear hurts, and how does it feel?",
-          "question": "Which ear is bothering you, Leo, and does the outside hurt if you touch it?",
+          "question": "Which ear is bothering you, Leah, and does the outside hurt if you touch it?",
           "keywords": [
             "which",
             "side",
@@ -150,7 +152,7 @@
             "sick",
             "sniffle"
           ],
-          "response": "I had a big runny nose all week at school, so I blew my nose a lot. My throat doesn't really hurt today and I'm not coughing much.",
+          "response": "I had a big runny nose all week at college, so I blew my nose a lot. My throat doesn't really hurt today and I'm not coughing much.",
           "clue_tag": "Recent viral upper respiratory cold; minimal cough, no sore throat",
           "time_cost_minutes": 1
         }
@@ -159,32 +161,32 @@
     {
       "id": "mom_elena",
       "name": "Elena Alvarez",
-      "role": "Mother / Caregiver",
+      "role": "Mother / Support person",
       "availability": "in_person",
       "availability_label": "In Person · Live",
-      "persona_prompt": "Attentive mother who knows the exact timeline, home medications given, and allergy history, but waited to be asked about the morning ibuprofen dose.",
+      "persona_prompt": "Attentive mother who knows the exact timeline, home medications given, and allergy history, but waited to be asked about the morning ibuprofen dose. She invited you to join the visit. Let her answer first and add details with her permission.",
       "static_note": null,
-      "greeting": "Thanks for fitting us in. He's usually bouncing off the walls, so when he woke up crying at 2 a.m. holding his ear, I knew something was off.",
-      "fallback_reply": "Let me think—he's been eating a little less since yesterday evening, mostly sipping apple juice, and he's fully up to date on his vaccines.",
+      "greeting": "Thanks for fitting us in. She's usually bouncing off the walls, so when she woke up crying at 2 a.m. holding her ear, I knew something was off.",
+      "fallback_reply": "Let me think—she's been eating a little less since yesterday evening, mostly sipping apple juice, and she's fully up to date on her vaccines.",
       "language_register": "lay",
       "responsiveness": "responsive",
       "speaks_for": "patient_leo",
       "knows": [
         "Runny nose started 5 days ago (Monday)",
         "Right ear tugging began Thursday night (~36 hours ago); woke crying at 2 a.m. feeling warm",
-        "Gave children's ibuprofen at 5:00 a.m. (~4 hours ago); gave NO ear drops",
+        "Leah took ibuprofen at 5:00 a.m. (~4 hours ago); gave NO ear drops",
         "NKDA — tolerated amoxicillin at age 4 with no rash or GI upset",
         "No ear tubes, no ear infection in over 2 years, up to date on vaccines",
         "Decreased appetite since last evening but drinking apple juice well"
       ],
       "does_not_know": [
-        "Leo's exact temperature in degrees today (did not own a thermometer)",
-        "Exact weight in kg (estimates ~53 lbs / 24 kg loosely)",
+        "Leah's exact temperature in degrees today (did not own a thermometer)",
+        "Exact weight in kg (estimates 59 kg loosely)",
         "Medical diagnosis or antibiotic dosing calculations"
       ],
       "can_do": [
         "Confirm history, home medications, allergies, and prior ear infections",
-        "Comfort Leo during the exam",
+        "Comfort Leah during the exam",
         "Agree to a shared-decision safety-net plan"
       ],
       "cannot_do": [
@@ -199,7 +201,7 @@
         ]
       },
       "terminology_expectation": {
-        "stage_1": "Use warm everyday parent language. When the clinician uses plain terms, respond clearly; if the clinician uses clinical words, briefly echo what they mean.",
+        "stage_1": "Use warm everyday language. When the clinician uses plain terms, respond clearly; if the clinician uses clinical words, briefly echo what they mean.",
         "stage_2": "Use everyday adult language; politely ask what unfamiliar medical jargon means if the clinician drops it unexplained.",
         "stage_3": "Realistic anxious caregiver; expects clear plain-language explanations when speaking to her."
       },
@@ -223,14 +225,14 @@
             "began",
             "hours"
           ],
-          "response": "The runny nose started five days ago on Monday. By Thursday night he started tugging at his right ear, and last night—about 36 hours into the ear pain—he couldn't sleep at all and felt warm to the touch.",
+          "response": "The runny nose started five days ago on Monday. By Thursday night she started tugging at her right ear, and last night—about 36 hours into the ear pain—she couldn't sleep at all and felt warm to the touch.",
           "clue_tag": "5-day URI followed by ~36h worsening right ear pain and nocturnal fever",
           "time_cost_minutes": 1
         },
         {
           "id": "elena_meds",
           "label": "Any medicine given at home?",
-          "question": "Did you give him any fever medicine, pain relievers, or ear drops at home?",
+          "question": "Did Leah take any fever medicine, pain relievers, or ear drops at home?",
           "keywords": [
             "med",
             "ibuprofen",
@@ -243,14 +245,14 @@
             "gave",
             "dose"
           ],
-          "response": "Oh—yes! I gave him a dose of children's ibuprofen around 5:00 a.m., about four hours ago, so he could rest a little. I didn't put any drops in his ear because I wasn't sure if that was safe.",
+          "response": "Oh—yes! She took ibuprofen around 5:00 a.m., about four hours ago, so she could rest a little. I didn't put any drops in her ear because I wasn't sure if that was safe.",
           "clue_tag": "Ibuprofen given 4 hours ago (may partially mask fever & pain); no ear drops used",
           "time_cost_minutes": 1
         },
         {
           "id": "elena_allergies",
           "label": "Allergies, past ear infections, weight",
-          "question": "Does Leo have any medication allergies or a history of ear infections?",
+          "question": "Does Leah have any medication allergies or a history of ear infections?",
           "keywords": [
             "allerg",
             "penicillin",
@@ -261,7 +263,7 @@
             "weight",
             "antibiotic"
           ],
-          "response": "No drug allergies at all—he took amoxicillin once when he was four without any rash or stomach trouble. No ear tubes, and he hasn't had an ear infection in over two years.",
+          "response": "No drug allergies at all—she took amoxicillin once when she was four without any rash or stomach trouble. No ear tubes, and she hasn't had an ear infection in over two years.",
           "clue_tag": "NKDA (tolerated amoxicillin previously); no recurrent AOM or tubes",
           "time_cost_minutes": 1
         }
@@ -273,18 +275,16 @@
       "role": "Clinic Pharmacist",
       "availability": "text_page",
       "availability_label": "Text / Page · Async (2 min)",
-      "persona_prompt": "Helpful clinic pharmacist who replies briefly to pages about pediatric dosing, watchful waiting criteria, and analgesia.",
+      "persona_prompt": "Clinic pharmacist. Review adult medication choices for ear pain and check allergies, interactions and contraindications.",
       "static_note": null,
       "page_cost_minutes": 2,
-      "greeting": "Clinic Pharmacy pager connected. Send a concise clinical question—standard turnaround is 2 simulated minutes.",
-      "fallback_reply": "PharmD Samir: Happy to double-check weight-based dosing once you have a confirmed weight and allergy check on the chart. Ping me if you want pediatric amoxicillin or watchful-waiting details.",
+      "greeting": "Clinic pharmacy connected. What would you like to check?",
+      "fallback_reply": "Which medication are you considering? Please include allergies and current medicines.",
       "language_register": "clinical",
       "responsiveness": "responsive",
       "knows": [
-        "First-line high-dose amoxicillin for uncomplicated AOM with NKDA: 80–90 mg/kg/day divided BID (24 kg ≈ 1,000 mg BID, 5–7 days for age ≥6)",
-        "AAP watchful-waiting criteria for children ≥2 years with unilateral non-severe AOM (otalgia <48h, temp <39 °C) and 48–72h safety net",
-        "Importance of weight-based analgesia (ibuprofen or acetaminophen) immediately and checking antipyretic masking",
-        "Topical antibiotic drops do not cross an intact tympanic membrane"
+        "ear pain",
+        "Adult medication safety and symptom relief"
       ],
       "does_not_know": [
         "Physical exam findings unless the clinician shares them",
@@ -292,8 +292,7 @@
         "Patient weight or allergies unless the clinician confirms them"
       ],
       "can_do": [
-        "Verify weight-based pediatric antibiotic and analgesia dosing",
-        "Review allergy safety and watchful-waiting eligibility"
+        "Check the proposed adult regimen against local guidance"
       ],
       "cannot_do": [
         "Examine the patient or look in the ear canal",
@@ -309,46 +308,33 @@
         "stage_3": "Expect concise clinical SBAR-style paging with age/weight, allergy status, tympanic membrane findings, and question."
       },
       "disclosure_by_stage": {
-        "stage_1": "Offer clear weight-based guidance with short clinical term echoes.",
-        "stage_2": "Give dosing rules after confirming missing safety inputs (weight/NKDA).",
-        "stage_3": "Concise clinical pager response; flag missing safety anchors before committing to a regimen."
+        "stage_1": "Ask about allergies and current medicines."
       },
       "suggested_prompts": [
         {
           "id": "samir_dosing",
-          "label": "Check pediatric amoxicillin dosing (24 kg)",
-          "question": "If this is uncomplicated acute otitis media in a 7yo (24 kg, NKDA), what is first-line pediatric dosing?",
+          "label": "Review amoxicillin",
+          "question": "Review amoxicillin for ear pain?",
           "keywords": [
-            "dose",
-            "dosing",
             "amoxicillin",
             "antibiotic",
-            "mg",
-            "kg",
-            "first-line",
-            "rx",
-            "prescription"
+            "dose"
           ],
-          "response": "PharmD Samir: For uncomplicated AOM with NKDA, first-line is high-dose amoxicillin 80–90 mg/kg/day divided twice daily (for 24 kg: ~1,000 mg twice daily, 5–7 days for age ≥6). Always pair with scheduled weight-based analgesia (ibuprofen or acetaminophen) since pain relief starts immediately.",
-          "clue_tag": "PharmD: High-dose amoxicillin 80–90 mg/kg/day BID (5–7d for age ≥6) + analgesia",
+          "response": "Check the indication, penicillin allergy history, renal function and current medicines before selecting an adult regimen.",
+          "clue_tag": "Review amoxicillin for ear pain",
           "time_cost_minutes": 2
         },
         {
           "id": "samir_watchful",
-          "label": "When is watchful waiting appropriate?",
-          "question": "For a 7-year-old with unilateral ear pain, when is watchful waiting vs. immediate antibiotic reasonable?",
+          "label": "Review symptom relief",
+          "question": "Review symptom relief for ear pain?",
           "keywords": [
-            "watchful",
-            "wait",
-            "observe",
-            "delay",
-            "safety",
-            "severe",
-            "criteria",
-            "guideline"
+            "pain",
+            "fever",
+            "analgesia"
           ],
-          "response": "PharmD Samir: For children ≥2 years with unilateral non-severe AOM (otalgia <48h, temp <39 °C), AAP guidelines support either immediate amoxicillin OR shared-decision watchful waiting with a safety-net backup Rx if no improvement in 48–72h. Remember to check if antipyretics masked a higher fever.",
-          "clue_tag": "PharmD: Age ≥6 unilateral AOM supports amoxicillin OR 48h safety-net watchful waiting + analgesia",
+          "response": "Ask what she has already taken and check contraindications before recommending pain relief.",
+          "clue_tag": "Review symptom relief for ear pain",
           "time_cost_minutes": 2
         }
       ]
@@ -371,7 +357,7 @@
         ]
       },
       "knows": [
-        "Patient Leo Alvarez, age 7, accompanied by mother Elena",
+        "Patient Leah Alvarez, age 22, accompanied by mother Elena",
         "Cold symptoms earlier this week and rough night with ear trouble",
         "Thermometer battery failed mid-intake so vitals are blank"
       ],
@@ -386,17 +372,17 @@
       "cannot_do": [
         "Reply live (off shift since 09:00)"
       ],
-      "static_note": "08:42 Triage Handoff (Walk-In Room 2): 7yo Leo Alvarez accompanied by mother Elena. Mom reports cold symptoms earlier this week and a rough night with poor sleep. Family mentioned 'ear trouble' at check-in desk, did not specify laterality. Triage thermometer battery failed mid-intake—left vital signs sheet completely blank for the clinician to collect fresh in room. No home meds documented at front desk."
+      "static_note": "08:42 Triage Handoff (Walk-In Room 2): 22yo Leah Alvarez accompanied by mother Elena. Mom reports cold symptoms earlier this week and a rough night with poor sleep. Family mentioned 'ear trouble' at check-in desk, did not specify laterality. Triage thermometer battery failed mid-intake—left vital signs sheet completely blank for the clinician to collect fresh in room. No home meds documented at front desk."
     }
   ],
   "sensory_media": {
-    "patient_visual": "/media/pcp-001-bedside-patient.jpg",
-    "patient_visual_alt": "A 7-year-old boy seated on a sunlit clinic exam table in a soft knit sweater, looking mildly fatigued with faintly flushed cheeks and resting two fingers near his right ear.",
+    "patient_visual": "/media/pcp-005-bedside-patient.jpg",
+    "patient_visual_alt": "Leah Alvarez, age 22, at the clinic.",
     "bedside_cues": [
       {
         "id": "cue_ear_guard",
         "label": "Subtle right-ear guarding",
-        "clinical_note": "Patient tilts head slightly and holds fingers near his right ear without grimacing when touching the outer pinna."
+        "clinical_note": "Patient tilts head slightly and holds fingers near her right ear without grimacing when touching the outer pinna."
       },
       {
         "id": "cue_flushed",
@@ -419,14 +405,14 @@
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
         "patient_description": "Soft, low-pitched vesicular breath sounds throughout all fields; no wheezes, crackles, or rhonchi.",
-        "baseline_description": "Healthy pediatric vesicular baseline: smooth inspiratory airflow with brief quiet expiration."
+        "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow with brief quiet expiration."
       },
       "heart": {
         "file": "synth:heart_108bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 108 bpm (mildly brisk with fever), no murmurs, rubs, or gallops.",
-        "baseline_description": "Calm resting pediatric baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
+        "baseline_description": "Calm resting adult baseline at 85 bpm: crisp regular lub-dub (S1–S2)."
       }
     }
   },
@@ -447,16 +433,16 @@
   "rx_options": [
     {
       "id": "rx_analgesia",
-      "name": "Weight-Based Analgesia (Ibuprofen / Acetaminophen)",
+      "name": "Pain and fever relief",
       "category": "medication",
-      "detail": "Immediate pain & fever relief tailored to 24 kg weight; essential regardless of antibiotic choice.",
+      "detail": "Review recent doses and contraindications before choosing adult analgesia.",
       "appropriate": true
     },
     {
       "id": "rx_amoxicillin",
-      "name": "Amoxicillin High-Dose Oral Suspension (80–90 mg/kg/day BID × 5–7d)",
+      "name": "Oral amoxicillin",
       "category": "medication",
-      "detail": "First-line targeted antibiotic for confirmed right acute otitis media (NKDA verified).",
+      "detail": "Check allergies and use local adult prescribing guidance for ear pain.",
       "appropriate": true
     },
     {
@@ -484,7 +470,7 @@
   "order_sets": [
     {
       "id": "os_pcp_intake",
-      "name": "Pediatric Intake Vitals Bundle",
+      "name": "Adult Intake Vitals Bundle",
       "includes": [
         "vitals_temp",
         "vitals_bp"
@@ -500,7 +486,7 @@
       "time_cost_minutes": 2,
       "placement_micro_step": "Check behind both ears (mastoid area) for redness or swelling, gently press the right tragus, and inspect the throat with a penlight.",
       "patient_specific_rationale": "Checking the outer ear and mastoid bone separates an external canal infection or dangerous bone spread from a middle ear problem, while inspecting the throat checks for pharyngitis.",
-      "level_2_prompt": "Before reaching for the penlight, why is pressing the tragus and checking behind Leo's right ear useful right now?",
+      "level_2_prompt": "Before reaching for the penlight, why is pressing the tragus and checking behind Leah's right ear useful right now?",
       "required_terms": [
         "mastoid",
         "tragus",
@@ -532,8 +518,8 @@
       "category": "vitals",
       "time_cost_minutes": 1,
       "placement_micro_step": "Use an oral digital probe under the tongue (avoiding a tympanic probe in the tender right ear canal).",
-      "patient_specific_rationale": "Confirming whether Leo has a true pyrexia (fever) helps gauge infection severity and interpret his clinical picture—especially if home antipyretics were given earlier.",
-      "level_2_prompt": "Why does measuring Leo's temperature matter specifically for our plan today?",
+      "patient_specific_rationale": "Confirming whether Leah has a true pyrexia (fever) helps gauge infection severity and interpret her clinical picture—especially if home antipyretics were given earlier.",
+      "level_2_prompt": "Why does measuring Leah's temperature matter specifically for our plan today?",
       "required_terms": [
         "pyrexia",
         "fever"
@@ -564,9 +550,9 @@
       "label": "BP Cuff, Pulse & Weight",
       "category": "vitals",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Fit a pediatric cuff on Leo's right upper arm (sleeve pushed up, seated calmly), count radial pulse for 30s, and confirm clinic scale weight.",
-      "patient_specific_rationale": "Checking circulation and breathing confirms Leo is hemodynamically stable (not septic or dehydrated), and an accurate weight in kilograms is required for safe pediatric medication dosing.",
-      "level_2_prompt": "Why is checking Leo's baseline vitals and weight helpful before we decide on treatment?",
+      "placement_micro_step": "Fit an adult cuff on Leah's right upper arm (sleeve pushed up, seated calmly), count radial pulse for 30s, and confirm clinic scale weight.",
+      "patient_specific_rationale": "Checking circulation and breathing confirms Leah is hemodynamically stable (not septic or dehydrated), and an accurate weight in kilograms is required for safe adult medication dosing.",
+      "level_2_prompt": "Why is checking Leah's baseline vitals and weight helpful before we decide on treatment?",
       "required_terms": [
         "perfusion",
         "tachycardia"
@@ -586,8 +572,8 @@
         "oxygen"
       ],
       "mastery_threshold_cases": 2,
-      "finding_summary": "BP 98/62 · HR 108 · RR 20 · SpO2 99% · 24.0 kg",
-      "finding_detail": "Hemodynamically stable and well-perfused. Mildly brisk heart rate (108 bpm) matches fever and discomfort. Weight confirmed at 24.0 kg for pediatric dosing.",
+      "finding_summary": "BP 98/62 · HR 108 · RR 20 · SpO2 99% · 59 kg",
+      "finding_detail": "Hemodynamically stable and well-perfused. Mildly brisk heart rate (108 bpm) matches fever and discomfort. Weight confirmed at 59 kg for adult dosing.",
       "status": "normal",
       "vital_keys": [
         "bp",
@@ -602,9 +588,9 @@
       "label": "Otoscope (Right & Left Ears)",
       "category": "sensory",
       "time_cost_minutes": 3,
-      "placement_micro_step": "Attach a clean pediatric speculum, examine the healthy left ear first to establish Leo's baseline, then gently pull the right pinna up and back while bracing your hand against his cheek.",
+      "placement_micro_step": "Attach a clean adult speculum, examine the healthy left ear first to establish Leah's baseline, then gently pull the right pinna up and back while bracing your hand against her cheek.",
       "patient_specific_rationale": "Directly visualizing both tympanic membranes is the single decisive check: it lets you contrast a normal pearly drum against bulging, erythema, and middle-ear effusion.",
-      "level_2_prompt": "Why is looking at BOTH tympanic membranes with the otoscope the key tie-breaker for Leo?",
+      "level_2_prompt": "Why is looking at BOTH tympanic membranes with the otoscope the key tie-breaker for Leah?",
       "required_terms": [
         "tympanic",
         "effusion",
@@ -635,9 +621,9 @@
       "label": "Stethoscope (Lungs & Heart)",
       "category": "sensory",
       "time_cost_minutes": 2,
-      "placement_micro_step": "Warm the pediatric diaphragm, listen symmetrically across posterior lung fields during quiet breaths, and auscultate the cardiac apex.",
-      "patient_specific_rationale": "Because Leo had a week-long cold and now has a fever, listening to his lungs confirms the fever isn't coming from an evolving pneumonia or lower-airway process.",
-      "level_2_prompt": "Why is auscultating Leo's lungs worthwhile given his recent cold and fever?",
+      "placement_micro_step": "Warm the adult diaphragm, listen symmetrically across posterior lung fields during quiet breaths, and auscultate the cardiac apex.",
+      "patient_specific_rationale": "Because Leah had a week-long cold and now has a fever, listening to her lungs confirms the fever isn't coming from an evolving pneumonia or lower-airway process.",
+      "level_2_prompt": "Why is auscultating Leah's lungs worthwhile given her recent cold and fever?",
       "required_terms": [
         "auscultation",
         "vesicular"
@@ -670,13 +656,13 @@
       "hidden_reality": "Front desk never recorded laterality (right ear) or the 5:00 a.m. ibuprofen dose Elena gave at home."
     }
   ],
-  "wild_goose_chase_defaults": "Examined area is completely normal and non-tender, offering no link to Leo's ear symptoms. (Deducts 1–2 simulated minutes from the visit budget.)",
+  "wild_goose_chase_defaults": "Examined area is completely normal and non-tender, offering no link to Leah's ear symptoms. (Deducts 1–2 simulated minutes from the visit budget.)",
   "wild_goose_options": [
     {
       "id": "wg_abdomen",
       "label": "Palpate Abdomen",
       "time_cost_minutes": 2,
-      "finding": "Abdomen soft, non-tender, non-distended with normal bowel sounds. Unrelated to Leo's ear pain."
+      "finding": "Abdomen soft, non-tender, non-distended with normal bowel sounds. Unrelated to Leah's ear pain."
     },
     {
       "id": "wg_skin_limbs",
@@ -761,11 +747,11 @@
   "soap_ground_truth": {
     "subjective_key_clues": [
       "5-day viral upper respiratory cold followed by ~36h worsening right-sided deep otalgia, worse lying flat",
-      "Mother gave children's ibuprofen 4 hours ago (partially masking fever/pain)",
+      "Leah took ibuprofen 4 hours ago (partially masking fever/pain)",
       "No recent swimming, no otorrhea, no drug allergies (NKDA; previously tolerated amoxicillin)"
     ],
     "objective_key_clues": [
-      "Oral temperature 38.6 °C (101.5 °F) despite recent ibuprofen; stable hemodynamics (24.0 kg)",
+      "Oral temperature 38.6 °C (101.5 °F) despite recent ibuprofen; stable hemodynamics (59 kg)",
       "Right tympanic membrane markedly bulging, erythematous, opaque with amber effusion and lost light reflex",
       "Left tympanic membrane normal pearly-gray; no tragal or mastoid tenderness; lungs clear bilaterally"
     ],
@@ -786,7 +772,7 @@
       },
       {
         "condition": "Acute Mastoiditis",
-        "rule_out_reason": "No retroauricular swelling, erythema, tenderness, or displaced pinna; child is well-appearing."
+        "rule_out_reason": "No retroauricular swelling, erythema, tenderness, or displaced pinna; patient is well-appearing."
       },
       {
         "condition": "Streptococcal Pharyngitis / Pneumonia",
@@ -802,17 +788,17 @@
     ],
     "plan": {
       "category": "medication",
-      "details": "Start weight-based analgesia (ibuprofen/acetaminophen) immediately. Treat confirmed right AOM with either high-dose amoxicillin (80–90 mg/kg/day divided BID × 5–7 days; NKDA confirmed) OR shared-decision watchful waiting with a 48-hour safety-net prescription and strict return precautions (worsening fever, post-auricular swelling, or no improvement by 48 hours)."
+      "details": "Discuss pain relief, immediate or delayed antibiotic treatment according to severity and adult guidance, and when to return for reassessment."
     }
   },
   "second_opinion_nudge": {
     "trigger_if_missed_tool": "otoscope",
     "secondary_missed_tool": "vitals_temp",
-    "nudge_message": "Hold on—before Leo heads home, we haven't directly visualized his tympanic membranes with the otoscope yet. Ear symptoms from an outer canal problem versus a bulging middle-ear effusion call for completely different plans."
+    "nudge_message": "Hold on—before Leah heads home, we haven't directly visualized her tympanic membranes with the otoscope yet. Ear symptoms from an outer canal problem versus a bulging middle-ear effusion call for completely different plans."
   },
   "svg_debrief": {
-    "title": "Why Leo's Right Ear Hurts at Night",
-    "caption": "Comparative pediatric otic anatomy plate contrasting Leo's healthy left middle ear (Fig. 1) against his right acute otitis media (Fig. 2). Click the plate to zoom in.",
+    "title": "Why Leah's Right Ear Hurts at Night",
+    "caption": "Comparative adult otic anatomy plate contrasting Leah's healthy left middle ear (Fig. 1) against her right acute otitis media (Fig. 2). Click the plate to zoom in.",
     "illustration_image": "/media/pcp-001-debrief-anatomy.jpg",
     "illustration_alt": "Two-panel anatomical cutaway plate comparing a Normal Left Ear (open Eustachian tube, air-filled middle ear, pearly eardrum with cone of light) against Right Acute Otitis Media (swollen blocked Eustachian tube, trapped golden fluid pressure, bulging red eardrum).",
     "left_panel": {
@@ -837,8 +823,8 @@
     }
   },
   "optional_deep_dive": {
-    "title": "Zoom Deeper · Behind Leo’s Symptoms",
-    "subtitle": "Completely optional 60-second interactive models connecting Leo’s earache to fluid physics, microbiology, and pharmacology.",
+    "title": "Zoom Deeper · Behind Leah’s Symptoms",
+    "subtitle": "Completely optional 60-second interactive models connecting Leah’s earache to fluid physics, microbiology, and pharmacology.",
     "concept_ids": [
       "eustachian_drainage",
       "tympanic_landmarks",
@@ -850,7 +836,7 @@
     "physics_model": {
       "concept_id": "hydrostatic_ear_pressure",
       "title": "Physics Lab · Why Lying Flat Makes the Ear Thump at 2 a.m.",
-      "prompt": "Drag the head-tilt angle from flat on a pillow (0°) to sitting upright (90°), then toggle between Leo’s swollen Eustachian tube and a healthy open tube.",
+      "prompt": "Drag the head-tilt angle from flat on a pillow (0°) to sitting upright (90°), then toggle between Leah’s swollen Eustachian tube and a healthy open tube.",
       "takeaway": "When the Eustachian tube swells shut after a cold, trapped fluid cannot vent. Lying flat shifts gravity and venous engorgement toward the head, raising hydrostatic pressure against the pain-sensitive eardrum."
     },
     "bio_chem_model": {
@@ -863,17 +849,17 @@
   "debrief_known_vs_untested": {
     "known_proved": [
       "Post-viral timeline (5-day cold → 36h right deep otalgia) gathered via live multi-contact comms",
-      "Fever of 38.6 °C persisting despite 5:00 a.m. ibuprofen, with stable vitals and 24.0 kg weight",
+      "Fever of 38.6 °C persisting despite 5:00 a.m. ibuprofen, with stable vitals and 59 kg weight",
       "Unilateral bulging, erythematous right tympanic membrane contrasted against normal pearly left drum",
       "Clear lungs, non-tender tragus, and normal mastoid bone safely ruled out external ear, mastoid, and lower-airway mimics"
     ],
     "untested_missing_check": "Always inspect both tympanic membranes and verify recent home antipyretics before committing to ear drops or watchful waiting."
   },
   "socratic_hints": [
-    "Look closely at Leo in the bedside view and Chloe's triage note. Because the triage thermometer failed, your chart is completely blank—what's the first objective check you want on record?",
-    "Notice Chloe's off-shift note left out which ear hurts and whether Leo took anything at home. Who in the room could give you the exact timeline and morning medication history?",
+    "Look closely at Leah in the bedside view and Chloe's triage note. Because the triage thermometer failed, your chart is completely blank—what's the first objective check you want on record?",
+    "Notice Chloe's off-shift note left out which ear hurts and whether Leah took anything at home. Who in the room could give you the exact timeline and morning medication history?",
     "You have a fever on the chart even after home ibuprofen. Before naming a diagnosis, which single bedside exam lets you contrast the sore side directly against a healthy baseline?",
     "Compare the two views through the otoscope: one drum is pearly gray with a clean triangle of light, and the other is bulging and opaque. What trapped behind that drum explains why lying flat makes it thump?",
-    "Before writing your Plan, double-check two safety anchors: does Leo have any drug allergies, and do you have his weight in kilograms on the chart?"
+    "Before writing your Plan, double-check two safety anchors: does Leah have any drug allergies, and do you have her weight in kilograms on the chart?"
   ]
 }

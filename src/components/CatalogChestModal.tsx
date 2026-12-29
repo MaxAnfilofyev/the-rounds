@@ -11,6 +11,7 @@ import { GlossaryText } from './GlossaryText';
 import { ModalDialog } from './ModalDialog';
 
 interface CatalogChestModalProps {
+  available?: string[];
   open: boolean;
   playerState: PlayerState;
   glossaryTerms: GlossaryTerm[];
@@ -31,6 +32,7 @@ const CATEGORIES: { id: 'all' | CatalogCategory; label: string }[] = [
 ];
 
 export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
+  available,
   open,
   playerState,
   glossaryTerms,
@@ -46,6 +48,7 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
 
   const q = query.trim().toLowerCase();
   const filtered = UNIFIED_CATALOG.filter((item) => {
+    if(available && !available.includes(item.id))return false;
     if (category !== 'all' && item.category !== category) return false;
     if (!q) return true;
     return (

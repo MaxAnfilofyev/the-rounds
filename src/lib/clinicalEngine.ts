@@ -1,3 +1,4 @@
+import {CASE_REGISTRY} from '../data/caseRegistry';
 import type {
   CaseContact,
   CaseFile,
@@ -132,7 +133,7 @@ export function evaluateToolRationale(
       passed: false,
       matchedClinicalTerms: [],
       feedback:
-        'Give me one concrete sentence linking this check to Leo right now—plain English is completely fine.',
+        'Give me one concrete sentence linking this check to the patient right now—plain English is completely fine.',
     };
   }
 
@@ -159,7 +160,7 @@ export function evaluateToolRationale(
   return {
     passed: false,
     matchedClinicalTerms: [],
-    feedback: `Tie your reasoning back to Leo's presentation—for example, think about what this check rules in or rules out (${gate.required_terms.join(', ')}).`,
+    feedback: `Tie your reasoning back to the current presentation—for example, think about what this check rules in or rules out (${gate.required_terms.join(', ')}).`,
   };
 }
 
@@ -180,6 +181,12 @@ export function generateSocraticReply(
   },
 ): string {
   const q = userQuestion.toLowerCase();
+  if(caseFile.case_id!=='pcp_001_otitis'){
+    const hints=caseFile.socratic_hints;
+    if(caseFile.delivery && !/next|test|exam|treat|plan|medicine|prescri|diagnos|history|check|hint|help/.test(q))return caseFile.delivery.staff.attending_chen.fallback;
+    const index=/treat|plan|medicine|prescri/.test(q)?4:!context.pinnedClues.length&&!context.findings.length?0:!context.findings.some(f=>f.toolId==='inspection_general')?1:!context.findings.some(f=>f.toolId==='vitals_temp')?2:3;
+    return hints[index]??hints.at(-1)??'Which finding would change your next step?';
+  }
   const hasTemp = context.findings.some((f) => f.toolId === 'vitals_temp');
   const hasBp = context.findings.some((f) => f.toolId === 'vitals_bp');
   const hasOtoscope = context.findings.some((f) => f.toolId === 'otoscope');
@@ -194,10 +201,10 @@ export function generateSocraticReply(
     q.includes('answer')
   ) {
     if (!hasOtoscope) {
-      return 'I will not spoil the call before you look directly at the anatomy. Right now your chart still lacks an otoscopic view—compare his healthy ear to the sore side first, and tell me what shifts your differential.';
+      return 'I will not spoil the call before you look directly at the anatomy. Right now your chart still lacks an otoscopic view—compare her healthy ear to the sore side first, and tell me what shifts your differential.';
     }
     if (!hasTemp) {
-      return 'You have seen the right tympanic membrane—bulging, erythematous, with fluid behind it—but we still do not have a temperature on record. Grab his temperature and check what Elena gave at home before naming your final assessment.';
+      return 'You have seen the right tympanic membrane—bulging, erythematous, with fluid behind it—but we still do not have a temperature on record. Grab her temperature and check what Elena gave at home before naming your final assessment.';
     }
     return 'Look at the triad already in your chart: a post-viral timeline, fever despite morning ibuprofen, and a bulging erythematous right tympanic membrane contrasted against a normal pearly left drum. Name the space behind that drum and rank what you can safely rule out.';
   }
@@ -215,15 +222,15 @@ export function generateSocraticReply(
       return 'Hold off on choosing drops versus oral therapy until you inspect the canal and tympanic membrane. Drops cannot cross an intact drum!';
     }
     if (!hasBp) {
-      return 'Before finalizing any pediatric medication plan, check your Objective strip—do you have Leo’s weight in kilograms and baseline vitals yet?';
+      return 'Before finalizing any adult medication plan, check your Objective strip—do you have Leah’s weight in kilograms and baseline vitals yet?';
     }
     if (!context.talkedToMom) {
       return 'Before prescribing, have you verified drug allergies and whether Elena already gave pain medicine this morning? Check in with Elena in Comms & People.';
     }
     if (!context.talkedToPharmacist) {
-      return 'You have confirmed NKDA and a 24.0 kg weight. If you want to verify pediatric high-dose amoxicillin dosing or watchful-waiting criteria for a 7-year-old, try paging Samir Patel, PharmD in Comms & People.';
+      return 'You have confirmed NKDA and a 59.0 kg weight. If you want to verify adult amoxicillin dosing or watchful-waiting criteria for a 22-year-old, try paging Samir Patel, PharmD in Comms & People.';
     }
-    return 'You have the key safety anchors: analgesia starts immediately, NKDA and 24.0 kg are confirmed, and Samir’s page outlines both high-dose amoxicillin and shared-decision watchful waiting with a 48h safety net. Which fits Leo’s fever and 36h otalgia best?';
+    return 'You have the key safety anchors: analgesia starts immediately, NKDA and 59.0 kg are confirmed, and Samir’s page outlines both oral amoxicillin and shared-decision watchful waiting with a 48h safety net. Which fits Leah’s fever and 36h otalgia best?';
   }
 
   // Questions about what to do next / hint
@@ -276,10 +283,21 @@ export function matchesCaseDiagnosis(
   text: string | undefined,
 ): boolean {
   if (!text) return false;
+  const file=CASE_REGISTRY[caseId];
+  const normalize=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  if(file?.delivery){
+    const answer=normalize(text);
+    return !file.delivery.excludedDiagnoses.some(d=>normalize(d)===answer)
+      && [file.soap_ground_truth.diagnosis,...file.delivery.acceptedDiagnoses].some(d=>normalize(d)===answer);
+  }
   if (caseId === 'pcp_001_otitis') {
     return matchesOtitisMediaFreeform(text);
   }
   const low = text.toLowerCase();
+  if (caseId === 'pcp_005_uti') {
+    return /\b(cystitis|uti|urinary tract infection|bladder infection)\b/.test(low)
+      && !/\b(pyelo\w*|complicated|upper|kidney|not)\b/.test(low);
+  }
   if (caseId === 'pcp_002_strep') {
     if (low.includes('viral') || low.includes('mono') || low.includes('abscess')) {
       return false;

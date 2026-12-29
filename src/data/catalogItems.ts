@@ -25,7 +25,7 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
     category: 'exams',
     minStage: 1,
     timeCostMinutes: 2,
-    description: 'Listen to Leo’s breathing and heartbeat alongside a normal baseline.',
+    description: 'Listen to Leah’s breathing and heartbeat alongside a normal baseline.',
   },
   {
     id: 'vitals_bp',
@@ -57,11 +57,11 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
   {
     id: 'inspection_general',
     shortLabel: 'Physical Exam',
-    label: 'Head, Throat & Behind-Ear Check',
+    label: 'Focused physical exam',
     category: 'exams',
     minStage: 1,
     timeCostMinutes: 2,
-    description: 'Check behind both ears, press outer ear flap, and look in the throat.',
+    description: 'Select the body area to examine and record your observations.',
   },
 
   // Point-of-Care & Lab Tests (available from Stage 1 via Catalog / More Tools)
@@ -156,11 +156,11 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
   {
     id: 'rx_analgesia',
     shortLabel: 'Pain Relief',
-    label: 'Weight-Based Pain & Fever Relief (Ibuprofen / Acetaminophen)',
+    label: 'Adult Pain & Fever Relief (Ibuprofen / Acetaminophen)',
     category: 'rx',
     minStage: 2,
     timeCostMinutes: 1,
-    description: 'Immediate ear pain & fever comfort dosed for 24.0 kg.',
+    description: 'Immediate ear pain & fever comfort dosed for 59.0 kg.',
     rxId: 'rx_analgesia',
   },
   {
@@ -170,7 +170,7 @@ export const UNIFIED_CATALOG: CatalogItem[] = [
     category: 'rx',
     minStage: 2,
     timeCostMinutes: 1,
-    description: '80–90 mg/kg/day twice daily for 5–7 days (safe with no drug allergies).',
+    description: 'Review allergies and local adult prescribing guidance.',
     rxId: 'rx_amoxicillin',
   },
   {
@@ -221,7 +221,7 @@ export const ROUTINE_TEST_BUNDLES: RoutineTestBundle[] = [
   {
     id: 'bundle_ear_comfort',
     name: 'Ear Infection Comfort & First-Line Plan',
-    description: 'Adds Weight-Based Pain Relief + Amoxicillin to Living Case Notes.',
+    description: 'Adds Adult Pain Relief + Amoxicillin to Living Case Notes.',
     itemIds: ['rx_analgesia', 'rx_amoxicillin'],
     timeCostMinutes: 1,
   },

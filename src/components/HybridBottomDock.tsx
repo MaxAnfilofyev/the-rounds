@@ -35,6 +35,7 @@ interface HybridBottomDockProps {
   equippedToolId: string;
   findings: ChartFinding[];
   selectedRxIds: string[];
+  available?:string[];
   starterTray?: string[];
   bundlesOpen: boolean;
   onEquipOrRunItem: (item: CatalogItem) => void;
@@ -60,6 +61,7 @@ export const HybridBottomDock: React.FC<HybridBottomDockProps> = ({
   equippedToolId,
   findings,
   selectedRxIds,
+  available,
   starterTray,
   bundlesOpen,
   onEquipOrRunItem,
@@ -80,7 +82,7 @@ export const HybridBottomDock: React.FC<HybridBottomDockProps> = ({
         ? playerState.pinned_quick_tools.slice(0, 6)
         : defaultTray;
 
-  const hotbarItems: CatalogItem[] = hotbarIds
+  const hotbarItems: CatalogItem[] = (available ? [...new Set([...hotbarIds.filter(id=>available.includes(id)),...defaultTray])].slice(0,6) : hotbarIds)
     .map((id) => UNIFIED_CATALOG.find((c) => c.id === id))
     .filter((i): i is CatalogItem => Boolean(i));
 

@@ -57,6 +57,7 @@ export async function saveAiConfig(
 }
 
 export interface AiChatRequestParams {
+  localPatient?: boolean;
   idToken: string;
   contactName: string;
   contactRole: string;
@@ -95,11 +96,12 @@ export async function requestAiContactReply(
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 16000);
   try {
-    const resp = await fetch('/api/chat', {
+    const local = import.meta.env.MODE === 'adult' && params.localPatient;
+    const resp = await fetch(local ? '/api/adult-chat' : '/api/chat', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${params.idToken}`,
+        ...(!local && { Authorization: `Bearer ${params.idToken}` }),
       },
       body: JSON.stringify({
         contactName: params.contactName,

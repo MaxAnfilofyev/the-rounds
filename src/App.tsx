@@ -108,7 +108,7 @@ import { SelectionExplainPill } from './components/SelectionExplainPill';
 import { MobileNavBar, type MobilePaneId } from './components/MobileNavBar';
 import { LeafSprig, type PortraitId } from './components/BotanicalVisuals';
 
-const DEFAULT_CASE_ID = 'pcp_001_otitis';
+const DEFAULT_CASE_ID = import.meta.env.MODE === 'adult' ? 'pcp_005_uti' : 'pcp_001_otitis';
 
 function formatAttendingWelcome(
   targetCase: CaseFile,
@@ -121,13 +121,15 @@ function formatAttendingWelcome(
   const cgLabel = cgContact
     ? `${cgContact.role.split('/')[0].trim().replace('Mother', 'Mom').replace('Father', 'Dad')} (${cgContact.name.split(' ')[0]})`
     : 'family';
+  if(targetCase.delivery)return targetCase.delivery.staff.attending_chen.greeting;
+  if (targetCase.case_id === 'pcp_005_uti') return greeting + ' Meet Hannah in Room 6. Take a focused history, examine her and decide which tests to order.';
   if (targetCase.case_id === 'pcp_002_strep') {
     return `${greeting} Room 3 is ready: ${ptFirst} (${targetCase.patient.age}) is here with a sore throat and fever. Vital Signs start blank. Talk with ${ptFirst} or ${cgLabel}, check her throat and temp, and notice your new Rapid Strep Swab in the bottom tray. Asking me anything costs zero visit time.`;
   }
   if (targetCase.case_id === 'pcp_001_otitis') {
     return `${greeting} Room 2 is a fresh intake—Chloe's triage thermometer battery died before she went off shift, so Vital Signs in Living Case Notes start blank. Talk with ${ptFirst} or ${cgLabel}, or equip a tool from your Bottom Hotbar (keys 1–5). Asking me anything costs zero visit time.`;
   }
-  return `${greeting} You're seeing ${targetCase.patient.name} (${targetCase.title}). Start by gathering history from ${ptFirst} or ${cgLabel}, check vitals, and choose the focused exams you think are relevant. Asking me for Socratic guidance costs zero visit time.`;
+  return `${greeting} You're seeing ${targetCase.patient.name} (${targetCase.title}). Start by gathering history from ${ptFirst} or ${cgLabel}, check vitals, and choose the focused exams you think are relevant. You can ask me for help with diagnosis or treatment without using any visit time.`;
 }
 
 function buildInitialThreads(
@@ -178,7 +180,7 @@ function buildInitialThreads(
         authorName: 'Nurse Jordan (MA)',
         speakerPortrait: 'ma_jordan',
         timestamp: '09:00',
-        text: "I'm outside the exam room and available for delegated checks once unlocked.",
+        text: targetCase.delivery?.staff.ma_jordan.greeting ?? "I'm outside the exam room and available for delegated checks once unlocked.",
       },
     ],
     rn_chloe: [],
@@ -191,7 +193,7 @@ function buildInitialThreads(
         timestamp: '09:00',
         text:
           pharmContact?.greeting ??
-          'On-call clinic pharmacist pager connected (2 simulated min turnaround). Ask about weight-based dosing.',
+          'On-call clinic pharmacist pager connected (2 simulated min turnaround). Ask about adult medication safety.',
       },
     ],
     icu_priya: [
@@ -201,7 +203,7 @@ function buildInitialThreads(
         authorName: 'Priya, RN',
         speakerPortrait: 'icu_priya',
         timestamp: '09:00',
-        text: 'Standing by for parallel vital trends and repeat checks. Tap a delegation chip above to keep me working while you examine the patient.',
+        text: targetCase.delivery?.staff.icu_priya.greeting ?? 'Standing by for parallel vital trends and repeat checks. Tap a delegation chip above to keep me working while you examine the patient.',
       },
     ],
   };
@@ -227,7 +229,7 @@ function formatSimTime(minutesElapsed: number): string {
   return `${hh}:${mm}`;
 }
 
-const ACTIVE_SESSION_STORAGE_KEY = 'the_rounds_active_session_v1';
+const ACTIVE_SESSION_STORAGE_KEY = 'the_rounds_active_session_v2';
 
 interface SavedMissionSession {
   activeCaseId: string;
@@ -345,7 +347,7 @@ export function App() {
   );
   const [briefing, setBriefing] = useState(!initialSession?.minutesUsed);
   const [followUp, setFollowUp] = useState(false);
-  const [examArea, setExamArea] = useState('');
+  const [examArea, setExamArea] = useState(CASE_FILE.delivery?.exam.area ?? (activeCaseId==='pcp_004_cellulitis'?'legs':''));
   const inspectArea = (area: string) => {
     setExamArea(area);
     setEquippedToolId('inspection_general');
@@ -463,6 +465,7 @@ export function App() {
     changePane(pane);
     setDrawer(true);
   }, []);
+  const adult = import.meta.env.MODE === 'adult';
   const enterClinic = () => {
     setWalkthroughOpen(false);
     setBriefing(false);
@@ -488,20 +491,24 @@ export function App() {
   const clinicianName = user?.displayName?.trim().split(/\s+/)[0] || null;
   const playerAuthorName = clinicianName ?? 'You';
 
+  // Auth may settle after a case switch. Only update the matching visit's welcome.
+  useEffect(() => {
+    setThreads(prev => {
+      const list = prev.attending_chen;
+      const index = list?.findIndex(m => m.id === 'att-welcome-' + CASE_FILE.case_id) ?? -1;
+      if (index < 0) return prev;
+      const text = formatAttendingWelcome(CASE_FILE, clinicianName);
+      if (list[index].text === text) return prev;
+      const updated = [...list];
+      updated[index] = { ...updated[index], text };
+      return { ...prev, attending_chen: updated };
+    });
+  }, [CASE_FILE, clinicianName]);
+
   // Firebase Auth listener: only read Firestore progress & AI settings after sign-in
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
-      const nextFirstName = nextUser?.displayName?.trim().split(/\s+/)[0] || null;
-      setThreads((prev) => {
-        const list = prev.attending_chen;
-        if (!list || list.length === 0) return prev;
-        const idx = list.findIndex((m) => m.id.startsWith('att-welcome'));
-        if (idx < 0) return prev;
-        const updated = [...list];
-        updated[idx] = { ...updated[idx], text: formatAttendingWelcome(CASE_FILE, nextFirstName) };
-        return { ...prev, attending_chen: updated };
-      });
       if (!nextUser) {
         firestoreLoadedRef.current = false;
         setAiConfig(DEFAULT_AI_CONFIG);
@@ -588,9 +595,7 @@ export function App() {
       ? CASE_FILE.patient.sex_gender ?? CASE_FILE.patient.pronouns
       : CASE_FILE.patient.unknown_placeholders?.sex_gender ?? 'Sex Unknown',
     complaintDisplay: complaintKnown
-      ? CASE_FILE.case_id === 'pcp_002_strep'
-        ? 'Sore Throat & Fever'
-        : 'Ear Pain & Fever'
+      ? CASE_FILE.patient.chief_complaint
       : uiStage === 3
         ? 'Unresponsive / Unknown Arrival'
         : 'Unspecified intake',
@@ -975,6 +980,7 @@ export function App() {
 
   const handleEquipOrRunItem = useCallback(
     (item: CatalogItem) => {
+      if(CASE_FILE.delivery&&!CASE_FILE.catalog_available.includes(item.id))return;
       const gate = CASE_FILE.tool_mastery_gates.find((g) => g.tool_id === item.id);
       if (gate) {
         setEquippedToolId(gate.tool_id);
@@ -1001,12 +1007,12 @@ export function App() {
           sender: 'contact',
           authorName: 'Dr. Chen',
           speakerPortrait: 'attending_chen',
-          text: `Added ${item.shortLabel} to your Action Plan. Double-check drug allergies and weight (24.0 kg) before finishing.`,
+          text: `Added ${item.shortLabel} to your Action Plan. Double-check allergies and measured weight before finishing.`,
         });
         return;
       }
 
-      const resolvedResult = getCaseOrderResult(activeCaseId, item);
+      const resolvedResult = CASE_FILE.delivery ? CASE_FILE.delivery.orders[item.id] : getCaseOrderResult(activeCaseId, item);
       if (resolvedResult) {
         const alreadyOrdered = findings.some((f) => f.toolId === item.id);
         const nextMin = alreadyOrdered ? minutesUsed : minutesUsed + item.timeCostMinutes;
@@ -1167,8 +1173,8 @@ export function App() {
             sender: 'contact',
             authorName: member.shortName,
             speakerPortrait: member.id,
-            text: 'Verified: NKDA and 24.0 kg — safe for weight-based ibuprofen/acetaminophen and high-dose amoxicillin (80–90 mg/kg/day BID).',
-            clueTag: 'Pharmacy verified: 24.0 kg weight + NKDA confirmed safe for first-line amoxicillin',
+            text: 'No known drug allergies reported. Review current medicines and contraindications before prescribing.',
+            clueTag: 'Pharmacy reviewed the allergy history',
           },
           nextMin,
         );
@@ -1207,10 +1213,12 @@ export function App() {
     historySource: UnifiedThreadMessage[],
     fallbackPersona: string,
   ): Promise<string | null> => {
-    if (!user || aiConfig.provider === 'offline' || !aiConfig.hasApiKey) return null;
+    const localPatient = import.meta.env.DEV && activeCaseId === 'pcp_005_uti' && adult && immersive && member.id === 'patient_leo';
+    if (!localPatient && (!user || aiConfig.provider === 'offline' || !aiConfig.hasApiKey)) return null;
     try {
-      const idToken = await user.getIdToken();
+      const idToken = localPatient ? '' : await user!.getIdToken();
       const resp = await requestAiContactReply({
+        localPatient,
         idToken,
         contactName: contact?.name ?? member.shortName,
         contactRole: contact?.role ?? member.roleLine,
@@ -1254,6 +1262,7 @@ export function App() {
       setPlayerState((prev) => recordTermUsage(prev, usedTerms));
     }
 
+    if (adult && member.id === 'patient_leo') window.dispatchEvent(new Event('rounds:listen'));
     const priorHistory = threads[member.id] ?? [];
     appendToThread(member.id, {
       sender: 'player',
@@ -1261,8 +1270,30 @@ export function App() {
       text,
     });
 
+    if (adult && immersive && member.id === 'patient_leo' && !/\b(don't|do not|can't|cannot|when|pain|hurt|worse|better)\b/i.test(text)) {
+      const permission = CASE_FILE.sensory_media.abdominal_exam?.consent;
+      if (permission && /\b(okay|ok|alright|all right|permission|mind|may i|can i|could i)\b/i.test(text)
+          && /\b(examin\w*|check\w*|feel\w*|press\w*|palpat\w*|touch\w*)\b/i.test(text)
+          && /\b(abdomen|abdominal|tummy|stomach|belly|flanks?)\b/i.test(text)) {
+        appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:permission});
+        return;
+      }
+      const side = text.match(/\b(?:lie|lay|turn|roll|flip|go)\b.*\b(left|right)\b/i);
+      const pose = /\b(?:raise|lift|put|hold)\b.*\b(?:arms?|hands?)\b|\b(?:hands|arms) up\b/i.test(text) && !/\bdown\b/i.test(text) ? 'Raise arms'
+        : /\b(?:lower|relax)\b.*\barms?\b|\b(?:arms?|hands?) down\b/i.test(text) ? 'Lower arms'
+        : side ? (side[1].toLowerCase()==='left'?'Lie on left side':'Lie on right side')
+        : /\b(?:lie|lay|turn|roll|flip|go)\b.*\b(?:stomach|belly|front|face down|prone)\b/i.test(text) ? 'Lie on stomach'
+        : /\b(?:lie|lay|turn|roll)\b.*\b(?:back|down|supine)\b/i.test(text) ? 'Lie on back'
+        : /\b(?:stand up|please stand|you stand|get up)\b/i.test(text) || /^stand[.!]?$/i.test(text.trim()) ? 'Stand'
+        : /\bsit\b/i.test(text) ? 'Sit' : '';
+      if (pose) {
+        window.dispatchEvent(new CustomEvent('rounds:pose',{detail:pose}));
+        appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:'Okay, I can do that.'});
+        return;
+      }
+    }
     const requested = findArea(text);
-    if (member.id === 'patient_leo' && requested && /\b(inspect|examine|look (?:at|inside|in)|check|palpate|show me|open your mouth|say ah+)/i.test(text)) {
+    if (!(adult && immersive) && member.id === 'patient_leo' && requested && /\b(inspect|examine|look (?:at|inside|in)|check|palpate|show me|open your mouth|say ah+)/i.test(text)) {
       inspectArea(requested);
       appendToThread(member.id, { sender: 'contact', authorName: member.shortName, text: 'Okay.' });
       return;
@@ -1289,7 +1320,7 @@ export function App() {
           member,
           text,
           priorHistory,
-          'Warm, calm Socratic attending physician Dr. Chen. Never spoil the diagnosis before the clinician examines the patient. Keep guidance concise and grounded in what is actually recorded in the chart.',
+          CASE_FILE.delivery?.staff.attending_chen.persona ?? 'Warm, calm Socratic attending physician Dr. Chen. Never spoil the diagnosis before the clinician examines the patient. Keep guidance concise and grounded in what is actually recorded in the chart.',
         );
         appendToThread('attending_chen', {
           sender: 'contact',
@@ -1370,7 +1401,7 @@ export function App() {
             'pharm_samir',
             {
               sender: 'contact',
-              authorName: 'Samir Patel, PharmD',
+              authorName: pharmContact.name,
               speakerPortrait: 'pharm_samir',
               text: aiReply ?? resolved.reply,
               clueTag: resolved.clueTag,
@@ -1384,10 +1415,11 @@ export function App() {
 
     const nextMin = minutesUsed + 1;
     setMinutesUsed(nextMin);
-    const defaultStaffReply =
+    const configuredStaff=CASE_FILE.delivery?.staff[member.id];
+    const defaultStaffReply = configuredStaff?.fallback ?? (activeCaseId!=='pcp_001_otitis'?'Which observation or recorded measurement would you like me to check?':
       member.id === 'ma_jordan'
-        ? 'The child was quiet and leaning toward his right side when I brought them back. Tap any unlocked delegation chip above if you want me to run basic checks.'
-        : 'Fever is breaking back through four hours after 5 a.m. ibuprofen while pulse and breathing stay stable. Ready to run parallel checks.';
+        ? 'Leah was quiet and leaning toward her right side when I brought her back. Tap any unlocked delegation chip above if you want me to run basic checks.'
+        : 'Fever is breaking back through four hours after 5 a.m. ibuprofen while pulse and breathing stay stable. Ready to run parallel checks.');
 
     void (async () => {
       const aiReply = await tryAiReply(
@@ -1395,9 +1427,9 @@ export function App() {
         member,
         text,
         priorHistory,
-        member.id === 'ma_jordan'
+        configuredStaff?.persona ?? (member.id === 'ma_jordan'
           ? 'Helpful Medical Assistant Jordan. Can observe posture and run delegated basic vitals. Cannot diagnose or prescribe.'
-          : 'Experienced ICU/ER nurse Priya. Concise, clinical, tracks trends and executes delegated checks. Cannot diagnose for the clinician.',
+          : 'Experienced ICU/ER nurse Priya. Concise, clinical, tracks trends and executes delegated checks. Cannot diagnose for the clinician.'),
       );
       appendToThread(
         member.id,
@@ -1477,7 +1509,7 @@ export function App() {
     const choseTargetedPlan =
       soapDraft.selectedRxIds.includes('rx_amoxicillin') ||
       soapDraft.selectedRxIds.includes('rx_watchful_safety');
-    if (diagnosisMatched && choseTargetedPlan && !soapDraft.selectedRxIds.includes('rx_ear_drops')) {
+    if (CASE_FILE.case_id==='pcp_001_otitis' && diagnosisMatched && choseTargetedPlan && !soapDraft.selectedRxIds.includes('rx_ear_drops')) {
       updated = recordConceptsBatch(
         updated,
         ['eustachian_drainage', 'beta_lactam_pharmacology'],
@@ -1546,7 +1578,7 @@ export function App() {
     const doneIds = new Set(findings.map((f) => f.toolId));
     const missing: string[] = [];
     const nudge = CASE_FILE.second_opinion_nudge;
-    const checks = activeCaseId === 'pcp_002_strep'
+    const checks = CASE_FILE.delivery || ['pcp_002_strep','pcp_004_cellulitis','pcp_005_uti'].includes(activeCaseId)
       ? [nudge.trigger_if_missed_tool, nudge.secondary_missed_tool]
       : ['otoscope', 'vitals_temp'];
     for (const id of checks) if (id && !doneIds.has(id)) missing.push(id);
@@ -1564,7 +1596,7 @@ export function App() {
     const targetCase = CASE_REGISTRY[nextCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
     auscultationSynth.stop();
     setBriefing(true);
-    setExamArea('throat');
+    setExamArea(targetCase.delivery?.exam.area ?? (targetCase.case_id==='pcp_004_cellulitis'?'legs':targetCase.case_id==='pcp_002_strep'?'throat':''));
     setImmersive(false);
     setActiveCaseId(targetCase.case_id);
     setMinutesUsed(0);
@@ -1585,7 +1617,7 @@ export function App() {
     setActiveCastId('patient_leo');
     setActiveLens('bedside');
     setEquippedToolId(
-      targetCase.case_id === 'pcp_002_strep' ? 'inspection_general' : 'otoscope',
+      targetCase.delivery || targetCase.case_id === 'pcp_002_strep' ? 'inspection_general' : 'otoscope',
     );
     setMobilePane('room');
     setPendingRationaleGate(null);
@@ -1659,7 +1691,25 @@ export function App() {
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
     <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
       {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
-        <Clinic findings={findings} minutes={minutesUsed} panel={drawer ? mobilePane : ''} speaker={activeCastId}
+        <Clinic inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
+            if(id.startsWith('palpation:')){
+              const site=CASE_FILE.sensory_media.abdominal_exam?.palpation?.[id.slice(10)];
+              if(!site || findings.some(f=>f.toolId===id)) return;
+              setFindings(prev=>prev.some(f=>f.toolId===id)?prev:[{toolId:id,label:site.label,summary:site.finding,detail:site.finding,status:site.discomfort?'abnormal':'normal',measuredAtMin:minutesUsed},...prev]);
+              const complete=['lower','leftFlank','rightFlank'].every(key=>
+                'palpation:'+key===id || findings.some(f=>f.toolId==='palpation:'+key));
+              if(!complete)return;
+              id='inspection_general';
+            }
+            if(id==='oxygen' && summary){
+              setFindings(prev=>prev.some(f=>f.toolId===id)?prev:[{toolId:id,label:'Pulse oximetry',summary,detail:summary,status:'info',measuredAtMin:minutesUsed},...prev]);
+              return;
+            }
+            const gate=CASE_FILE.tool_mastery_gates.find(g=>g.tool_id===id);
+            if(gate && !findings.some(f=>f.toolId===id)) {
+              handlePerformAndRecordTool(summary ? {...gate, finding_summary:summary, finding_detail:summary, status:'info',patient_specific_rationale:''} : gate);
+            }
+          }} reply={threads.patient_leo?.filter(m => m.sender === 'contact').at(-1)} findings={findings} minutes={minutesUsed} panel={drawer ? mobilePane : ''} speaker={activeCastId}
           leave={reason => { setImmersive(false); if (reason) showMobileToast(reason); }}
           act={action => {
             if (action === 'close') { setDrawer(false); return; }
@@ -1671,7 +1721,14 @@ export function App() {
               return;
             }
             if (activeCastId === 'science_noor') setActiveCastId('patient_leo');
-            if (action === 'notes') { setMobilePane('notes'); return; }
+            if (action === 'notes' || action === 'checks' || action === 'possibilities' || action === 'plan') {
+              setMobilePane('notes');
+              requestAnimationFrame(() => {
+                const section = action === 'notes' ? 'story' : action;
+                document.getElementById('notes-' + section + '-title')?.closest('section')?.scrollIntoView({block:'start'});
+              });
+              return;
+            }
             if (action === 'room') { setActiveLens('bedside'); setMobilePane('room'); return; }
             const item = UNIFIED_CATALOG.find(i => i.id === action);
             if (item) handleEquipOrRunItem(item);
@@ -1685,7 +1742,7 @@ export function App() {
 
       {/* ZONE 1: Slim Context Top Strip */}
       <TopLedgerStrip
-        enterRoom={activeCaseId === "pcp_002_strep" && !immersive ? enterClinic : undefined}
+        enterRoom={(adult || activeCaseId === "pcp_002_strep") && !immersive ? enterClinic : undefined}
         caseFile={CASE_FILE}
         uiStage={uiStage}
         patientIdentity={patientIdentity}
@@ -1735,7 +1792,7 @@ export function App() {
               if (action === 'back') {
                 setPendingSecondOpinionTools(null);
                 const firstMissing = pendingSecondOpinionTools?.[0] ?? 'otoscope';
-                if (firstMissing === 'inspection_general') setExamArea('throat');
+                if (firstMissing === 'inspection_general' && activeCaseId === 'pcp_002_strep') setExamArea('throat');
                 setEquippedToolId(firstMissing);
                 setActiveLens('focused');
                 setMobilePane('room');
@@ -2004,7 +2061,7 @@ export function App() {
 
       {/* ZONE 5: Bottom Thumb Dock (Wooden Tool Bar + Mobile 3-Tab Switcher) */}
       <div className="bottom-dock-stack">
-        <HybridBottomDock
+        <HybridBottomDock available={CASE_FILE.delivery?CASE_FILE.catalog_available:undefined}
           uiStage={uiStage}
           playerState={playerState}
           glossaryTerms={CASE_FILE.glossary_terms}
@@ -2035,7 +2092,7 @@ export function App() {
       <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
 
       {/* Searchable All Tests & Labs / Hotbar Customization Dialog */}
-      <CatalogChestModal
+      <CatalogChestModal available={CASE_FILE.delivery?CASE_FILE.catalog_available:undefined}
         open={catalogOpen}
         playerState={playerState}
         glossaryTerms={CASE_FILE.glossary_terms}
@@ -2126,12 +2183,12 @@ export function App() {
             ))}
           </select>
           <button className="btn" onClick={() => setFollowUp(true)}>Family follow-up</button>
-          {activeCaseId === 'pcp_002_strep' &&
+          {(adult || activeCaseId === 'pcp_002_strep') &&
             <button className="btn btn--primary" onClick={enterClinic}>Enter 3D room</button>}
           <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
         </div>}>
-        <img className="briefing-photo" src={resolveCaseMediaUrl(CASE_FILE.sensory_media.patient_visual)}
-          alt={CASE_FILE.sensory_media.patient_visual_alt} />
+        {CASE_FILE.sensory_media.patient_visual && <img className="briefing-photo" src={resolveCaseMediaUrl(CASE_FILE.sensory_media.patient_visual)}
+          alt={CASE_FILE.sensory_media.patient_visual_alt} />}
         <h3>{CASE_FILE.patient.name}, {CASE_FILE.patient.age}</h3>
         <p>{CASE_FILE.patient.chief_complaint}</p>
         <h3>What to practice</h3>

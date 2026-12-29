@@ -110,7 +110,7 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
         tone: 'ochre' as const,
         badge: 'Blocked at Intact Eardrum',
         summary:
-          'Topical drops stay in the outer canal and cannot cross Leo’s intact tympanic membrane. Drops only reach the middle ear if the drum has perforated or ear tubes are present.',
+          'Topical drops stay in the outer canal and cannot cross Leah’s intact tympanic membrane. Drops only reach the middle ear if the drum has perforated or ear tubes are present.',
       };
     }
     if (microbe === 'bacteria') {
@@ -874,18 +874,17 @@ export const DebriefDeepDive: React.FC<DebriefDeepDiveProps> = ({
                 aria-hidden="true"
                 style={{ color: 'var(--jade)', flexShrink: 0 }}
               />
-              <span>Dig Deeper · Socratic Science Tutor (Dr. Noor)</span>
+              <span>Explore the science with Dr. Noor</span>
             </span>
             <span className="deep-dive-badge">No Time Cost</span>
           </summary>
 
           <div className="deep-dive-body">
-            <SocraticScienceTutor
-              key={caseFile.case_id}
+            <SocraticScienceTutor key={caseFile.case_id} caseFile={caseFile}
+
               terms={caseFile.glossary_terms}
               scaffolding={scaffolding}
               focusConceptId={focusConceptId}
-              caseContext={`${caseFile.title}: ${caseFile.patient.age}-year-old${caseFile.patient.sex_gender ? ` ${caseFile.patient.sex_gender}` : ''}, chief complaint "${caseFile.patient.chief_complaint}". Diagnosis: ${typeof caseFile.soap_ground_truth.diagnosis === 'string' ? caseFile.soap_ground_truth.diagnosis : ((caseFile.soap_ground_truth.diagnosis as unknown as { primary_label?: string })?.primary_label ?? '')}. Temp: ${caseFile.patient.vitals.temp ?? caseFile.patient.vitals.Temp ?? 'n/a'}.`}
               onSelectTerm={onSelectTerm}
               onRecordScienceConcepts={(conceptIds, depth) =>
                 onExploreConcepts(conceptIds, depth)
