@@ -159,7 +159,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
         ...prev,
         planCategory:
           prev.planCategory ||
-          (rxId === 'rx_watchful_safety' ? 'watchful_waiting' : 'medication'),
+          (caseFile.delivery ? caseFile.rx_options.find(rx=>rx.id===rxId)?.category ?? 'follow_up' : rxId === 'rx_watchful_safety' ? 'watchful_waiting' : 'medication'),
         selectedRxIds: nextIds,
       };
     });
@@ -745,7 +745,8 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
             }
           >
             <option value="">Choose primary next step…</option>
-            <option value="medication">Medications (Pain Relief + Antibiotic)</option>
+            <option value="medication">{caseFile.delivery?'Medication':'Medications (Pain Relief + Antibiotic)'}</option>
+            {caseFile.delivery && <option value="follow_up">Conservative care and follow-up</option>}
             <option value="watchful_waiting">Watch &amp; Wait (48h Safety-Net Plan)</option>
             <option value="reassurance">Home Comfort &amp; Reassurance</option>
             <option value="referral">Specialist / Urgent Referral</option>
@@ -754,7 +755,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
           <ul className="ruled-list">
             {caseFile.rx_options.slice(0, 4).map((rx) => {
               const checked = soapDraft.selectedRxIds.includes(rx.id);
-              const tag =
+              const tag = rx.category==='follow_up'?'[ Care ]':
                 rx.id === 'rx_watchful_safety'
                   ? '[ Watch & Wait ]'
                   : rx.id === 'rx_analgesia'

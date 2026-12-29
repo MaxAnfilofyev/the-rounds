@@ -1,0 +1,581 @@
+{
+  "case_id": "pcp_008_knee",
+  "title": "Room 9 · The staircase",
+  "subtitle": "Primary care · Evelyn Ward, 66",
+  "stage": 1,
+  "specialty": "primary_care",
+  "assistant_tier": "none_solo",
+  "entry_mode": "fresh_intake",
+  "budget": {
+    "time_minutes": 20,
+    "max_questions": null,
+    "test_cost_cap": null
+  },
+  "delivery": {
+    "shortLabel": "Case #8 · Knee pain",
+    "steps": [
+      "Ask about timing, triggers and limitations involving the right knee.",
+      "Compare both knees and check function.",
+      "Explain the pattern, agree on a first step and discuss when to return."
+    ],
+    "companion": true,
+    "staff": {
+      "attending_chen": {
+        "greeting": "Dr. Chen here. What stands out about the right knee?",
+        "persona": "You are Dr. Chen. Coach the learner on right knee assessment without giving away the diagnosis.",
+        "fallback": "How long does morning stiffness last?",
+        "prompts": [
+          {
+            "label": "Next step",
+            "question": "What should I check about the right knee?"
+          }
+        ]
+      },
+      "ma_jordan": {
+        "greeting": "Jordan here. What stands out about the right knee?",
+        "persona": "You are Jordan. Coach the learner on right knee assessment without giving away the diagnosis.",
+        "fallback": "How long does morning stiffness last?",
+        "prompts": [
+          {
+            "label": "Next step",
+            "question": "What should I check about the right knee?"
+          }
+        ]
+      },
+      "icu_priya": {
+        "greeting": "Priya here. What stands out about the right knee?",
+        "persona": "You are Priya. Coach the learner on right knee assessment without giving away the diagnosis.",
+        "fallback": "How long does morning stiffness last?",
+        "prompts": [
+          {
+            "label": "Next step",
+            "question": "What should I check about the right knee?"
+          }
+        ]
+      }
+    },
+    "science": [
+      {
+        "domain": "physics",
+        "label": "Load",
+        "question": "Why do stairs hurt?",
+        "explanation": "Climbing stairs requires the thigh muscles to generate force while the knee is bent, increasing joint loading.",
+        "keywords": [
+          "load"
+        ]
+      },
+      {
+        "domain": "anatomy",
+        "label": "Joint surfaces",
+        "question": "What cushions a knee?",
+        "explanation": "Cartilage covers the ends of the bones. The menisci help distribute forces across the joint.",
+        "keywords": [
+          "joint",
+          "surfaces"
+        ]
+      },
+      {
+        "domain": "biology",
+        "label": "Stiffness",
+        "question": "Why ask about stiffness?",
+        "explanation": "Short stiffness after rest can accompany joint wear. Prolonged morning stiffness raises other possibilities.",
+        "keywords": [
+          "stiffness"
+        ]
+      },
+      {
+        "domain": "chemistry",
+        "label": "Pain signals",
+        "question": "How can a joint ache?",
+        "explanation": "Chemical signals can sensitize nerve endings in the joint lining and nearby tissues.",
+        "keywords": [
+          "pain",
+          "signals"
+        ]
+      }
+    ],
+    "exam": {
+      "area": "knees",
+      "patientDescription": "66-year-old woman with short silver hair and a fuller build",
+      "finding": "Right knee has mild bony enlargement. No redness or visible effusion. Left knee looks normal.",
+      "reaction": "It catches a little when I bend it.",
+      "otherAreas": {}
+    },
+    "orders": {},
+    "acceptedDiagnoses": [
+      "osteoarthritis",
+      "OA",
+      "knee OA",
+      "right knee osteoarthritis",
+      "osteoarthritis of the knee"
+    ],
+    "excludedDiagnoses": [],
+    "ideas": [
+      {
+        "label": "Inflammatory arthritis",
+        "suggestedTest": "How long does morning stiffness last?"
+      }
+    ],
+    "planFeedback": "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review. Seek urgent assessment for a hot swollen joint, fever or inability to bear weight.",
+    "review": {
+      "intake": true,
+      "patient": true,
+      "companion": true,
+      "team": true,
+      "chen": true,
+      "noor": true,
+      "exam": true,
+      "orders": true,
+      "scoring": true,
+      "review": true
+    }
+  },
+  "patient": {
+    "name": "Evelyn Ward",
+    "age": 66,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
+    "status": "responsive",
+    "chief_complaint": "My right knee aches on the stairs.",
+    "pain_level": 4,
+    "pain_description": "Dull ache with activity",
+    "known_at_start": {
+      "name": true,
+      "age": true,
+      "sex_gender": true,
+      "race_ethnicity": false,
+      "chief_complaint": true
+    },
+    "unknown_placeholders": {
+      "name": "Unknown",
+      "age": "Unknown",
+      "sex_gender": "Unknown",
+      "chief_complaint": "Ask the patient"
+    },
+    "interview_behavior": [
+      "omits_until_asked"
+    ],
+    "vitals": {
+      "temp": "36.7 °C",
+      "hr": "74 bpm",
+      "bp": "128/76 mmHg",
+      "rr": "16 /min",
+      "spo2": "98% RA",
+      "weight": "71 kg"
+    },
+    "voice_rate": 0.93,
+    "body": "older-adult"
+  },
+  "contacts": [
+    {
+      "id": "patient_leo",
+      "role": "Patient",
+      "name": "Evelyn Ward",
+      "availability": "in_person",
+      "availability_label": "In person",
+      "language_register": "lay",
+      "greeting": "My right knee aches on the stairs.",
+      "static_note": null,
+      "persona_prompt": "Speak as Evelyn Ward, age 66. Answer in plain language only when asked. Do not name the condition.",
+      "fallback_reply": "The ache crept up over eight months. Walking downhill makes it worse. My knee feels stiff for ten minutes after I wake up.",
+      "knows": [
+        "The ache crept up over eight months. Walking downhill makes it worse. My knee feels stiff for ten minutes after I wake up.",
+        "No injury, locking, fever or sudden swelling. I can still walk."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right knee history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": [
+        {
+          "id": "patient_leo_1",
+          "label": "Stair climbing",
+          "question": "How long does morning stiffness last?",
+          "keywords": [
+            "history",
+            "when",
+            "how",
+            "finger",
+            "stiff",
+            "night",
+            "detail"
+          ],
+          "response": "The ache crept up over eight months. Walking downhill makes it worse. My knee feels stiff for ten minutes after I wake up.",
+          "clue_tag": "The ache crept up over eight months. Walking downhill makes it worse. My knee feels stiff for ten minutes after I wake up."
+        },
+        {
+          "id": "safety",
+          "label": "Other symptoms",
+          "question": "Any injury or other symptoms?",
+          "keywords": [
+            "injury",
+            "fever",
+            "weakness",
+            "trauma",
+            "other"
+          ],
+          "response": "No injury, locking, fever or sudden swelling. I can still walk.",
+          "clue_tag": "No injury, locking, fever or sudden swelling. I can still walk."
+        }
+      ]
+    },
+    {
+      "id": "mom_elena",
+      "role": "Adult son",
+      "name": "Paul Ward",
+      "availability": "in_person",
+      "availability_label": "With permission",
+      "language_register": "lay",
+      "greeting": "Mum has started avoiding the stairs.",
+      "static_note": null,
+      "persona_prompt": "Paul Ward discussing the right knee. Stay within your role and known facts.",
+      "fallback_reply": "She walks to the shops but rests halfway home.",
+      "knows": [
+        "She walks to the shops but rests halfway home."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right knee history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": [
+        {
+          "id": "mom_elena_1",
+          "label": "More detail",
+          "question": "What can you tell me about the right knee?",
+          "keywords": [
+            "history",
+            "when",
+            "how",
+            "finger",
+            "stiff",
+            "night",
+            "detail"
+          ],
+          "response": "She walks to the shops but rests halfway home.",
+          "clue_tag": "She walks to the shops but rests halfway home."
+        }
+      ]
+    },
+    {
+      "id": "pharm_samir",
+      "role": "Pharmacist",
+      "name": "Samir Patel",
+      "availability": "text_page",
+      "availability_label": "Clinic pharmacy",
+      "language_register": "clinical",
+      "greeting": "Pharmacy here. What have you considered for the right knee?",
+      "static_note": null,
+      "persona_prompt": "Samir Patel discussing the right knee. Stay within your role and known facts.",
+      "fallback_reply": "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review.",
+      "knows": [
+        "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right knee history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": [
+        {
+          "id": "pharm_samir_1",
+          "label": "More detail",
+          "question": "What can you tell me about the right knee?",
+          "keywords": [
+            "history",
+            "when",
+            "how",
+            "finger",
+            "stiff",
+            "night",
+            "detail"
+          ],
+          "response": "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review.",
+          "clue_tag": "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review."
+        }
+      ]
+    },
+    {
+      "id": "rn_chloe",
+      "role": "Triage nurse",
+      "name": "Chloe",
+      "availability": "notes_only",
+      "availability_label": "Intake note",
+      "language_register": "clinical",
+      "greeting": "Intake · My right knee aches on the stairs.",
+      "static_note": "Intake · My right knee aches on the stairs. Check both knees and document any differences.",
+      "persona_prompt": null,
+      "fallback_reply": null,
+      "knows": [
+        "Check both knees and document any differences."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right knee history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": []
+    }
+  ],
+  "sensory_media": {
+    "patient_visual": "/media/older-adult.jpg",
+    "patient_visual_alt": "Evelyn Ward seated in the examination room",
+    "bedside_cues": [
+      {
+        "id": "comfort",
+        "label": "Activity",
+        "clinical_note": "Rises slowly from the chair."
+      }
+    ],
+    "exam_overlays": {},
+    "auscultation_audio": {
+      "lungs": {
+        "file": "synth:vesicular_normal",
+        "baseline_comparison": "Within baseline",
+        "label": "lungs",
+        "patient_description": "Clear breath sounds bilaterally.",
+        "baseline_description": "Clear breath sounds bilaterally."
+      },
+      "heart": {
+        "file": "synth:heart_74bpm",
+        "baseline_comparison": "Within baseline",
+        "label": "heart",
+        "patient_description": "Regular rhythm at 74 bpm.",
+        "baseline_description": "Regular rhythm at 74 bpm."
+      }
+    }
+  },
+  "suggested_starter_tray": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "catalog_available": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "rx_options": [
+    {
+      "id": "rx_support",
+      "category": "follow_up",
+      "name": "Tailored exercise and physiotherapy",
+      "detail": "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review.",
+      "appropriate": true
+    },
+    {
+      "id": "rx_rest_only",
+      "category": "follow_up",
+      "name": "Complete rest without follow-up",
+      "detail": "Avoid all activity indefinitely.",
+      "appropriate": false
+    }
+  ],
+  "order_sets": [],
+  "tool_mastery_gates": [
+    {
+      "tool_id": "inspection_general",
+      "label": "Knee examination",
+      "category": "exam",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Compare both knees and assess function.",
+      "patient_specific_rationale": "Localize the symptoms.",
+      "level_2_prompt": "Why use Knee examination when evaluating the right knee?",
+      "required_terms": [
+        "function"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Right knee has mild bony enlargement. No redness or visible effusion. Left knee looks normal. Crepitus on right knee flexion with mild medial joint tenderness. No excess warmth.",
+      "finding_detail": "Right knee has mild bony enlargement. No redness or visible effusion. Left knee looks normal. Crepitus on right knee flexion with mild medial joint tenderness. No excess warmth.",
+      "status": "abnormal",
+      "vital_keys": []
+    },
+    {
+      "tool_id": "vitals_temp",
+      "label": "Temperature",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Measure oral temperature.",
+      "patient_specific_rationale": "Check for systemic illness.",
+      "level_2_prompt": "Why use Temperature when evaluating the right knee?",
+      "required_terms": [
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "36.7 °C",
+      "finding_detail": "36.7 °C",
+      "status": "normal",
+      "vital_keys": [
+        "temp"
+      ]
+    },
+    {
+      "tool_id": "vitals_bp",
+      "label": "Vital signs",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Fit the cuff on the upper arm.",
+      "patient_specific_rationale": "Establish baseline observations.",
+      "level_2_prompt": "Why use Vital signs when evaluating the right knee?",
+      "required_terms": [
+        "pressure"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "128/76 mmHg · 74 bpm · 16 /min · 98% RA · 71 kg",
+      "finding_detail": "128/76 mmHg · 74 bpm · 16 /min · 98% RA · 71 kg",
+      "status": "normal",
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ]
+    },
+    {
+      "tool_id": "stethoscope",
+      "label": "Auscultation",
+      "category": "exam",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Compare both lung fields and listen to the heart.",
+      "patient_specific_rationale": "Assess cardiopulmonary status.",
+      "level_2_prompt": "Why use Auscultation when evaluating the right knee?",
+      "required_terms": [
+        "lungs"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Regular heart rhythm and clear lungs.",
+      "finding_detail": "Regular heart rhythm and clear lungs.",
+      "status": "normal",
+      "vital_keys": []
+    }
+  ],
+  "delegated_handoffs": [],
+  "wild_goose_chase_defaults": "Explain how any extra test would change management.",
+  "wild_goose_options": [],
+  "optional_deep_dive": {
+    "title": "Joint surfaces",
+    "subtitle": "Cartilage covers the ends of the bones. The menisci help distribute forces across the joint.",
+    "concept_ids": []
+  },
+  "glossary_terms": [
+    {
+      "term": "Joint surfaces",
+      "plain_english": "Cartilage covers the ends of the bones. The menisci help distribute forces across the joint.",
+      "roots": "Anatomy"
+    }
+  ],
+  "soap_ground_truth": {
+    "subjective_key_clues": [
+      "The ache crept up over eight months. Walking downhill makes it worse. My knee feels stiff for ten minutes after I wake up.",
+      "No injury, locking, fever or sudden swelling. I can still walk."
+    ],
+    "objective_key_clues": [
+      "Right knee has mild bony enlargement. No redness or visible effusion. Left knee looks normal.",
+      "Crepitus on right knee flexion with mild medial joint tenderness. No excess warmth."
+    ],
+    "diagnosis": "Knee osteoarthritis",
+    "differentials": [
+      {
+        "condition": "Inflammatory arthritis",
+        "rule_out_reason": "Brief stiffness and activity-related pain favor a mechanical pattern."
+      }
+    ],
+    "optimal_next_test": "Clinical assessment without routine imaging",
+    "optimal_next_test_options": [
+      "Clinical assessment without routine imaging",
+      "Routine whole-body imaging"
+    ],
+    "plan": {
+      "category": "follow_up",
+      "details": "Agree on gradual strengthening and aerobic exercise tailored to her goals. Offer physiotherapy and arrange review. Seek urgent assessment for a hot swollen joint, fever or inability to bear weight."
+    }
+  },
+  "second_opinion_nudge": {
+    "trigger_if_missed_tool": "inspection_general",
+    "secondary_missed_tool": "vitals_temp",
+    "nudge_message": "Compare both knees before finishing."
+  },
+  "svg_debrief": {
+    "title": "Knee osteoarthritis",
+    "caption": "Brief stiffness and activity-related pain favor a mechanical pattern.",
+    "left_panel": {
+      "label": "History",
+      "subtitle": "Stair climbing",
+      "nodes": [
+        "The ache crept up over eight months. Walking downhill makes it worse. My knee feels stiff for ten minutes after I wake up."
+      ]
+    },
+    "right_panel": {
+      "label": "Exam",
+      "subtitle": "right knee",
+      "nodes": [
+        "Crepitus on right knee flexion with mild medial joint tenderness. No excess warmth."
+      ]
+    }
+  },
+  "debrief_known_vs_untested": {
+    "known_proved": [
+      "Crepitus on right knee flexion with mild medial joint tenderness. No excess warmth."
+    ],
+    "untested_missing_check": "Seek urgent assessment for a hot swollen joint, fever or inability to bear weight."
+  },
+  "socratic_hints": [
+    "How long does morning stiffness last?",
+    "Compare both knees.",
+    "Are there signs of systemic illness?",
+    "Brief stiffness and activity-related pain favor a mechanical pattern.",
+    "What could improve daily function safely?"
+  ]
+}

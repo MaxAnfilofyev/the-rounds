@@ -168,6 +168,7 @@ export interface CaseFile {
   patient: {
     name: string;
     age: number;
+    body?: 'older-adult';
     voice_rate?: number;
     pronouns: string;
     sex_gender?: string;

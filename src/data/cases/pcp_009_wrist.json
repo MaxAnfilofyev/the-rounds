@@ -1,0 +1,580 @@
+{
+  "case_id": "pcp_009_wrist",
+  "title": "Room 10 · A broken night",
+  "subtitle": "Primary care · Ruth Lewis, 63",
+  "stage": 1,
+  "specialty": "primary_care",
+  "assistant_tier": "none_solo",
+  "entry_mode": "fresh_intake",
+  "budget": {
+    "time_minutes": 20,
+    "max_questions": null,
+    "test_cost_cap": null
+  },
+  "delivery": {
+    "shortLabel": "Case #9 · Hand tingling",
+    "steps": [
+      "Ask about timing, triggers and limitations involving the right hand.",
+      "Compare both hands and check function.",
+      "Explain the pattern, agree on a first step and discuss when to return."
+    ],
+    "companion": true,
+    "staff": {
+      "attending_chen": {
+        "greeting": "Dr. Chen here. What stands out about the right hand?",
+        "persona": "You are Dr. Chen. Coach the learner on right hand assessment without giving away the diagnosis.",
+        "fallback": "Which fingers are affected?",
+        "prompts": [
+          {
+            "label": "Next step",
+            "question": "What should I check about the right hand?"
+          }
+        ]
+      },
+      "ma_jordan": {
+        "greeting": "Jordan here. What stands out about the right hand?",
+        "persona": "You are Jordan. Coach the learner on right hand assessment without giving away the diagnosis.",
+        "fallback": "Which fingers are affected?",
+        "prompts": [
+          {
+            "label": "Next step",
+            "question": "What should I check about the right hand?"
+          }
+        ]
+      },
+      "icu_priya": {
+        "greeting": "Priya here. What stands out about the right hand?",
+        "persona": "You are Priya. Coach the learner on right hand assessment without giving away the diagnosis.",
+        "fallback": "Which fingers are affected?",
+        "prompts": [
+          {
+            "label": "Next step",
+            "question": "What should I check about the right hand?"
+          }
+        ]
+      }
+    },
+    "science": [
+      {
+        "domain": "physics",
+        "label": "Pressure",
+        "question": "Why can a bent wrist cause tingling?",
+        "explanation": "Wrist flexion can raise pressure inside the narrow tunnel.",
+        "keywords": [
+          "pressure"
+        ]
+      },
+      {
+        "domain": "anatomy",
+        "label": "Median nerve",
+        "question": "Why is the little finger spared?",
+        "explanation": "The median nerve supplies sensation to the thumb, index, middle and part of the ring finger. The ulnar nerve supplies the little finger.",
+        "keywords": [
+          "median",
+          "nerve"
+        ]
+      },
+      {
+        "domain": "biology",
+        "label": "Nerve function",
+        "question": "How can compression affect touch?",
+        "explanation": "Compression can disrupt nerve signaling and reduce sensation in the affected fingers.",
+        "keywords": [
+          "nerve",
+          "function"
+        ]
+      },
+      {
+        "domain": "chemistry",
+        "label": "Ions",
+        "question": "How does a nerve carry a signal?",
+        "explanation": "Sodium and potassium ions moving across the nerve membrane help propagate electrical impulses.",
+        "keywords": [
+          "ions"
+        ]
+      }
+    ],
+    "exam": {
+      "area": "hands",
+      "patientDescription": "63-year-old woman with short silver hair and a fuller build",
+      "finding": "Both hands appear symmetric. No visible swelling or wasting of the thumb muscles.",
+      "reaction": "Those fingers feel less sensitive.",
+      "otherAreas": {}
+    },
+    "orders": {},
+    "acceptedDiagnoses": [
+      "CTS",
+      "right carpal tunnel syndrome",
+      "median nerve compression",
+      "median neuropathy at the wrist"
+    ],
+    "excludedDiagnoses": [],
+    "ideas": [
+      {
+        "label": "Ulnar neuropathy",
+        "suggestedTest": "Which fingers are affected?"
+      }
+    ],
+    "planFeedback": "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks. Arrange earlier review for weakness, persistent numbness or worsening function.",
+    "review": {
+      "intake": true,
+      "patient": true,
+      "companion": true,
+      "team": true,
+      "chen": true,
+      "noor": true,
+      "exam": true,
+      "orders": true,
+      "scoring": true,
+      "review": true
+    }
+  },
+  "patient": {
+    "name": "Ruth Lewis",
+    "age": 63,
+    "pronouns": "she/her",
+    "sex_gender": "Female (she/her)",
+    "status": "responsive",
+    "chief_complaint": "My right hand goes numb at night.",
+    "pain_level": 2,
+    "pain_description": "Intermittent tingling",
+    "known_at_start": {
+      "name": true,
+      "age": true,
+      "sex_gender": true,
+      "race_ethnicity": false,
+      "chief_complaint": true
+    },
+    "unknown_placeholders": {
+      "name": "Unknown",
+      "age": "Unknown",
+      "sex_gender": "Unknown",
+      "chief_complaint": "Ask the patient"
+    },
+    "interview_behavior": [
+      "omits_until_asked"
+    ],
+    "vitals": {
+      "temp": "36.7 °C",
+      "hr": "74 bpm",
+      "bp": "124/72 mmHg",
+      "rr": "16 /min",
+      "spo2": "98% RA",
+      "weight": "69 kg"
+    },
+    "voice_rate": 0.96,
+    "body": "older-adult"
+  },
+  "contacts": [
+    {
+      "id": "patient_leo",
+      "role": "Patient",
+      "name": "Ruth Lewis",
+      "availability": "in_person",
+      "availability_label": "In person",
+      "language_register": "lay",
+      "greeting": "My right hand goes numb at night.",
+      "static_note": null,
+      "persona_prompt": "Speak as Ruth Lewis, age 63. Answer in plain language only when asked. Do not name the condition.",
+      "fallback_reply": "For six weeks I have woken up with pins and needles in my thumb, index and middle fingers. Shaking my hand helps. My little finger feels normal.",
+      "knows": [
+        "For six weeks I have woken up with pins and needles in my thumb, index and middle fingers. Shaking my hand helps. My little finger feels normal.",
+        "No injury, neck pain, constant numbness or weakness. I can still do up buttons."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right hand history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": [
+        {
+          "id": "patient_leo_1",
+          "label": "Night symptoms",
+          "question": "Which fingers are affected?",
+          "keywords": [
+            "history",
+            "when",
+            "how",
+            "finger",
+            "stiff",
+            "night",
+            "detail"
+          ],
+          "response": "For six weeks I have woken up with pins and needles in my thumb, index and middle fingers. Shaking my hand helps. My little finger feels normal.",
+          "clue_tag": "For six weeks I have woken up with pins and needles in my thumb, index and middle fingers. Shaking my hand helps. My little finger feels normal."
+        },
+        {
+          "id": "safety",
+          "label": "Other symptoms",
+          "question": "Any injury or other symptoms?",
+          "keywords": [
+            "injury",
+            "fever",
+            "weakness",
+            "trauma",
+            "other"
+          ],
+          "response": "No injury, neck pain, constant numbness or weakness. I can still do up buttons.",
+          "clue_tag": "No injury, neck pain, constant numbness or weakness. I can still do up buttons."
+        }
+      ]
+    },
+    {
+      "id": "mom_elena",
+      "role": "Adult daughter",
+      "name": "Iris Lewis",
+      "availability": "in_person",
+      "availability_label": "With permission",
+      "language_register": "lay",
+      "greeting": "Mum wakes up and shakes her hand.",
+      "static_note": null,
+      "persona_prompt": "Iris Lewis discussing the right hand. Stay within your role and known facts.",
+      "fallback_reply": "It bothers her much more at night.",
+      "knows": [
+        "It bothers her much more at night."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right hand history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": [
+        {
+          "id": "mom_elena_1",
+          "label": "More detail",
+          "question": "What can you tell me about the right hand?",
+          "keywords": [
+            "history",
+            "when",
+            "how",
+            "finger",
+            "stiff",
+            "night",
+            "detail"
+          ],
+          "response": "It bothers her much more at night.",
+          "clue_tag": "It bothers her much more at night."
+        }
+      ]
+    },
+    {
+      "id": "pharm_samir",
+      "role": "Pharmacist",
+      "name": "Samir Patel",
+      "availability": "text_page",
+      "availability_label": "Clinic pharmacy",
+      "language_register": "clinical",
+      "greeting": "Pharmacy here. What have you considered for the right hand?",
+      "static_note": null,
+      "persona_prompt": "Samir Patel discussing the right hand. Stay within your role and known facts.",
+      "fallback_reply": "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks.",
+      "knows": [
+        "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right hand history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": [
+        {
+          "id": "pharm_samir_1",
+          "label": "More detail",
+          "question": "What can you tell me about the right hand?",
+          "keywords": [
+            "history",
+            "when",
+            "how",
+            "finger",
+            "stiff",
+            "night",
+            "detail"
+          ],
+          "response": "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks.",
+          "clue_tag": "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks."
+        }
+      ]
+    },
+    {
+      "id": "rn_chloe",
+      "role": "Triage nurse",
+      "name": "Chloe",
+      "availability": "notes_only",
+      "availability_label": "Intake note",
+      "language_register": "clinical",
+      "greeting": "Intake · My right hand goes numb at night.",
+      "static_note": "Intake · My right hand goes numb at night. Check both hands and document any differences.",
+      "persona_prompt": null,
+      "fallback_reply": null,
+      "knows": [
+        "Check both hands and document any differences."
+      ],
+      "does_not_know": [
+        "Unconfirmed results"
+      ],
+      "can_do": [
+        "Share right hand history"
+      ],
+      "cannot_do": [
+        "Decide the final diagnosis"
+      ],
+      "suggested_prompts": []
+    }
+  ],
+  "sensory_media": {
+    "patient_visual": "/media/older-adult.jpg",
+    "patient_visual_alt": "Ruth Lewis seated in the examination room",
+    "bedside_cues": [
+      {
+        "id": "comfort",
+        "label": "Activity",
+        "clinical_note": "Occasionally rubs her right hand."
+      }
+    ],
+    "exam_overlays": {},
+    "auscultation_audio": {
+      "lungs": {
+        "file": "synth:vesicular_normal",
+        "baseline_comparison": "Within baseline",
+        "label": "lungs",
+        "patient_description": "Clear breath sounds bilaterally.",
+        "baseline_description": "Clear breath sounds bilaterally."
+      },
+      "heart": {
+        "file": "synth:heart_74bpm",
+        "baseline_comparison": "Within baseline",
+        "label": "heart",
+        "patient_description": "Regular rhythm at 74 bpm.",
+        "baseline_description": "Regular rhythm at 74 bpm."
+      }
+    }
+  },
+  "suggested_starter_tray": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "catalog_available": [
+    "inspection_general",
+    "vitals_temp",
+    "vitals_bp",
+    "stethoscope"
+  ],
+  "rx_options": [
+    {
+      "id": "rx_support",
+      "category": "follow_up",
+      "name": "Neutral night splint",
+      "detail": "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks.",
+      "appropriate": true
+    },
+    {
+      "id": "rx_rest_only",
+      "category": "follow_up",
+      "name": "Complete rest without follow-up",
+      "detail": "Avoid all activity indefinitely.",
+      "appropriate": false
+    }
+  ],
+  "order_sets": [],
+  "tool_mastery_gates": [
+    {
+      "tool_id": "inspection_general",
+      "label": "Hand examination",
+      "category": "exam",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Compare both hands and assess function.",
+      "patient_specific_rationale": "Localize the symptoms.",
+      "level_2_prompt": "Why use Hand examination when evaluating the right hand?",
+      "required_terms": [
+        "function"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Both hands appear symmetric. No visible swelling or wasting of the thumb muscles. Reduced light touch at the right thumb, index and middle fingertips. Little finger sensation and thumb strength are preserved.",
+      "finding_detail": "Both hands appear symmetric. No visible swelling or wasting of the thumb muscles. Reduced light touch at the right thumb, index and middle fingertips. Little finger sensation and thumb strength are preserved.",
+      "status": "abnormal",
+      "vital_keys": []
+    },
+    {
+      "tool_id": "vitals_temp",
+      "label": "Temperature",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Measure oral temperature.",
+      "patient_specific_rationale": "Check for systemic illness.",
+      "level_2_prompt": "Why use Temperature when evaluating the right hand?",
+      "required_terms": [
+        "fever"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "36.7 °C",
+      "finding_detail": "36.7 °C",
+      "status": "normal",
+      "vital_keys": [
+        "temp"
+      ]
+    },
+    {
+      "tool_id": "vitals_bp",
+      "label": "Vital signs",
+      "category": "vitals",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Fit the cuff on the upper arm.",
+      "patient_specific_rationale": "Establish baseline observations.",
+      "level_2_prompt": "Why use Vital signs when evaluating the right hand?",
+      "required_terms": [
+        "pressure"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "124/72 mmHg · 74 bpm · 16 /min · 98% RA · 69 kg",
+      "finding_detail": "124/72 mmHg · 74 bpm · 16 /min · 98% RA · 69 kg",
+      "status": "normal",
+      "vital_keys": [
+        "bp",
+        "hr",
+        "rr",
+        "spo2",
+        "weight"
+      ]
+    },
+    {
+      "tool_id": "stethoscope",
+      "label": "Auscultation",
+      "category": "exam",
+      "time_cost_minutes": 1,
+      "placement_micro_step": "Compare both lung fields and listen to the heart.",
+      "patient_specific_rationale": "Assess cardiopulmonary status.",
+      "level_2_prompt": "Why use Auscultation when evaluating the right hand?",
+      "required_terms": [
+        "lungs"
+      ],
+      "accepted_plain_keywords": [
+        "check",
+        "compare",
+        "pain",
+        "vitals",
+        "heart",
+        "fever"
+      ],
+      "mastery_threshold_cases": 2,
+      "finding_summary": "Regular heart rhythm and clear lungs.",
+      "finding_detail": "Regular heart rhythm and clear lungs.",
+      "status": "normal",
+      "vital_keys": []
+    }
+  ],
+  "delegated_handoffs": [],
+  "wild_goose_chase_defaults": "Explain how any extra test would change management.",
+  "wild_goose_options": [],
+  "optional_deep_dive": {
+    "title": "Median nerve",
+    "subtitle": "The median nerve supplies sensation to the thumb, index, middle and part of the ring finger. The ulnar nerve supplies the little finger.",
+    "concept_ids": []
+  },
+  "glossary_terms": [
+    {
+      "term": "Median nerve",
+      "plain_english": "The median nerve supplies sensation to the thumb, index, middle and part of the ring finger. The ulnar nerve supplies the little finger.",
+      "roots": "Anatomy"
+    }
+  ],
+  "soap_ground_truth": {
+    "subjective_key_clues": [
+      "For six weeks I have woken up with pins and needles in my thumb, index and middle fingers. Shaking my hand helps. My little finger feels normal.",
+      "No injury, neck pain, constant numbness or weakness. I can still do up buttons."
+    ],
+    "objective_key_clues": [
+      "Both hands appear symmetric. No visible swelling or wasting of the thumb muscles.",
+      "Reduced light touch at the right thumb, index and middle fingertips. Little finger sensation and thumb strength are preserved."
+    ],
+    "diagnosis": "Carpal tunnel syndrome",
+    "differentials": [
+      {
+        "condition": "Ulnar neuropathy",
+        "rule_out_reason": "The little finger is spared. The affected fingers fit a different nerve."
+      }
+    ],
+    "optimal_next_test": "Focused sensory and motor examination",
+    "optimal_next_test_options": [
+      "Focused sensory and motor examination",
+      "Routine whole-body imaging"
+    ],
+    "plan": {
+      "category": "follow_up",
+      "details": "Offer a neutral wrist splint at night. Review symptoms and hand function in six weeks. Arrange earlier review for weakness, persistent numbness or worsening function."
+    }
+  },
+  "second_opinion_nudge": {
+    "trigger_if_missed_tool": "inspection_general",
+    "secondary_missed_tool": "vitals_temp",
+    "nudge_message": "Compare both hands before finishing."
+  },
+  "svg_debrief": {
+    "title": "Carpal tunnel syndrome",
+    "caption": "The little finger is spared. The affected fingers fit a different nerve.",
+    "left_panel": {
+      "label": "History",
+      "subtitle": "Night symptoms",
+      "nodes": [
+        "For six weeks I have woken up with pins and needles in my thumb, index and middle fingers. Shaking my hand helps. My little finger feels normal."
+      ]
+    },
+    "right_panel": {
+      "label": "Exam",
+      "subtitle": "right hand",
+      "nodes": [
+        "Reduced light touch at the right thumb, index and middle fingertips. Little finger sensation and thumb strength are preserved."
+      ]
+    }
+  },
+  "debrief_known_vs_untested": {
+    "known_proved": [
+      "Reduced light touch at the right thumb, index and middle fingertips. Little finger sensation and thumb strength are preserved."
+    ],
+    "untested_missing_check": "Arrange earlier review for weakness, persistent numbness or worsening function."
+  },
+  "socratic_hints": [
+    "Which fingers are affected?",
+    "Compare both hands.",
+    "Are there signs of systemic illness?",
+    "The little finger is spared. The affected fingers fit a different nerve.",
+    "What could improve daily function safely?"
+  ]
+}

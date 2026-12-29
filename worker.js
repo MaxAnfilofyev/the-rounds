@@ -16,6 +16,8 @@ function maskApiKey(key) {
 }
 
 const PATIENT_REFERENCE_PHOTOS = {
+  pcp_008_knee: '/media/older-adult.jpg',
+  pcp_009_wrist: '/media/older-adult.jpg',
   pcp_001_otitis: '/media/pcp-005-bedside-patient.jpg',
   pcp_002_strep: '/media/pcp-005-bedside-patient.jpg',
   pcp_003_asthma: '/media/pcp-005-bedside-patient.jpg',

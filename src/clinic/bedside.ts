@@ -1,3 +1,4 @@
+import { fitOlderAdult } from './olderAdult';
 import { cart, kit } from './cart';
 import { anatomy, type Region } from './regions';
 import { addShinFinding } from './shin';
@@ -49,6 +50,7 @@ export function bedside(
   openRegion: (region: Region) => void,
   pickUp: (id: string) => void,
 ) {
+  if (data.patient.body === 'older-adult') fitOlderAdult(scene);
   const vitals = data.patient.vitals;
   const abdomen = data.sensory_media.abdominal_exam ?? {
     listen: 'Bowel sounds are present.',
@@ -371,6 +373,10 @@ export function bedside(
         skin: 'Room',
       };
       focus(view[area] ?? 'Face');
+      if (area === 'hands' && data.patient.body === 'older-adult') {
+        goal.copy(point('RightHand'));
+        distance = 0.82 * Math.max(1, 0.6 / camera.aspect);
+      }
       say('Inspect ' + area + ' and record the finding.');
       return;
     }
@@ -542,6 +548,16 @@ export function bedside(
       return;
     }
     if (tool === 'hands') {
+      if (data.patient.body === 'older-adult' && area === data.delivery?.exam.area && !left) {
+        place(local, false);
+        if (area === 'knees') hurt = performance.now();
+        say(
+          data.tool_mastery_gates.find((g) => g.tool_id === 'inspection_general')!.finding_summary,
+          data.delivery.exam.reaction,
+        );
+        record('inspection_general');
+        return;
+      }
       if (data.case_id === 'pcp_005_uti' && (area === 'abdomen' || area === 'back')) {
         tool = area === 'back' ? 'back' : 'touch';
         local.z = area === 'back' ? -0.13 : 0.13;
@@ -726,7 +742,24 @@ export function bedside(
       })
       .sort((a, b) => a.d - b.d)[0];
     const shin = leg.d < 0.115 && leg.t >= -0.09 && leg.t < 0.91;
-    if (tool === 'case_exam') return;
+    if (tool === 'case_exam' && data.delivery) {
+      const r = regions.pick(e, hit.point);
+      regions.hide();
+      if (
+        !r ||
+        r.area !== data.delivery.exam.area ||
+        (data.patient.body === 'older-adult' && !r.label.startsWith('Right'))
+      ) {
+        say('Compare both sides, then select the affected area.');
+        return;
+      }
+      say(
+        data.tool_mastery_gates.find((g) => g.tool_id === 'inspection_general')!.finding_summary,
+        data.delivery.exam.reaction,
+      );
+      record('inspection_general');
+      return;
+    }
     if (tool === 'legs') {
       if (!shin || rear) {
         say('Tap the front of the lower leg between knee and ankle.');
@@ -866,7 +899,11 @@ export function bedside(
           pivot.localToWorld(s.at.clone()),
         );
       if (tool === 'case_exam' && data.delivery) {
-        say(data.delivery.exam.finding, data.delivery.exam.reaction);
+        say(
+          data.tool_mastery_gates.find((g) => g.tool_id === 'inspection_general')?.finding_summary ??
+            data.delivery.exam.finding,
+          data.delivery.exam.reaction,
+        );
         record('inspection_general');
         return;
       }

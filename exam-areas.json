@@ -6,39 +6,132 @@
     "pcp_004_cellulitis": "26-year-old woman",
     "pcp_005_uti": "24-year-old woman",
     "pcp_006_conjunctivitis": "23-year-old woman",
-    "pcp_007_pneumonia": "27-year-old woman"
+    "pcp_007_pneumonia": "27-year-old woman",
+    "pcp_008_knee": "66-year-old woman with short silver hair and a fuller build",
+    "pcp_009_wrist": "63-year-old woman with short silver hair and a fuller build"
   },
   "areas": {
-    "retina": ["retina|fundus", "Simulated fundus view with optic disc, macula and retinal vessels. No visible focal abnormality."],
-    "fingernails": ["fingernails?|nailbeds?", "Fingernails and nail beds without visible clubbing or discoloration."],
-    "left eardrum": ["left eardrum", "Otoscope view of the left ear canal and intact translucent tympanic membrane."],
-    "right eardrum": ["right eardrum", "Otoscope view of the right ear canal and intact translucent tympanic membrane."],
-    "chest": ["chest|thorax", "Upper torso covered by a shirt. Show posture and breathing effort."],
-    "back": ["back|flanks?", "Back covered by a shirt. Show posture and symmetry."],
-    "thigh": ["thighs?", "Upper legs covered by trousers. Show symmetry."],
-    "hips": ["hips?", "Hips covered by trousers. Show alignment."],
-    "ankle": ["ankles?", "No visible swelling or bruising."],
-    "mouth": ["oral cavity|gums|tongue", "Show the tongue, gums and inner cheeks."],
-    "feet": ["foot|feet|toes?|toenails?", "Skin is intact. No visible swelling or rash."],
-    "hands": ["hands?|palms?|fingers?|fingernails?", "Fingers and nails appear normal. No visible rash."],
-    "eyes": ["eyes?|eyelids?|pupils?|conjunctiva", "No visible redness or discharge."],
-    "knees": ["knees?|kneecaps?", "Both knees look similar. No visible swelling."],
-    "arms": ["arms?|forearms?|elbows?|wrists?", "Skin is clear. No visible swelling."],
-    "legs": ["legs?|shins?|calves|ankles?", "No visible rash or swelling on the lower legs."],
-    "skin": ["rash|skin|trunk", "No rash is visible on the skin."],
-    "abdomen": ["abdomen|belly|stomach", "No visible distension."],
-    "nose": ["nose|nostrils?|nasal", "No visible nasal discharge."],
-    "throat": ["tonsil[a-z]*|uvula[a-z]*|throat|mouth|oropharyn[a-z]*|pharyn[a-z]*|palate|say ah+", "The throat is mildly pink. The tonsils are not enlarged and have no white patches."],
-    "neck": ["neck|jaw|glands?|nodes?|lymph[a-z]*|cervical|submandibular", "No visible changes on the front of the neck."],
-    "outer ear": ["ears?|pinna|tragus|mastoid", "No visible redness or swelling behind the ear."]
+    "retina": [
+      "retina|fundus",
+      "Simulated fundus view with optic disc, macula and retinal vessels. No visible focal abnormality."
+    ],
+    "fingernails": [
+      "fingernails?|nailbeds?",
+      "Fingernails and nail beds without visible clubbing or discoloration."
+    ],
+    "left eardrum": [
+      "left eardrum",
+      "Otoscope view of the left ear canal and intact translucent tympanic membrane."
+    ],
+    "right eardrum": [
+      "right eardrum",
+      "Otoscope view of the right ear canal and intact translucent tympanic membrane."
+    ],
+    "chest": [
+      "chest|thorax",
+      "Upper torso covered by a shirt. Show posture and breathing effort."
+    ],
+    "back": [
+      "back|flanks?",
+      "Back covered by a shirt. Show posture and symmetry."
+    ],
+    "thigh": [
+      "thighs?",
+      "Upper legs covered by trousers. Show symmetry."
+    ],
+    "hips": [
+      "hips?",
+      "Hips covered by trousers. Show alignment."
+    ],
+    "ankle": [
+      "ankles?",
+      "No visible swelling or bruising."
+    ],
+    "mouth": [
+      "oral cavity|gums|tongue",
+      "Show the tongue, gums and inner cheeks."
+    ],
+    "feet": [
+      "foot|feet|toes?|toenails?",
+      "Skin is intact. No visible swelling or rash."
+    ],
+    "hands": [
+      "hands?|palms?|fingers?|fingernails?",
+      "Fingers and nails appear normal. No visible rash."
+    ],
+    "eyes": [
+      "eyes?|eyelids?|pupils?|conjunctiva",
+      "No visible redness or discharge."
+    ],
+    "knees": [
+      "knees?|kneecaps?",
+      "Both knees look similar. No visible swelling."
+    ],
+    "arms": [
+      "arms?|forearms?|elbows?|wrists?",
+      "Skin is clear. No visible swelling."
+    ],
+    "legs": [
+      "legs?|shins?|calves|ankles?",
+      "No visible rash or swelling on the lower legs."
+    ],
+    "skin": [
+      "rash|skin|trunk",
+      "No rash is visible on the skin."
+    ],
+    "abdomen": [
+      "abdomen|belly|stomach",
+      "No visible distension."
+    ],
+    "nose": [
+      "nose|nostrils?|nasal",
+      "No visible nasal discharge."
+    ],
+    "throat": [
+      "tonsil[a-z]*|uvula[a-z]*|throat|mouth|oropharyn[a-z]*|pharyn[a-z]*|palate|say ah+",
+      "The throat is mildly pink. The tonsils are not enlarged and have no white patches."
+    ],
+    "neck": [
+      "neck|jaw|glands?|nodes?|lymph[a-z]*|cervical|submandibular",
+      "No visible changes on the front of the neck."
+    ],
+    "outer ear": [
+      "ears?|pinna|tragus|mastoid",
+      "No visible redness or swelling behind the ear."
+    ]
   },
   "overrides": {
-    "pcp_001_otitis": {"right eardrum":"Bulging red tympanic membrane with middle ear fluid.", "nose": "A small amount of clear nasal discharge is visible."},
-    "pcp_002_strep": {"throat": "Both tonsils are enlarged with white patches. The uvula is centered.", "neck": "Front of the neck. Check below the jaw on each side for tenderness."},
-    "pcp_003_asthma": {"neck": "Mild use of sternocleidomastoid muscles on inspiration; no jugular venous distension.", "hands": "Fingers and nailbeds are pink with normal capillary refill and no clubbing or cyanosis."},
-    "pcp_004_cellulitis": {"legs": "Well-demarcated 10 by 7 cm patch of bright erythema and mild swelling on the right anterior shin surrounding a small healing scrape; no pus or blisters.", "skin": "Warm erythematous plaque on the right anterior shin with intact surrounding skin."},
-    "pcp_005_uti": {"abdomen": "Flat abdomen covered by a knit sweater. No visible distension."},
-    "pcp_006_conjunctivitis": {"eyes": "Diffuse pinkness of the conjunctiva in both eyes (right more than left) with mild yellow mucopurulent crusting at the right inner corner; clear corneas and normal pupils."},
-    "pcp_007_pneumonia": {"hands": "Nailbeds are pink with no cyanosis or clubbing.", "legs": "Lower legs and ankles show no pitting edema or calf swelling."}
+    "pcp_001_otitis": {
+      "right eardrum": "Bulging red tympanic membrane with middle ear fluid.",
+      "nose": "A small amount of clear nasal discharge is visible."
+    },
+    "pcp_002_strep": {
+      "throat": "Both tonsils are enlarged with white patches. The uvula is centered.",
+      "neck": "Front of the neck. Check below the jaw on each side for tenderness."
+    },
+    "pcp_003_asthma": {
+      "neck": "Mild use of sternocleidomastoid muscles on inspiration; no jugular venous distension.",
+      "hands": "Fingers and nailbeds are pink with normal capillary refill and no clubbing or cyanosis."
+    },
+    "pcp_004_cellulitis": {
+      "legs": "Well-demarcated 10 by 7 cm patch of bright erythema and mild swelling on the right anterior shin surrounding a small healing scrape; no pus or blisters.",
+      "skin": "Warm erythematous plaque on the right anterior shin with intact surrounding skin."
+    },
+    "pcp_005_uti": {
+      "abdomen": "Flat abdomen covered by a knit sweater. No visible distension."
+    },
+    "pcp_006_conjunctivitis": {
+      "eyes": "Diffuse pinkness of the conjunctiva in both eyes (right more than left) with mild yellow mucopurulent crusting at the right inner corner; clear corneas and normal pupils."
+    },
+    "pcp_007_pneumonia": {
+      "hands": "Nailbeds are pink with no cyanosis or clubbing.",
+      "legs": "Lower legs and ankles show no pitting edema or calf swelling."
+    },
+    "pcp_008_knee": {
+      "knees": "Right knee has mild bony enlargement. No redness or visible effusion. Left knee looks normal."
+    },
+    "pcp_009_wrist": {
+      "hands": "Both hands appear symmetric. No visible swelling or wasting of the thumb muscles."
+    }
   }
 }
