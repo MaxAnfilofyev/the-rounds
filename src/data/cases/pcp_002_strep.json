@@ -1,4 +1,16 @@
 {
+  "care": {
+    "effect": "throat",
+    "label": "Cool drink",
+    "action": "Offer a cool sip",
+    "intro": "Maya already took medicine at home. Try a little cool water and check how swallowing feels.",
+    "minutes": 2,
+    "during": "I’ll try a small sip.",
+    "response": "It went down a little easier. My throat still hurts.",
+    "recheck": "Look at the throat again. The sip helped with comfort, but the cause still needs checking.",
+    "pain": 4
+  },
+  "appearance": {"signs": ["flushed", "guard-throat"], "review": "Guarding at the throat and flushed cheeks. Tonsils require the throat view."},
   "case_id": "pcp_002_strep",
   "title": "The Sore Throat in Room 3",
   "subtitle": "Primary Care Walk-In · Room 3 · +1 New Tool",

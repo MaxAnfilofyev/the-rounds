@@ -1,4 +1,15 @@
 {
+  "care": {
+    "effect": "eyes",
+    "label": "Eye care",
+    "action": "Clean the eyelids",
+    "intro": "Use clean hands and a separate clean damp pad for each eye. Compare the lashes before and after.",
+    "minutes": 2,
+    "during": "I can feel the crust coming loose.",
+    "response": "My lashes aren’t stuck together now. My eyes still feel gritty.",
+    "recheck": "Look closely. The crust is gone, but the redness remains. Discuss hand and towel hygiene."
+  },
+  "appearance": {"signs": ["pink-eyes-right-crusting"], "review": "Both eyes pink, worse on the right with yellow crust at the lashes."},
   "case_id": "pcp_006_conjunctivitis",
   "title": "Case #6 · Pink, Crusty Eye",
   "subtitle": "Room 7 · 23-year-old woman waking up with sticky eyelids and red eyes",

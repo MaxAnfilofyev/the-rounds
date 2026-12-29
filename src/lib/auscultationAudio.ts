@@ -72,7 +72,7 @@ class AuscultationSynth {
           env.disconnect();
         });
       }
-    } else if (/^synth:(vesicular_normal|vesicular_baseline|wheeze|crackles_right_base)(@\d+)?$/.test(preset)) {
+    } else if (/^synth:(vesicular_normal|vesicular_baseline|wheeze(_soft)?|crackles_right_base)(@\d+)?$/.test(preset)) {
       const [pattern, rate] = preset.split('@');
       this.startBreathLoop(ctx, rate ? 60 / Number(rate) : 3.4, pattern);
     } else if (/^synth:heart_[0-9]{2,3}bpm(_baseline)?$/.test(preset)) {
@@ -101,9 +101,10 @@ class AuscultationSynth {
     const frames = Math.round(cycle * hz);
     const buffer = ctx.createBuffer(1, frames * 3, hz);
     const samples = buffer.getChannelData(0);
-    const wheeze = pattern === 'synth:wheeze';
-    const inhale = wheeze ? 0.32 : 0.5;
-    const exhale = wheeze ? 0.62 : 0.32;
+    const soft = pattern === 'synth:wheeze_soft';
+    const wheeze = soft || pattern === 'synth:wheeze';
+    const inhale = soft ? 0.42 : wheeze ? 0.32 : 0.5;
+    const exhale = soft ? 0.46 : wheeze ? 0.62 : 0.32;
     const tau = Math.PI * 2;
     let low = 0, high = 0, phase = 0, overtone = 0;
     for (let i = 0; i < samples.length; i++) {
@@ -118,7 +119,7 @@ class AuscultationSynth {
       if (wheeze && u > 0 && u < 1) {
         phase += tau * (410 + 95 * u + 9 * Math.sin(31 * u)) / hz;
         overtone += tau * (665 - 48 * u + 6 * Math.sin(24 * u)) / hz;
-        samples[i] += Math.sin(Math.PI * u) * (0.085 * Math.sin(phase) + 0.035 * Math.sin(overtone));
+        samples[i] += (soft ? .22 : 1) * Math.sin(Math.PI * u) * (0.085 * Math.sin(phase) + 0.035 * Math.sin(overtone));
       }
     }
     if (pattern === 'synth:crackles_right_base') {

@@ -1,4 +1,15 @@
 {
+  "care": {
+    "effect": "knee",
+    "label": "Knee exercise",
+    "action": "Try a gentle knee movement",
+    "intro": "Ask Evelyn to slowly straighten her right knee within a comfortable range. Stop if painful.",
+    "minutes": 2,
+    "during": "I’ll go slowly.",
+    "response": "I can straighten it slowly. It still catches a little when I bend it.",
+    "recheck": "Compare both knees. One movement checks comfort and does not reverse the joint changes."
+  },
+  "appearance": {"signs": ["right-knee-enlargement"], "review": "Right knee slightly enlarged without redness or fluid."},
   "case_id": "pcp_008_knee",
   "title": "Room 9 · The staircase",
   "subtitle": "Primary care · Evelyn Ward, 66",
@@ -125,6 +136,7 @@
       "chen": true,
       "noor": true,
       "exam": true,
+      "care": true,
       "orders": true,
       "scoring": true,
       "review": true

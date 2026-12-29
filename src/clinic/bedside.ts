@@ -1,3 +1,4 @@
+import { applyAppearance } from './appearance';
 import { fitOlderAdult } from './olderAdult';
 import { cart, kit } from './cart';
 import { anatomy, type Region } from './regions';
@@ -60,12 +61,12 @@ export function bedside(
   practice = false,
 ) {
   if (data.patient.body === 'older-adult') fitOlderAdult(scene);
-  const vitals = data.patient.vitals;
+  let vitals = data.patient.vitals;
   const abdomen = data.sensory_media.abdominal_exam ?? {
     listen: 'Bowel sounds are present.',
     percuss: 'A hollow sound on percussion.',
   };
-  const audio = data.sensory_media.auscultation_audio;
+  let audio = data.sensory_media.auscultation_audio;
   const copiedGates = [
     'pcp_003_asthma',
     'pcp_004_cellulitis',
@@ -84,16 +85,14 @@ export function bedside(
   scene.scale.multiplyScalar(scale);
   scene.position.copy(hip).multiplyScalar(-scale);
   scene.updateMatrixWorld(true);
+  const signs = new Set(practice ? [] : data.appearance.signs);
+  const swollenShin = signs.has('right-shin-inflammation');
   const rosa = data.case_id === 'pcp_004_cellulitis';
-  if (data.case_id === 'pcp_006_conjunctivitis') {
-    scene.traverse((o) => {
-      if (!(o instanceof T.Mesh) || o.material.name !== 'Cornea and iris') return;
-      o.material = o.material.clone();
-      const center = new T.Box3().setFromObject(o).getCenter(new V());
-      o.material.color.setHex(center.x < 0 ? 0xffb8b8 : 0xffd5d5);
-    });
-  }
-  const updateKnee = practice || rosa
+  let labored = signs.has('labored-breathing') && audio.lungs.file !== 'synth:wheeze_soft';
+  const tired = signs.has('fatigue');
+  let rate = (parseFloat(vitals.rr) || 16) * Math.PI / 30;
+  applyAppearance(scene, signs);
+  const updateKnee = practice || swollenShin
     ? addShinFinding(scene, point('RightLeg'), point('RightFoot'), practice)
     : undefined;
   const neck = bone('Neck'),
@@ -135,9 +134,9 @@ export function bedside(
     }
     for (const [a, b, x, y, z] of [
       ['UpLeg', 'Leg', k * 0.065, -0.105, 1],
-      ['Leg', 'Foot', 0, -1, -0.1],
+      ['Leg', 'Foot', 0, -1, swollenShin && k < 0 ? .22 : -.1],
       ['Arm', 'ForeArm', k * 0.12, -1, 0.21],
-      ['ForeArm', 'Hand', -k * 0.4, -0.65, 0.8],
+      ['ForeArm', 'Hand', -k * (labored ? .2 : .4), labored ? -.5 : -.65, 0.8],
     ] as const) {
       const node = bone(side + a),
         rest = node.quaternion.clone();
@@ -182,9 +181,12 @@ export function bedside(
     });
     scene.updateMatrixWorld(true);
   }
-  const animate = animatePatient(scene, level),
+  const lowerSpine = bone('Spine');
+  const lowerDepth = lowerSpine.scale.z;
+  const animate = animatePatient(scene, level, rate, tired),
     spine = bone('Spine1'),
-    base = spine.quaternion.clone();
+    base = spine.quaternion.clone(),
+    baseScale = spine.scale.clone();
   const target = new V(),
     goal = new V(),
     rotation = new T.Quaternion(),
@@ -202,6 +204,7 @@ export function bedside(
     tool = '',
     hurt = -5000,
     travel = 0,
+    phase = 0,
     prevTime = 0,
     az = 0,
     started = -1;
@@ -212,6 +215,71 @@ export function bedside(
   let kickAt = -5000,
     kickSide = 'Right',
     clipSide = '';
+  const support = new T.Group();
+  pivot.add(support);
+  let effect = '', checked = false, began = 0;
+  const up = new V(0,1,0);
+  function updateCare(kind:string, given:boolean, after:boolean) {
+    checked = after;
+    const next = given ? kind : '';
+    if (next===effect) return;
+    effect = next;
+    began = performance.now();
+    for (const m of support.children as T.Mesh<T.BufferGeometry,T.MeshStandardMaterial>[]) {
+      m.material.dispose();
+      m.geometry.dispose();
+    }
+    support.clear();
+    const add = (geo:T.BufferGeometry, color:number, y=0)=>{
+      const mesh = new T.Mesh(geo,new T.MeshStandardMaterial({color}));
+      mesh.position.y=y;
+      mesh.raycast=()=>{};
+      support.add(mesh);
+      return mesh;
+    };
+    if (effect==='splint') {
+      add(new T.CylinderGeometry(.054,.044,.15,24),0x334960);
+      for (const y of [-.042,.042]) add(new T.CylinderGeometry(.056,.056,.018,24),0xa3c4db,y);
+    } else if (effect==='elevate') {
+      add(new T.BoxGeometry(.25,.115,.25),0xb2d9d5);
+      add(new T.CylinderGeometry(.026,.036,1),0x7b8584).name='stand';
+      add(new T.CylinderGeometry(.146,.16,.035),0x405252).name='base';
+    } else if (effect==='ear') {
+      add(new T.SphereGeometry(1),0x98d5cf).scale.set(.034,.08,.065);
+    } else if (effect==='eyes') {
+      add(new T.SphereGeometry(1),0xfffaf5).scale.set(.026,.019,.009);
+    } else if (effect==='drink'||effect==='throat') {
+      add(new T.CylinderGeometry(.036,.025,.094,24),0x72b9dc);
+      add(new T.CylinderGeometry(.034,.034,.002,24),0xc5ebf7,.047);
+    }
+  }
+  function moveSupport() {
+    if (!support.children.length) return;
+    support.visible = true;
+    const seconds = (performance.now()-began)/1000;
+    if (effect==='splint') {
+      const hand = pivot.worldToLocal(point('RightHand'));
+      const arm = pivot.worldToLocal(point('RightForeArm'));
+      support.position.copy(hand).lerp(arm,.06);
+      support.quaternion.setFromUnitVectors(up,arm.sub(hand).normalize());
+    } else if (effect==='elevate') {
+      support.visible = pose===0;
+      support.position.copy(pivot.worldToLocal(point('RightFoot'))).add(new V(0,-.108,-.05));
+      const height = pivot.position.y + support.position.y;
+      const stand = support.getObjectByName('stand')!;
+      stand.scale.y=height;
+      stand.position.y=-height/2;
+      support.getObjectByName('base')!.position.y=.018-height;
+    } else {
+      support.visible = !checked && seconds<3.5 && pose===0;
+      if (effect==='ear') support.position.set(-.105,.66,.017);
+      else if (effect==='eyes') support.position.set(-.02-.028*Math.min(1,seconds/2),.676,.119);
+      else {
+        support.rotation.x = -.48;
+        support.position.set(0,.589,.156);
+      }
+    }
+  }
   const instrument = new T.Group();
   pivot.add(instrument);
   function part(geometry: T.BufferGeometry, color: number, x = 0, y = 0, z = 0) {
@@ -280,6 +348,8 @@ export function bedside(
     }
     const flat = pose >= 2;
     const h: Record<string, number> = {
+      Wrist: 0.055,
+      Support: -.22,
       Face: 0.61,
       Maya: 0.59,
       Chest: 0.355,
@@ -317,6 +387,13 @@ export function bedside(
     distance =
       (profile ? 1.42 : close ? (name === 'Face' ? 0.69 : 1.08) : 3.16) *
       Math.max(1, (flat && !close ? 1 : 0.68) / camera.aspect);
+    if (name==='Wrist' || name==='Support') {
+      const wrist = name==='Wrist';
+      goal.copy(new V(-.12,wrist ? .055 : -.22,wrist ? .28 : .59).add(destination));
+      distance=(wrist ? .69 : 1.53)*Math.max(1,.68/camera.aspect);
+      yaw=-.52;
+      pitch=wrist ? .42 : .15;
+    }
   }
   const hairCards: T.Mesh[] = [];
   scene.traverse((o) => {
@@ -857,6 +934,41 @@ export function bedside(
   };
   return {
     updateKnee,
+    updateCare,
+    administerInhaler() {
+      removeTool();
+      started = performance.now();
+      instrument.position.set(0, .635, .127);
+      instrument.rotation.set(.17, -.54, 0);
+      const blue = 0x287bd1;
+      const tube = (radius:number, length:number, z:number, color:number) => {
+        const mesh = part(new T.CylinderGeometry(radius,radius,length,32),color,0,0,z);
+        mesh.rotation.x = pi/2;
+        return mesh;
+      };
+      tube(.011,.04,.02,white);
+      tube(.026,.012,.04,blue);
+      const chamber = tube(.025,.13,.11,0x95e4ff);
+      Object.assign(chamber.material,{ transparent:true, opacity:.42, depthWrite:false });
+      tube(.026,.012,.18,blue);
+      part(new T.BoxGeometry(.028,.029,.05),blue,0,0,.207);
+      part(new T.CylinderGeometry(.015,.015,.061),blue,0,.027,.218);
+      part(new T.CylinderGeometry(.013,.013,.026),0xdddddd,0,.061,.218);
+      const mist = part(new T.SphereGeometry(.015),white,0,0,.16);
+      mist.name = 'mist';
+      mist.material.transparent = true;
+    },
+    updatePatient(next: CaseFile) {
+      if (next.patient.vitals.rr === vitals.rr && next.sensory_media.auscultation_audio.lungs.file === audio.lungs.file) return;
+      vitals = next.patient.vitals;
+      audio = next.sensory_media.auscultation_audio;
+      rate = parseFloat(vitals.rr) * Math.PI / 30;
+      labored = signs.has('labored-breathing') && audio.lungs.file !== 'synth:wheeze_soft';
+      spine.scale.copy(baseScale);
+      lowerSpine.scale.z = lowerDepth;
+      heard.clear();
+      stopListening();
+    },
     choose,
     listen,
     clear,
@@ -957,12 +1069,20 @@ export function bedside(
     },
     tick(t: number) {
       const f = 1 - Math.exp(-Math.min(0.1, t - prevTime) * 10);
+      phase += rate * (t-prevTime);
       prevTime = t;
       seat += ((pose === 0 ? 1 : 0) - seat) * f;
       for (const j of joints) j.node.quaternion.copy(j.rest).slerp(j.seat, seat);
       lift += ((raised ? 1 : 0) - lift) * f * 0.68;
       lateral += ((pose >= 4 ? 1 : 0) - lateral) * f;
       const kick = (performance.now() - kickAt) / 1000;
+      if (pose===0 && (effect==='knee'||effect==='elevate')) {
+        const seconds = (performance.now()-began)/1000;
+        const lift = effect==='knee' ? Math.sin(pi*Math.min(1,seconds/3.5)) : Math.min(1,seconds);
+        const shin = bone('RightLeg');
+        const axis = new V(1,0,0).applyQuaternion(shin.parent!.getWorldQuaternion(new T.Quaternion()).invert());
+        shin.quaternion.premultiply(new T.Quaternion().setFromAxisAngle(axis,-1.12*lift));
+      }
       if (kick < 0.78 && pose === 0) {
         const shin = bone(kickSide + 'Leg');
         const q = shin.parent!.getWorldQuaternion(new T.Quaternion());
@@ -980,16 +1100,39 @@ export function bedside(
       pivot.position.lerpVectors(from, destination, u);
       pivot.position.y += 0.16 * Math.sin(pi * u);
       pivot.quaternion.slerpQuaternions(startQ, rotation, u);
-      neck.quaternion.slerp(pose === 3 ? turned : neckRest, f);
+      neck.quaternion.copy(neckRest).slerp(turned, pose === 3 ? u : 0);
       const elapsed = (performance.now() - started) / 1000;
+      const mist = instrument.getObjectByName('mist') as T.Mesh<T.SphereGeometry,T.MeshStandardMaterial> | undefined;
+      if (mist) {
+        mist.position.z = .16 - .12 * Math.min(1,elapsed);
+        mist.scale.z = 1 + Math.sin(pi * Math.min(1,elapsed));
+        mist.material.opacity = Math.max(0,1-elapsed);
+        if (elapsed > 2.5) removeTool();
+      }
       instrument.scale.setScalar(
         tool === 'vitals_bp' ? 1 + 0.055 * Math.sin(Math.min(pi, elapsed * 3)) : 1,
       );
       const sincePress = performance.now() - hurt;
       const pain = Math.min(1, sincePress / 150) * Math.max(0, 1 - sincePress / 1650);
-      animate(t, pain);
+      const effort = (1 - Math.cos(phase)) / 2;
+      const guarding = signs.has('guard-throat') && !(checked && effect==='throat');
+      if (pose === 0) {
+        neck.rotateX((guarding ? .14 : tired ? .085 : 0) * seat);
+        if (signs.has('guard-right-ear')) neck.rotateZ((checked && effect==='ear' ? .03 : .15) * seat);
+      }
+      animate(t, Math.max(pain, guarding ? .32 : 0), phase);
       spine.quaternion.copy(base);
-      spine.rotateX(0.013 * Math.sin(1.49 * t) + pain * 0.085);
+      spine.rotateX((labored ? .048 : .018) * (1 - 2*effort) + pain * .085 + (tired ? (checked && effect==='rest' ? .04 : .095)*seat : 0));
+      if (labored) {
+        lowerSpine.scale.z = lowerDepth * (1 - .09*effort);
+        spine.scale.set(baseScale.x*(1 + .055*effort), baseScale.y*(1 + .033*effort),
+          baseScale.z*(1 + .08*effort)/(1 - .09*effort));
+      }
+      moveSupport();
+      if (effect==='eyes') {
+        const clean=checked || performance.now()-began>2100;
+        for (const child of bone('Head').children) if (child.name==='lash-crust') child.visible=!clean;
+      }
       target.lerp(goal, f);
       pitch = T.MathUtils.clamp(pitch, -0.24, 1.49);
       distance = T.MathUtils.clamp(distance, currentFocus === 'Detail' ? 0.22 : 0.36, 3.65);

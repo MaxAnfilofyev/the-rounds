@@ -1,3 +1,5 @@
+import { careFor } from '../lib/patientState';
+import { auscultationSynth } from '../lib/auscultationAudio';
 import { ListeningChallenge } from './ListeningChallenge';
 import { caseWords, meanings } from '../lib/learning';
 import { Coach } from './Coach';
@@ -161,7 +163,12 @@ export default function Clinic({
     talking ? reply : reaction,
     caseFile.patient.voice_rate ?? 1,
   );
+  const [treatment, showTreatment] = useState(false);
+  const care = practice ? undefined : careFor(caseFile);
+  const given = findings.some(f=>f.toolId===care?.given);
+  const improved = findings.some(f=>f.toolId===care?.checked);
   function select(id: string) {
+    showTreatment(false);
     setRepeat('');
     setDetail('');
     dismissRegion();
@@ -313,6 +320,8 @@ export default function Clinic({
     const timer = window.setTimeout(() => setTip(''), 4000);
     return () => window.clearTimeout(timer);
   }, [tip, activeTool]);
+  const [attempt, retry] = useState(0);
+  const [interrupted, interrupt] = useState(false);
   const [ready, setReady] = useState(false);
   const [hints, setHints] = useState(false);
   const latest = useRef({ act, leave, record, findings });
@@ -324,18 +333,26 @@ export default function Clinic({
     const host = mount.current!;
     let dead = false,
       remove = () => {};
-    const fail = () => {
-      if (!dead) latest.current.leave('3D is unavailable. Your visit continues in 2D.');
+    let failed = false;
+    const fail = (reason?: unknown) => {
+      if (dead || failed) return;
+      failed = true;
+      console.warn('Room renderer interrupted', reason);
+      setReady(false);
+      setTool('');
+      setListening(undefined);
+      if (attempt < 2) retry(n => n + 1);
+      else interrupt(true);
     };
     async function start() {
       const renderer = new T.WebGPURenderer({
         antialias: true,
-        forceWebGL: new URLSearchParams(location.search).has('webgl2'),
+        forceWebGL: attempt > 0 || new URLSearchParams(location.search).has('webgl2'),
       });
       try {
         await renderer.init();
-      } catch {
-        fail();
+      } catch (error) {
+        fail(error);
         return;
       }
       if (dead) {
@@ -353,10 +370,10 @@ export default function Clinic({
       let raf = 0;
       let tick: ((t: number) => void) | undefined;
       const draw = () => {
-        if (dead || document.hidden || raf) return;
+        if (dead || failed || document.hidden || raf) return;
         raf = requestAnimationFrame(() => {
           raf = 0;
-          if (dead) return;
+          if (dead || failed) return;
           try {
             if (tick) tick(performance.now() / 1000);
             renderer.render(world, camera);
@@ -390,7 +407,8 @@ export default function Clinic({
               },
               (id, summary) => {
                 const prior = latest.current.findings.find(f => f.toolId === id);
-                setRepeat(prior && !['stethoscope','inspection_general'].includes(id) ?
+                const post = care?.effect === 'inhaler' && latest.current.findings.some(f=>f.toolId===care.checked);
+                setRepeat(prior && (!post || prior.label.startsWith('Recheck')) && !['stethoscope','inspection_general'].includes(id) ?
                   'Already recorded. Check Findings before repeating the same measurement.' : '');
                 latest.current.record(id, summary);
               },
@@ -533,9 +551,11 @@ export default function Clinic({
         document.removeEventListener('keydown', keys);
         document.removeEventListener('visibilitychange', draw);
         canvas.removeEventListener('webglcontextlost', fail);
+        canvas.remove();
         dispose(world);
         renderer.dispose();
-        canvas.remove();
+        if (canvas.dataset.backend === 'webgl2')
+          canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
       };
     }
     start().catch(fail);
@@ -543,7 +563,7 @@ export default function Clinic({
       dead = true;
       remove();
     };
-  }, []);
+  }, [attempt]);
   useEffect(() => {
     const v =
       panel === 'talk'
@@ -563,6 +583,15 @@ export default function Clinic({
     if (!detail || panel === 'talk') position.current(v);
     setMenu(current => !panel && current === 'Room' ? current : null);
   }, [panel, speaker, view, ready]);
+  useEffect(()=>{ if (ready) exam.current?.updatePatient(caseFile); },[ready,caseFile]);
+  useEffect(()=>{
+    if (ready && care) exam.current?.updateCare(care.effect,given,improved);
+  },[ready,care?.effect,given,improved]);
+  const treating = treatment && !menu && !atCart && !region && inRoom && !panel;
+  useEffect(()=>{
+    if (treating) return ()=>auscultationSynth.stop();
+    showTreatment(false);
+  },[treating]);
   const renderMenu = (menu: MenuName | null) => menu && menu !== 'Room' && (
     <div className="clinic-menu">
       {menu === 'Examine' && adult && (
@@ -760,7 +789,11 @@ export default function Clinic({
           else if (action === 'legs' || action === 'case_exam' || action === 'stethoscope') select(action);
           else openSection(action);
         }} />}
-      {!ready && <div className="clinic-load">Preparing {patient}’s room…</div>}
+      {!ready && <div className="clinic-load" role="status" style={{zIndex:100,pointerEvents:'auto'}}>
+        {interrupted ? <>Your visit is saved. <button onClick={()=>{interrupt(false);retry(0)}}>Retry 3D</button>
+          <button onClick={()=>leave()}>Continue without 3D</button></> :
+          attempt ? 'Restoring the room…' : 'Preparing '+patient+'’s room…'}
+      </div>}
       <div className="clinic-head">
         {!panel ? (
           <>
@@ -828,6 +861,13 @@ export default function Clinic({
           )}
           {atCart && !menu && (
             <div className="cart-picks" role="group" aria-label="Instrument cart">
+              {care && <button onClick={()=>{
+                if(panel) act('close');
+                if (raised) select('Lower arms');
+                select('Sit');
+                select(({knee:'Legs', elevate:'Support', splint:'Wrist', rest:'Chest', observe:'Room'} as Record<string,string>)[care.effect] || 'Face');
+                showTreatment(true);
+              }}>{given ? 'Review '+care.label : care.label}</button>}
               {Object.entries(kit).map(([id, label]) => (
                 <button key={id} onClick={() => select(id)}>
                   {label}
@@ -838,7 +878,44 @@ export default function Clinic({
               <button onClick={() => select('Room')}>Return</button>
             </div>
           )}
-          {adult && ready && !menu && !atCart && (activeTool || tip) && (
+          {treating && care && <div className="exam-guide bedside-care">
+            <strong>{care.label}{improved ? ' · '+care.minutes+' minutes later' : ''}</strong>
+            <div role="status">{improved ? patient+' says “'+care.response+'”' :
+              given ? patient+' says “'+care.during+'”' : care.intro}</div>
+            {improved && <div>{care.pain!==undefined && <>Pain now {care.pain}/10 · </>}{care.recheck}</div>}
+            <div className="exam-sites">
+              {!given ? <button onClick={()=>{
+                window.dispatchEvent(new Event('rounds:listen'));
+                if (care.effect==='inhaler') exam.current?.administerInhaler();
+                record(care.given);
+                setReaction({id:crypto.randomUUID(),text:care.during});
+              }}>{care.action}</button> : !improved ? <button onClick={()=>{
+                window.dispatchEvent(new Event('rounds:listen'));
+                if (care.effect==='inhaler') exam.current?.choose('Chest');
+                record(care.checked);
+                setReaction({id:crypto.randomUUID(),text:care.response});
+              }}>Advance {care.minutes} minutes</button> : <>
+                {care.effect==='inhaler' && <>
+                  <button onClick={()=>auscultationSynth.play('synth:wheeze@28')}>▶ Before</button>
+                  <button onClick={()=>auscultationSynth.play('synth:wheeze_soft@20')}>▶ Now</button>
+                  <button onClick={()=>auscultationSynth.stop()}>Stop sounds</button>
+                </>}
+                {['inhaler','rest'].includes(care.effect) && <>
+                  <button onClick={()=>select('stethoscope')}>Listen again</button>
+                  <button onClick={()=>select('oxygen')}>Check oxygen</button>
+                </>}
+                {care.effect==='ear' && ear && <button onClick={()=>act('otoscope','right')}>Check right ear</button>}
+                {care.effect==='throat' && throat && <button onClick={()=>act('throat')}>Check throat</button>}
+                {care.effect==='drink' && <button onClick={()=>select('hands')}>Check abdomen</button>}
+                {care.effect==='elevate' && <button onClick={()=>select('legs')}>Check shins</button>}
+                {['knee','splint'].includes(care.effect) && caseFile.delivery &&
+                  <button onClick={()=>select('case_exam')}>Repeat exam</button>}
+              </>}
+              {reaction && <button onClick={voice.toggle}>{voice.label} voice</button>}
+              <button onClick={()=>select('Room')}>Done</button>
+            </div>
+          </div>}
+          {!treating && adult && ready && !menu && !atCart && (activeTool || tip) && (
             <div className="exam-guide">
               <div role="status">
                 {activeTool && kit[activeTool] && <strong>{kit[activeTool]} · </strong>}

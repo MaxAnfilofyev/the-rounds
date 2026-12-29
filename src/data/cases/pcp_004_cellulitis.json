@@ -1,4 +1,16 @@
 {
+  "care": {
+    "effect": "elevate",
+    "label": "Leg support",
+    "action": "Raise the right leg",
+    "intro": "Support the sore leg and ask whether the pressure changes. The skin infection still needs a treatment plan.",
+    "minutes": 15,
+    "during": "Can you support my heel too?",
+    "response": "It throbs less when it’s up. The red patch is still sore.",
+    "recheck": "Compare both shins. The redness and tenderness are still there.",
+    "pain": 5
+  },
+  "appearance": {"signs": ["flushed", "right-shin-inflammation"], "review": "Right shin redness, local swelling and protective posture."},
   "case_id": "pcp_004_cellulitis",
   "title": "Case #4 · Red, Swollen Shin",
   "subtitle": "Room 5 · 26-year-old woman with spreading warmth and redness on her right lower leg",

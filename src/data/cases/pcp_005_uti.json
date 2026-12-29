@@ -1,4 +1,15 @@
 {
+  "care": {
+    "effect": "drink",
+    "label": "Water",
+    "action": "Offer water",
+    "intro": "Check how Hannah tolerates a drink. Ask separately about the pressure and burning.",
+    "minutes": 5,
+    "during": "Thanks, I was thirsty.",
+    "response": "I can drink just fine. That pressure low down is still there.",
+    "recheck": "Check the lower abdomen. Drinking does not clear the infection during this visit."
+  },
+  "appearance": {"signs": ["normal"], "review": "Comfortable at rest. Pressure elicits discomfort without a skin lesion."},
   "case_id": "pcp_005_uti",
   "title": "Case #5 · Burning & Urgency",
   "subtitle": "Room 6 · 24-year-old woman with painful urination and frequency for two days",

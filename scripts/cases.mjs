@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-import { blank, sections } from './case-template.mjs';
+import { blank, sections, supported, effects } from './case-template.mjs';
 const dir = 'src/data/cases',
   drafts = 'case-drafts',
   catalogFile = 'exam-areas.json';
@@ -22,12 +22,43 @@ const ids = () =>
     .filter((f) => f.endsWith('.json'))
     .map((f) => f.slice(0, -5));
 const text = (v) => typeof v === 'string' && v.trim() && !/\b(todo|tbd|fixme|placeholder)\b/i.test(v);
+function checkCare(d, require) {
+  const c = d.care;
+  if (c && Object.hasOwn(c,'deferred')) {
+    require(text(c.deferred) && Object.keys(c).length === 1, 'care.deferred needs a reason and no intervention fields');
+    return;
+  }
+  require(effects.includes(c?.effect), 'Choose a supported care.effect or explain care.deferred');
+  for (const k of ['label','action','intro','during','response','recheck'])
+    require(text(c?.[k]), 'Write care.' + k);
+  require(Number.isSafeInteger(c?.minutes) && c.minutes > 0, 'care.minutes must be positive whole minutes');
+  if (c?.pain !== undefined)
+    require(Number.isInteger(c.pain) && c.pain >= 0 && c.pain <= 10, 'care.pain must be 0 to 10');
+  if (c?.rx !== undefined)
+    require(d.rx_options?.some(r=>r.id===c.rx && r.appropriate), 'care.rx must reference an appropriate plan');
+  if (c?.effect === 'inhaler')
+    require(d.case_id==='pcp_003_asthma' && c.rx==='rx_albuterol' && c.minutes===15,
+      'The inhaler response is specific to Dana. Define a reviewed response for this case.');
+}
+function checkAppearance(d, require) {
+  require(text(d.appearance?.review), 'appearance.review needs a case-specific explanation');
+  require(Array.isArray(d.appearance?.signs) && d.appearance.signs.length > 0, 'Specify appearance.signs or normal');
+  const signs = d.appearance?.signs;
+  if (Array.isArray(signs)) {
+    require(signs.every(s => supported.includes(s)), 'Unknown appearance sign. Add a 3D renderer or use: ' + supported.join(', '));
+    require(new Set(signs).size === signs.length, 'Duplicate appearance sign');
+    require(!signs.includes('normal') || signs.length === 1, 'Normal appearance cannot include other signs');
+  }
+}
 export function validate(d, id, others, catalog, ready = true) {
   const errors = [];
   const require = (ok, msg) => {
     if (!ok) errors.push(msg);
   };
+  checkAppearance(d, require);
+  checkCare(d, require);
   const expected = blank(id);
+  if (d.care?.deferred) expected.care = {deferred:''};
   if (d.delivery?.companion === false)
     expected.contacts = expected.contacts.filter((c) => c.id !== 'mom_elena');
   function walk(v, example, path) {
@@ -217,6 +248,8 @@ export function main([cmd = 'help', id]) {
   if (cmd === 'check' && !id) {
     keys.forEach((k, i) => {
       if (cases[i].case_id !== k) throw Error('Case ID must match ' + k);
+      checkCare(cases[i], (ok, message) => { if (!ok) throw Error(k + ": " + message); });
+      checkAppearance(cases[i], (ok, message) => { if (!ok) throw Error(k + ': ' + message); });
       if (!original.has(k) || cases[i].delivery) check(cases[i], k, true);
     });
     console.log('Case checks passed. Original cases without delivery metadata are audited separately.');

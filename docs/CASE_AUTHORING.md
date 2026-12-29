@@ -45,3 +45,44 @@ Run `npm run dev -- --mode adult` to review the shared 3D room with the local ri
 ## Existing cases
 
 `npm run case -- audit` lists the seven original cases that predate the guided format and flags selected mismatches. They remain playable. New cases and migrated cases must pass the build check. When migrating, compare the old case with a fresh draft field by field. Retain stable case and contact IDs. Review clinical content with a qualified reviewer before use in training.
+
+## Visible findings in the 3D room
+
+Fill in `appearance.signs` and `appearance.review` when you create a case.
+Use `["normal"]` alone if there are no visible changes at rest. Document why in the review.
+Otherwise combine the relevant presets from the list printed by the case creation command.
+For example, use `["flushed", "guard-throat"]` for the corresponding external signs.
+Breathing speed follows the respiratory rate in `patient.vitals.rr`.
+
+Compare the model with the bedside cues, exam findings, and patient history.
+Check laterality from the patient's perspective. Check both sides up close, while seated,
+and after a position change. Keep internal findings in the relevant instrument view
+and tenderness in the patient's response. Describe these distinctions in the review.
+For a new visible sign, implement it in `src/clinic/appearance.ts` or `bedside.ts`,
+register it in the case template and validator, and check its appearance before publishing.
+Run `node tests/appearance.cjs` against the local 3D server on port 5195 to capture
+a screenshot per case for visual review. This smoke test needs Chrome and playwright-core.
+
+## Plan bedside care and reassessment
+
+Complete the draft’s top-level `care` object. Choose one observable bedside action. If a response belongs in a later visit, replace the entire object with an explanation such as `{"deferred":"Review the outpatient test results at the next visit."}`. Mark `delivery.review.care` true after checking the action and its follow-up.
+
+```json
+{
+  "effect": "observe",
+  "label": "Comfort check",
+  "action": "Pause for a rest",
+  "intro": "Ask how the patient feels before and after a short pause.",
+  "minutes": 5,
+  "during": "I’ll sit here for a moment.",
+  "response": "I feel a bit more comfortable. The ache is still there.",
+  "recheck": "Ask about pain again and compare it with the first rating.",
+  "pain": 3
+}
+```
+
+- `observe` uses a seated conversation. Other effects include `ear` (right ear cloth), `throat` (cool sip), `drink` (water), `eyes` (right lash cleaning), `rest` (upright rest), `elevate` (right leg), `knee` (right knee movement) and `splint` (right wrist). Check the side, position, body model and appearance signs. Add a new renderer in `src/clinic/bedside.ts` and register the effect in `scripts/case-template.mjs` when needed.
+- `minutes` advances the simulated interval for this action only. It leaves the learner’s visit budget unchanged. Write both spoken lines in the patient’s voice. Describe what persists. Check the history, allergies, prior medication timing, alerts and follow-up plan. Have a clinician review the outcome and timing before teaching from it.
+- Optional `pain` sets the reported pain after reassessment on a 0–10 scale. Omit it if the patient did not report a new rating. Optional `rx` adds an appropriate plan ID to the draft. Only include it when the action actually delivers that plan. Skip it for partial measures.
+- The `inhaler` trajectory belongs to Dana. New physiologic changes require a case-specific response in `src/lib/patientState.ts`, matching bedside sound and movement, and a test for repeat measurements. Keep the original findings available. Avoid assuming that every patient improves.
+- Run `node scripts/cases.mjs check` and `node --test tests/cases.test.mjs`. In the adult room, open **Tools**, perform the action, advance time, check the patient's response and repeat the exam. Reopen Tools and confirm that the action cannot be given twice. Check that a new visit starts at baseline. The browser smoke tests are `tests/bedside-care.cjs` and `tests/asthma.cjs` (local port 5195, Chrome and playwright-core).

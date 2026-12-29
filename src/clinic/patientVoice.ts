@@ -2,7 +2,7 @@ import hannah from '../data/cases/pcp_005_uti.json';
 import { useEffect, useRef, useState } from 'react';
 import type { Object3D, Mesh } from 'three/webgpu';
 
-export function animatePatient(scene: Object3D, level: { current: number }) {
+export function animatePatient(scene: Object3D, level: { current: number }, rate = 1.49, tired = false) {
   const targets: [number[], number, string][] = [];
   scene.traverse((o) => {
     const m = o as Mesh;
@@ -13,7 +13,7 @@ export function animatePatient(scene: Object3D, level: { current: number }) {
   let next = 0,
     open = 0,
     lastTime = 0;
-  return (t: number, pain = 0) => {
+  return (t: number, pain = 0, phase = rate * t) => {
     if (t > next + 0.23) next = t + 2.4 + Math.random() * 2;
     const blink = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - next) / 0.23))) ** 1.4;
     // The simplified rig has stationary teeth. Limit jaw travel and articulate
@@ -25,11 +25,11 @@ export function animatePatient(scene: Object3D, level: { current: number }) {
     open += (target - open) * (1 - Math.exp(-dt / (target > open ? 0.045 : 0.078)));
     const round = 0.5 + 0.32 * Math.cos(t * 13) + 0.18 * Math.sin(t * 7);
     const values: Record<string, number> = {
-      breath: (1 - Math.cos(1.49 * t)) * 0.5,
+      breath: (1 - Math.cos(phase)) * 0.5,
       browDownLeft: pain * 0.65,
       browDownRight: pain * 0.65,
-      eyeBlinkLeft: Math.max(blink, pain * 0.36),
-      eyeBlinkRight: Math.max(blink, pain * 0.36),
+      eyeBlinkLeft: Math.max(blink, pain * 0.36, tired ? 0.18 : 0),
+      eyeBlinkRight: Math.max(blink, pain * 0.36, tired ? 0.18 : 0),
       jawOpen: open * (0.235 - 0.045 * round),
       mouthFunnel: open * round * 0.135,
       mouthSmileLeft: (1 - pain) * open * (1 - round) * 0.125,

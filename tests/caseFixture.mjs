@@ -6,6 +6,8 @@ export function complete(id) {
   d.tool_mastery_gates[1].finding_summary = d.patient.vitals.temp;
   d.tool_mastery_gates[2].finding_summary = d.patient.vitals.bp;
   d.rx_options[0].appropriate = true;
+  d.care = {deferred: "Outpatient review in six weeks."};
+  d.appearance = { signs: ['normal'], review: 'No visible skin changes at rest.' };
   d.delivery.exam.area = 'legs';
   d.sensory_media.auscultation_audio.lungs.file = 'text';
   d.sensory_media.auscultation_audio.heart.file = 'text';

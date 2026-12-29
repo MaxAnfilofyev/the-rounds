@@ -1,4 +1,16 @@
 {
+  "care": {
+    "effect": "inhaler",
+    "label": "Albuterol + spacer",
+    "action": "Administer albuterol",
+    "intro": "This medicine helps relax the muscles around the airways. The spacer holds the mist while Dana breathes it in.",
+    "minutes": 15,
+    "during": "Okay, I’m breathing it in.",
+    "response": "My chest feels less tight. It’s easier to breathe now, but I still feel a little wheezy.",
+    "recheck": "Listen again and check oxygen.",
+    "rx": "rx_albuterol"
+  },
+  "appearance": {"signs": ["labored-breathing"], "review": "Show faster breathing with extra effort below the ribs."},
   "case_id": "pcp_003_asthma",
   "title": "Case #3 · Wheezing & Tight Chest",
   "subtitle": "Room 4 · 21-year-old woman with shortness of breath after soccer practice",

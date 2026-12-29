@@ -79,3 +79,30 @@ test('shared patient profiles agree with the interview and exam image prompts', 
     assert.doesNotMatch(JSON.stringify(d), /\b(Leo|Owen|Arthur|Devon|pediatric|boy|girl|mg\/kg)\b/i);
   }
 });
+
+test('every new case must specify supported body signs or an explicit normal exam', () => {
+  const d = complete(id);
+  for (const signs of [[], ['unknown'], ['normal', 'flushed'], ['flushed','flushed']]) {
+    d.appearance.signs = signs;
+    assert.match(check(d).join(' '), /appearance/i);
+  }
+  d.appearance.signs = ['flushed', 'fatigue'];
+  assert.deepEqual(check(d), []);
+  d.appearance.review = '';
+  assert.match(check(d).join(' '), /appearance.review/);
+  delete d.appearance;
+  assert.match(check(d).join(' '), /appearance/);
+});
+
+test('bedside care requires a reviewed response or explicit deferral', () => {
+  const d = complete(id);
+  const valid = { effect:'observe', label:'Rest', action:'Rest now', intro:'Check comfort',
+    minutes:5, during:'I will sit.', response:'I feel the same.', recheck:'Check again.' };
+  d.care = valid;
+  assert.deepEqual(check(d), []);
+  for (const bad of [undefined, {deferred:''}, {...valid,deferred:'later'}, {...valid,effect:'unknown'},
+    {...valid,effect:'inhaler'}, {...valid,pain:12}, {...valid,minutes:0}, {...valid,rx:'unknown'}, {...valid,response:''}]) {
+    d.care=bad;
+    assert.match(check(d).join(' '), /care|inhaler/i);
+  }
+});

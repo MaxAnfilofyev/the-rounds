@@ -1,4 +1,15 @@
 {
+  "care": {
+    "effect": "rest",
+    "label": "Seated rest",
+    "action": "Let Amara rest upright",
+    "intro": "Listen first, then compare her breathing and oxygen after a short rest.",
+    "minutes": 10,
+    "during": "I’ll catch my breath for a minute.",
+    "response": "Sitting still helps a little. I’m still coughing and it hurts to breathe deeply.",
+    "recheck": "Check the right lower back again. The crackles persist. Rest does not treat the infection."
+  },
+  "appearance": {"signs": ["fatigue", "flushed", "tissue"], "review": "Tired, holding a tissue and breathing faster. No swollen legs."},
   "case_id": "pcp_007_pneumonia",
   "title": "Case #7 · Persistent Cough & Fever",
   "subtitle": "Room 8 · 27-year-old woman with 5 days of productive cough, chills, and fatigue",

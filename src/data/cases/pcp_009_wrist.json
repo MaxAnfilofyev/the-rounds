@@ -1,4 +1,15 @@
 {
+  "care": {
+    "effect": "splint",
+    "label": "Wrist splint",
+    "action": "Fit a neutral wrist splint",
+    "intro": "Try the night splint on the right wrist. Ask about fit and finger sensation.",
+    "minutes": 2,
+    "during": "That holds my wrist straight.",
+    "response": "It feels supported. My fingers still tingle, though.",
+    "recheck": "Check finger sensation. Ask about nighttime symptoms at follow-up."
+  },
+  "appearance": {"signs": ["normal"], "review": "Symmetric hands without swelling or muscle wasting. Sensory changes require testing."},
   "case_id": "pcp_009_wrist",
   "title": "Room 10 · A broken night",
   "subtitle": "Primary care · Ruth Lewis, 63",
@@ -124,6 +135,7 @@
       "chen": true,
       "noor": true,
       "exam": true,
+      "care": true,
       "orders": true,
       "scoring": true,
       "review": true

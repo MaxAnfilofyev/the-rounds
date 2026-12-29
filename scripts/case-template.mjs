@@ -1,5 +1,8 @@
+export const supported = ["fatigue", "flushed", "guard-right-ear", "guard-throat", "labored-breathing", "normal", "pink-eyes-right-crusting", "right-knee-enlargement", "right-shin-inflammation", "runny-nose", "tissue"];
 // A blank contract, never a copy of a patient's chart.
+export const effects = ['ear','throat','inhaler','elevate','drink','eyes','rest','knee','splint','observe'];
 export const sections = {
+  care: 'Choose care.effect (' + effects.join(', ') + ') and write the action, patient replies, simulated minutes and reassessment. Check the response against the history. For no observable response, replace care with { deferred: "reason" }. See docs/CASE_AUTHORING.md.',
   intake:
     'Set the title, room, patient identity, starting disclosures, symptoms, vital signs, learning goals and time budget.',
   patient:
@@ -9,7 +12,7 @@ export const sections = {
   team: 'Write the chart note, pharmacist, assistant and ICU nurse prompts. Check availability, delegation, boundaries and offline replies.',
   chen: 'Write the attending introduction, coaching questions, progressive hints, missing checks and plan feedback without revealing the answer.',
   noor: 'Write four science topics, keywords, explanations and next questions. Check glossary terms and the comparative diagram.',
-  exam: 'Check each body area, laterality, positive and negative findings, case image, sounds, tools, reactions, chart text, rationale and time cost.',
+  exam: 'Set appearance.signs (' + supported.join(', ') + '). Explain visible and nonvisual findings in appearance.review. Verify on the model from both sides. Check each body area, laterality, positive and negative findings, case image, sounds, tools, reactions, chart text, rationale and time cost.',
   orders:
     'Reconcile available orders, lab results, medication choices, delegation, bundles and distractors with the case.',
   scoring:
@@ -86,6 +89,8 @@ export function blank(id) {
   ];
   return {
     case_id: id,
+    care: { effect: '', label: '', action: '', intro: '', minutes: 0, during: '', response: '', recheck: '' },
+    appearance: { signs: [''], review: '' },
     title: '',
     subtitle: '',
     stage: 1,

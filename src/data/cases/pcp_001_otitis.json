@@ -1,4 +1,16 @@
 {
+  "care": {
+    "effect": "ear",
+    "label": "Warm cloth",
+    "action": "Hold a warm cloth against the right ear",
+    "intro": "Use a comfortably warm cloth outside the ear. Check whether the pain eases.",
+    "minutes": 10,
+    "during": "That feels nice and warm.",
+    "response": "It’s aching less, but I can still feel pressure inside.",
+    "recheck": "Check the right ear again. Comfort can improve while the eardrum still looks abnormal.",
+    "pain": 4
+  },
+  "appearance": {"signs": ["flushed", "fatigue", "runny-nose", "guard-right-ear"], "review": "Right ear discomfort, flushed cheeks and clear discharge. Inspect the eardrum with the otoscope."},
   "case_id": "pcp_001_otitis",
   "title": "The Restless Morning in Room 2",
   "subtitle": "Primary Care Walk-In · Fresh Intake",

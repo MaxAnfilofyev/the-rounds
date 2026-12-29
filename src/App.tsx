@@ -1,3 +1,4 @@
+import { careFor, patientState } from './lib/patientState';
 import { Journal } from './clinic/Journal';
 import { familiarWords, independentSkills } from './lib/learning';
 import { visitLessons, temperatureLesson } from './clinic/visitLessons';
@@ -324,7 +325,12 @@ export function App() {
   const [activeCaseId, setActiveCaseId] = useState<string>(
     () => initialSession?.activeCaseId ?? DEFAULT_CASE_ID,
   );
-  const CASE_FILE = CASE_REGISTRY[activeCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
+  const [findings, setFindings] = useState<ChartFinding[]>(
+    () => initialSession?.findings ?? [],
+  );
+  const baseline = CASE_REGISTRY[activeCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
+  const care = careFor(baseline);
+  const CASE_FILE = useMemo(() => patientState(baseline, findings), [baseline, findings]);
 
   // Case setting tier (driven by active case)
   const uiStage = CASE_FILE.stage as UiStageTier;
@@ -372,9 +378,6 @@ export function App() {
   const [minutesUsed, setMinutesUsed] = useState(() => initialSession?.minutesUsed ?? 0);
   const [measuredVitals, setMeasuredVitals] = useState<Record<string, string>>(
     () => initialSession?.measuredVitals ?? {},
-  );
-  const [findings, setFindings] = useState<ChartFinding[]>(
-    () => initialSession?.findings ?? [],
   );
   const [recordedNoteIds, setRecordedNoteIds] = useState<Set<string>>(
     () => new Set(initialSession?.recordedNoteIds ?? []),
@@ -1322,6 +1325,15 @@ export function App() {
       text,
     });
 
+    if (care && CASE_FILE !== baseline && member.id === 'patient_leo' && /\b(how (are you|do you feel|is your breathing)|any better|did (it|that) help|breathing now|feel now|feeling now|how does .*feel|how.*since|still hurt)\b/i.test(text)) {
+      appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:care.response});
+      return;
+    }
+    if (care?.pain !== undefined && CASE_FILE !== baseline && member.id === 'patient_leo' &&
+        /pain.*(scale|now|rate|number)|rate.*pain|out of (ten|10)/i.test(text)) {
+      appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:'About '+care.pain+' out of ten now.'});
+      return;
+    }
     if (adult && immersive && member.id === 'patient_leo' && !/\b(don't|do not|can't|cannot|when|pain|hurt|worse|better)\b/i.test(text)) {
       const permission = CASE_FILE.sensory_media.abdominal_exam?.consent;
       if (permission && /\b(okay|ok|alright|all right|permission|mind|may i|can i|could i)\b/i.test(text)
@@ -1786,6 +1798,29 @@ export function App() {
           learned: learnConcept,
           paused: !!(pendingRationaleGate || pendingSecondOpinionTools || debriefOpen || catalogOpen || destination !== null || briefing),
         }} sideExam={canSplitExam && sideExam} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
+            if (care && (id === care.given || id === care.checked)) {
+              const given = id === care.given;
+              const label = given ? care.label+' · Provided' : care.label+' · After '+care.minutes+' min';
+              const line = given ? care.during : care.response + (care.pain === undefined ? '' : ' Pain now '+care.pain+'/10.');
+              setFindings(prev => prev.some(f=>f.toolId===id) || (!given && !prev.some(f=>f.toolId===care.given))
+                ? prev : [{toolId:id,label,summary:line,detail:line,status:'info',measuredAtMin:minutesUsed},...prev]);
+              const rx = care.rx;
+              if (given && rx) setSoapDraft(prev=>({...prev,planCategory:prev.planCategory || 'medication',
+                selectedRxIds:Array.from(new Set([...prev.selectedRxIds,rx]))}));
+              return;
+            }
+            if (care?.effect === 'inhaler' && CASE_FILE !== baseline && ['oxygen','vitals_bp','stethoscope','inspection_general'].includes(id)) {
+              const gate = CASE_FILE.tool_mastery_gates.find(g=>g.tool_id===id);
+              const line = summary || gate?.finding_summary;
+              if (!line) return;
+              const keys = id==='oxygen' ? ['spo2','hr'] : gate?.vital_keys || [];
+              if (keys.length) setMeasuredVitals(prev=>({...prev,...Object.fromEntries(keys.map(k=>[k,CASE_FILE.patient.vitals[k]]))}));
+              const label = 'Recheck · '+({oxygen:'Pulse oximetry',vitals_bp:'Vitals',stethoscope:'Chest'}[id] || 'Appearance');
+              setFindings(prev=>prev.some(f=>f.toolId===id && f.label===label) ? prev :
+                [{toolId:id,label,summary:line,detail:line,status:'info',measuredAtMin:minutesUsed},
+                ...prev.map(f=>f.toolId===id ? {...f,toolId:'before:'+id,label:'Before · '+f.label} : f)]);
+              return;
+            }
             if(id.startsWith('palpation:')){
               const site=CASE_FILE.sensory_media.abdominal_exam?.palpation?.[id.slice(10)];
               if(!site || findings.some(f=>f.toolId===id)) return;

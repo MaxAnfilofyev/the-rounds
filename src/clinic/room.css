@@ -510,3 +510,7 @@
 @media (max-width: 800px) {
   .clinic:has(.exam-sites) .chen-coach { top: 55px; bottom: auto; max-height: 25dvh; }
 }
+
+.clinic .bedside-care { max-height: 42dvh; overflow: auto; line-height: 1.45; }
+.bedside-care strong { color: #a7efd9; }
+.bedside-care .exam-sites { flex-wrap: wrap; }

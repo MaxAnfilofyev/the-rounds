@@ -152,6 +152,9 @@ export interface CaseDelivery {
  review:Record<string,boolean>;
 }
 export interface CaseFile {
+  care: { effect: string; label: string; action: string; intro: string; minutes: number;
+    during: string; response: string; recheck: string; pain?: number; rx?: string } | { deferred: string };
+  appearance: { signs: string[]; review: string };
   delivery?:CaseDelivery;
   case_id: string;
   title: string;
