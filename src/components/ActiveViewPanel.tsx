@@ -24,7 +24,7 @@ import type {
   ToolMasteryGate,
 } from '../types/rounds';
 import { UNIFIED_CATALOG } from '../data/catalogItems';
-import { auscultationSynth } from '../lib/auscultationAudio';
+import { auscultationSynth, lungPreset } from '../lib/auscultationAudio';
 import { resolveCaseMediaUrl } from '../lib/mediaRegistry';
 import { CharacterPortrait, LeafSprig } from './BotanicalVisuals';
 import { DictationMicButton } from './DictationMicButton';
@@ -572,7 +572,8 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
 
                 {Object.entries(caseFile.sensory_media.auscultation_audio).map(
                   ([zoneKey, zone]) => {
-                    const isPatient = activeAudio === zone.file;
+                    const preset = zoneKey === 'lungs' ? lungPreset(zone.file, caseFile.patient.vitals.rr) : zone.file;
+                    const isPatient = activeAudio === preset;
                     const isBase = activeAudio === zone.baseline_comparison;
                     const revealKey = `stethoscope:${zoneKey}`;
                     const isInterpreted = revealedInterpretations.has(revealKey);
@@ -608,7 +609,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
                             type="button"
                             className={`btn btn--sm ${isPatient ? 'btn--primary' : ''}`}
                             aria-pressed={isPatient}
-                            onClick={() => handleToggleAudio(zone.file)}
+                            onClick={() => handleToggleAudio(preset)}
                           >
                             {isPatient ? <VolumeX size={12} aria-hidden="true" /> : <Volume2 size={12} aria-hidden="true" />}
                             <span>{isPatient ? 'Stop Patient' : 'Listen to Patient'}</span>

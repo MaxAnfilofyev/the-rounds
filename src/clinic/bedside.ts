@@ -5,7 +5,7 @@ import { addShinFinding } from './shin';
 import { examInfo } from '../lib/examViews';
 import * as T from 'three/webgpu';
 import { animatePatient } from './patientVoice';
-import { auscultationSynth as sound } from '../lib/auscultationAudio';
+import { auscultationSynth as sound, lungPreset } from '../lib/auscultationAudio';
 import type { CaseFile } from '../types/rounds';
 
 export const poses = [
@@ -482,6 +482,8 @@ export function bedside(
     ],
     stethoscope: [
       { label: 'Bowel sounds', at: new V(0.06, 0.18, 0.14) },
+      { label: 'Right lower back', at: new V(-0.1, 0.31, -0.135) },
+      { label: 'Left lower back', at: new V(0.1, 0.31, -0.135) },
       { label: 'Heart', at: new V(0.062, 0.33, 0.16) },
       { label: 'Left lung', at: new V(0.1, 0.428, 0.135) },
       { label: 'Right lung', at: new V(-0.1, 0.428, 0.135) },
@@ -610,19 +612,20 @@ export function bedside(
     if (tool === 'stethoscope') {
       const heart = !rear && x > 0 && y < 0.39;
       sound.stop();
-      const textOnly = ['pcp_003_asthma', 'pcp_007_pneumonia'].includes(data.case_id);
-      if (heart && audio.heart.file === 'text') sound.stop();
-      else if (heart) sound.play('synth:heart_' + parseInt(vitals.hr, 10) + 'bpm');
-      else if (!textOnly && audio.lungs.file !== 'text') sound.play(audio.lungs.file);
-      heard.add(heart ? 'heart' : x > 0 ? 'left' : 'right');
-      say(
-        (heart
-          ? 'Heart · ' + vitals.hr
-          : (x > 0 ? 'Left' : 'Right') + ' lung · ' + audio.lungs.patient_description) +
-          ' · ' +
-          heard.size +
-          '/3',
-      );
+      const focal = audio.lungs.file === 'synth:crackles_right_base';
+      const atBase = rear && x < 0 && y < 0.39;
+      const clear = focal && !atBase;
+      const preset = heart ? audio.heart.file
+        : lungPreset(clear ? 'synth:vesicular_normal' : audio.lungs.file, vitals.rr);
+      if (!sound.play(preset)) {
+        say('Audio unavailable · ' + (heart ? audio.heart.patient_description
+          : clear ? 'Clear breath sounds here.' : audio.lungs.patient_description));
+        return;
+      }
+      if (!clear || x > 0) heard.add(heart ? 'heart' : x > 0 ? 'left' : 'right');
+      const finding = clear ? 'Clear breath sounds here.' : audio.lungs.patient_description;
+      say((heart ? 'Heart · ' + vitals.hr : (x > 0 ? 'Left' : 'Right') + ' lung · ' + finding) +
+        ' · ' + heard.size + '/3' + (focal && !heard.has('right') ? ' · Compare both posterior bases' : ''));
       if (heard.size === 3)
         record(
           tool,
@@ -911,7 +914,9 @@ export function bedside(
         checkLeg(s.at.x < 0);
         return;
       }
-      const rear = tool === 'back' || (tool === 'stethoscope' && pose === 3);
+      const posterior = tool === 'stethoscope' && s.at.z < 0;
+      if (posterior) focus('Back');
+      const rear = tool === 'back' || posterior || (tool === 'stethoscope' && pose === 3);
       const p = s.at.clone();
       if (rear) p.z = -Math.abs(p.z);
       examine(p, rear);

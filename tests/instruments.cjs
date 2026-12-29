@@ -25,6 +25,7 @@ const assert = require('node:assert/strict');
     p.setDefaultTimeout(30000);
     const click = (name) => p.getByRole('button', { name, exact: true }).first().click();
     await p.goto(process.env.HANNAH_URL || 'http://127.0.0.1:5195/?voice=phonon');
+    await p.getByLabel('Switch clinical case').first().selectOption('pcp_005_uti');
     await click('Enter 3D room');
     await p.locator('.clinic nav button:enabled').first().waitFor();
     const canvas = p.locator('.clinic-stage canvas');

@@ -317,14 +317,14 @@
     },
     "auscultation_audio": {
       "lungs": {
-        "file": "synth:vesicular_normal",
+        "file": "synth:wheeze",
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
         "patient_description": "Diffuse bilateral high-pitched expiratory wheezes with prolonged expiratory phase; no focal crackles.",
         "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
-        "file": "synth:heart_108bpm",
+        "file": "synth:heart_116bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 116 bpm (mild tachycardia), no murmurs, rubs, or gallops.",

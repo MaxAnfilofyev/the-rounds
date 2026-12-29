@@ -339,3 +339,40 @@
     overflow: auto;
   }
 }
+
+.first-visit {
+  position: absolute;
+  inset: auto 16px calc(98px + env(safe-area-inset-bottom)) auto;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100dvh - 166px - env(safe-area-inset-bottom));
+  overflow: auto;
+  box-sizing: border-box;
+  background: #fffdf6;
+  border: 1px solid #bdcfc4;
+  border-radius: 18px;
+  box-shadow: 0 8px 32px #143d3729;
+  padding: 16px;
+  line-height: 1.5;
+}
+.first-visit progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin-bottom: 12px;
+  accent-color: #08705b;
+}
+.first-visit p { margin: 5px 0 14px; font-weight: 400; font-size: 16px; }
+.first-visit .scrape { display: block; width: 100%; max-height: 15dvh; margin-bottom: 10px; }
+.clinic .first-visit button { background: #066452; color: white; width: 100%; }
+.clinic .first-visit button:hover { background: #084939; }
+
+.clinic nav button[aria-current="step"] {
+  color: #093d32;
+  background: #a8f1cd;
+  border-radius: 24px;
+}
+.clinic nav button:disabled { opacity: .58; cursor: default; background: transparent; }
+.first-visit span { color: #08634f; }
+@media (min-width: 1000px) {
+  .first-visit { bottom: 22%; right: 3vw; }
+}

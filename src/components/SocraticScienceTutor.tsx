@@ -1,7 +1,8 @@
+import { ChatComposer, ChatRow } from './Chat';
 import {scienceFor,tutorContext} from '../lib/caseScience';
 import type {CaseFile} from '../types/rounds';
 import React, { useEffect, useRef, useState } from 'react';
-import { Atom, FlaskConical, Layers, Microscope, Send, Sparkles } from 'lucide-react';
+import { Atom, FlaskConical, Layers, Microscope, Sparkles } from 'lucide-react';
 import type {
   ConceptDepth,
   ConceptDomain,
@@ -17,7 +18,7 @@ import {
   type ScienceTutorMessage,
 } from '../lib/scienceTutorEngine';
 
-import { DictationMicButton } from './DictationMicButton';
+import { useSpeechDictation } from '../lib/useSpeechDictation';
 import { GlossaryText } from './GlossaryText';
 
 interface DynamicPromptChip {
@@ -69,6 +70,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   ]);
   const [activeDomain, setActiveDomain] = useState<'all' | ConceptDomain>('all');
   const [topicsOpen, setTopicsOpen] = useState(false);
+  const dictation = useSpeechDictation();
   const [draft, setDraft] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   const [dynamicSuggestions, setDynamicSuggestions] = useState<DynamicPromptChip[] | null>(
@@ -211,47 +213,39 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   return (
     <div className="science-tutor-shell" aria-label="Conversation with Dr. Noor">
       {/* Dialogue Thread */}
-      <div className="science-tutor-thread" ref={logRef} aria-live="polite">
+      <div className="thread-scroll" ref={logRef} aria-live="polite">
         {messages.map((msg) => (
-          <article
-            key={msg.id}
-            className={`science-msg ${
-              msg.sender === 'player' ? 'science-msg--player' : 'science-msg--tutor'
-            }`}
-          >
-            <div className="science-msg-meta">
-              <strong>{msg.sender === 'player' ? 'You' : 'Dr. Noor'}</strong>
-              {msg.depthBadge && msg.sender === 'tutor' && (
-                <span className="science-msg-badge">
-                  {msg.domain ? `${msg.domain} · ` : ''}
-                  {msg.depthBadge}
-                </span>
+          <ChatRow key={msg.id} player={msg.sender === 'player'} portrait="science_noor">
+            <div className={msg.sender === 'player' ? 'msg-bubble' : 'msg-bubble science-msg--tutor'}>
+              <div className="msg-meta">
+                <span className="msg-author">{msg.sender === 'player' ? 'You' : 'Dr. Noor'}</span>
+                {msg.depthBadge && msg.sender === 'tutor' && (
+                  <span className="science-msg-badge">
+                    {msg.domain ? `${msg.domain} · ` : ''}
+                    {msg.depthBadge}
+                  </span>
+                )}
+              </div>
+              <p className="science-msg-text">
+                <GlossaryText text={msg.text} terms={terms} onSelectTerm={onSelectTerm} />
+              </p>
+              {msg.followUpQuestion && (
+                <p className="science-msg-followup">
+                  <strong>Next question:</strong>{' '}
+                  <GlossaryText
+                    text={msg.followUpQuestion}
+                    terms={terms}
+                    onSelectTerm={onSelectTerm}
+                  />
+                </p>
               )}
             </div>
-            <p className="science-msg-text">
-              <GlossaryText text={msg.text} terms={terms} onSelectTerm={onSelectTerm} />
-            </p>
-            {msg.followUpQuestion && (
-              <p className="science-msg-followup">
-                <strong>Next question:</strong>{' '}
-                <GlossaryText
-                  text={msg.followUpQuestion}
-                  terms={terms}
-                  onSelectTerm={onSelectTerm}
-                />
-              </p>
-            )}
-          </article>
+          </ChatRow>
         ))}
         {isThinking && (
-          <article className="science-msg science-msg--tutor" role="status" aria-live="polite">
-            <div className="science-msg-meta">
-              <strong>Dr. Noor</strong>
-            </div>
-            <p className="science-msg-text" style={{ fontStyle: 'italic', color: 'var(--ink-subtle)' }}>
-              Thinking through your question…
-            </p>
-          </article>
+          <ChatRow player={false} portrait="science_noor">
+            <div className="msg-bubble" role="status">Dr. Noor is thinking…</div>
+          </ChatRow>
         )}
       </div>
 
@@ -300,54 +294,34 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
           )}
         </div>
       )}
-      {/* Free-Form Socratic Input */}
-      <form
-        className="science-composer"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void sendScienceMessage(draft);
-        }}
-      >
-        <button
-          type="button"
-          className="btn btn--sm"
-          aria-expanded={topicsOpen}
-          aria-label={topicsOpen ? 'Hide topics' : 'Explore topics'}
-          title={topicsOpen ? 'Hide topics' : 'Explore topics'}
-          onClick={() => setTopicsOpen(!topicsOpen)}
+      <div className="thread-composer">
+        <ChatComposer
+          id="science-tutor-input"
+          recipient="Dr. Noor"
+          placeholder="Ask Dr. Noor…"
+          draft={draft}
+          setDraft={setDraft}
+          busy={isThinking}
+          dictation={dictation}
+          pauseVoice={caseFile.case_id === 'pcp_005_uti'}
+          onSubmit={(event) => {
+            event.preventDefault();
+            dictation.stop();
+            void sendScienceMessage(draft);
+          }}
         >
-          <Sparkles size={16} aria-hidden="true" />
-        </button>
-        <label htmlFor="science-tutor-input" className="visually-hidden">
-          Ask Dr. Noor a science question or share your intuition
-        </label>
-        <div className="input-with-mic" style={{ flex: '1 1 0' }}>
-          <input
-            id="science-tutor-input"
-            type="text"
-            className="composer-input"
-            placeholder="Ask 'Why does…?' or share your own explanation…"
-            value={draft}
-            onChange={(e) => setDraft(e.target.value)}
-            disabled={isThinking}
-          />
-          <DictationMicButton
-            value={draft}
-            onChange={setDraft}
-            ariaLabel="Dictate science question"
-            disabled={isThinking}
-            compact
-          />
-        </div>
-        <button
-          type="submit"
-          className="btn btn--primary btn--sm"
-          disabled={isThinking || !draft.trim()}
-        >
-          <Send size={13} aria-hidden="true" />
-          <span>{isThinking ? 'Thinking…' : 'Ask'}</span>
-        </button>
-      </form>
+          <button
+            type="button"
+            className="btn btn--sm"
+            aria-expanded={topicsOpen}
+            aria-label={topicsOpen ? 'Hide topics' : 'Explore topics'}
+            title={topicsOpen ? 'Hide topics' : 'Explore topics'}
+            onClick={() => setTopicsOpen(!topicsOpen)}
+          >
+            <Sparkles size={16} aria-hidden="true" />
+          </button>
+        </ChatComposer>
+      </div>
     </div>
   );
 };

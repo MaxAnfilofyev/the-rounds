@@ -1,14 +1,12 @@
+import { ChatComposer, ChatRow } from './Chat';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Check,
   ChevronDown,
   ChevronUp,
   Lock,
-  Mic,
   NotebookPen,
-  Send,
   Sparkles,
-  Square,
   X,
 } from 'lucide-react';
 import type {
@@ -1020,16 +1018,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
                 Boolean(msg.clueTag) && loggedStoryClues.includes(msg.clueTag!);
 
               return (
-                <div
-                  key={msg.id}
-                  className={`msg-row ${isPlayer ? 'msg-row--player' : ''}`}
-                >
-                  {!isPlayer && (
-                    <CharacterPortrait
-                      id={msg.speakerPortrait ?? activeMember.id}
-                      size={28}
-                    />
-                  )}
+                <ChatRow key={msg.id} player={isPlayer} portrait={msg.speakerPortrait ?? activeMember.id}>
                   <div
                     className={`msg-bubble ${
                       msg.variant === 'refresher' ? 'msg-bubble--refresher' : ''
@@ -1096,7 +1085,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
 
                     {renderCaptureDock(msg.id)}
                   </div>
-                </div>
+                </ChatRow>
               );
             })}
 
@@ -1117,79 +1106,23 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               </div>
             )}
 
-            <form className="composer-input-row" onSubmit={handleSubmitChat}>
-              <label htmlFor="unified-chat-input" className="visually-hidden">
-                Message {activeMember.shortName}
-              </label>
-              <input
-                id="unified-chat-input"
-                type="text"
-                className="text-input"
-                placeholder={
-                  activeMember.id === 'attending_chen'
-                    ? 'Ask Dr. Chen (no time cost)…'
-                    : activeMember.availability === 'text_page'
-                      ? `Page ${activeMember.shortName} (2 min)…`
-                      : `Ask ${activeMember.shortName}…`
-                }
-                value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                disabled={isPaging}
-              />
-              <button
-                type="button"
-                className={`btn btn--sm mic-dictate-btn${
-                  dictation.isListening ? ' mic-dictate-btn--listening' : ''
-                }`}
-                aria-label={
-                  dictation.isListening
-                    ? 'Stop voice dictation'
-                    : 'Dictate message with microphone'
-                }
-                aria-pressed={dictation.isListening}
-                title={
-                  dictation.isListening
-                    ? 'Stop dictation'
-                    : dictation.isSupported
-                      ? 'Dictate into message box (edit before sending)'
-                      : 'Voice dictation not supported in this browser'
-                }
-                disabled={isPaging}
-                onClick={() => {
-                  if (dictation.isListening) {
-                    dictation.stop();
-                  } else {
-                    if (caseFile.case_id === 'pcp_005_uti') window.dispatchEvent(new Event('rounds:listen'));
-                    dictation.start(draft, (nextText) => setDraft(nextText));
-                  }
-                }}
-              >
-                {dictation.isListening ? (
-                  <Square size={12} fill="currentColor" aria-hidden="true" />
-                ) : (
-                  <Mic size={15} aria-hidden="true" />
-                )}
-              </button>
-              <button
-                type="submit"
-                className="btn btn--sm btn--primary"
-                disabled={isPaging || !draft.trim()}
-              >
-                <Send size={13} aria-hidden="true" />
-                <span>Send</span>
-              </button>
-            </form>
-
-            {dictation.isListening && (
-              <div className="dictation-status-line" role="status" aria-live="polite">
-                Listening… speak naturally, then edit or tap Send.
-              </div>
-            )}
-            {!dictation.isListening && dictation.error && (
-              <div className="dictation-error-line" role="alert">
-                {dictation.error}
-              </div>
-            )}
+            <ChatComposer
+              id="unified-chat-input"
+              recipient={activeMember.shortName}
+              placeholder={
+                activeMember.id === 'attending_chen'
+                  ? 'Ask Dr. Chen (no time cost)…'
+                  : activeMember.availability === 'text_page'
+                    ? 'Page ' + activeMember.shortName + ' (2 min)…'
+                    : 'Ask ' + activeMember.shortName + '…'
+              }
+              draft={draft}
+              setDraft={setDraft}
+              busy={isPaging}
+              dictation={dictation}
+              pauseVoice={caseFile.case_id === 'pcp_005_uti'}
+              onSubmit={handleSubmitChat}
+            />
 
             {visiblePrompts.length > 0 && (
               <div className="quick-prompts-row" aria-label="Suggested starter questions">

@@ -55,7 +55,7 @@ const assert = require('node:assert/strict');
       await tutor.getByRole('button', { name: 'Explore topics' }).click();
       if (d.case_id !== 'pcp_001_otitis') {
         assert.ok((await tutor.innerText()).includes(d.patient.name.split(' ')[0]));
-        const field = tutor.locator('input');
+        const field = tutor.locator('#science-tutor-input');
         await field.fill('Why does pressure change?');
         await field.press('Enter');
         await tutor.locator('.science-msg--tutor').nth(1).waitFor();

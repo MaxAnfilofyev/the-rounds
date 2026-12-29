@@ -311,7 +311,7 @@
         "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
-        "file": "synth:heart_108bpm",
+        "file": "synth:heart_92bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 92 bpm, no murmurs, rubs, or gallops.",

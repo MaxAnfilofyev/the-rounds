@@ -292,14 +292,14 @@
     },
     "auscultation_audio": {
       "lungs": {
-        "file": "synth:vesicular_normal",
+        "file": "synth:crackles_right_base",
         "baseline_comparison": "synth:vesicular_baseline",
         "label": "Bilateral Lung Fields (Posterior Base)",
         "patient_description": "Localized inspiratory crackles (rales) over the right lower posterior lung base; left lung field clear.",
         "baseline_description": "Healthy adult vesicular baseline: smooth inspiratory airflow."
       },
       "heart": {
-        "file": "synth:heart_108bpm",
+        "file": "synth:heart_102bpm",
         "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "Precordium (Mitral / Apex)",
         "patient_description": "Regular S1 and S2 at 102 bpm, no S3 gallop or murmurs.",

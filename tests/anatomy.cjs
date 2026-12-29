@@ -23,6 +23,7 @@ const assert = require('node:assert/strict');
     await p.goto('http://127.0.0.1:5195/?voice=phonon');
     const other = process.env.EXAM_CASE;
     if (other) await p.getByLabel('Switch clinical case').first().selectOption(other);
+    await p.getByLabel('Switch clinical case').first().selectOption('pcp_005_uti');
     await click('Enter 3D room');
     await p.locator('.clinic nav button:enabled').first().waitFor();
     const canvas = p.locator('.clinic-stage canvas');

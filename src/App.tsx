@@ -466,6 +466,10 @@ export function App() {
     setDrawer(true);
   }, []);
   const adult = import.meta.env.MODE === 'adult';
+  const [practice, setPractice] = useState<'intro' | 'room' | 'off'>(() =>
+    adult && !initialSession?.minutesUsed && !localStorage.getItem('rounds.firstVisit')
+      ? 'intro' : 'off');
+  const intro = practice === 'intro';
   const enterClinic = () => {
     setWalkthroughOpen(false);
     setBriefing(false);
@@ -1593,6 +1597,12 @@ export function App() {
   };
 
   const handleSelectCase = (nextCaseId: string) => {
+    if (adult && nextCaseId === 'practice') {
+      setPractice('intro');
+      setBriefing(true);
+      return;
+    }
+    setPractice('off');
     const targetCase = CASE_REGISTRY[nextCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
     auscultationSynth.stop();
     setBriefing(true);
@@ -1687,11 +1697,29 @@ export function App() {
     findings.length +
     soapDraft.differentials.length;
 
+  if (practice === 'room') {
+    return (
+      <Suspense fallback={<p>Preparing Evelyn’s room…</p>}>
+        <Clinic adult caseFile={CASE_REGISTRY.pcp_008_knee} practice={(complete) => {
+          if (complete) localStorage.setItem('rounds.firstVisit', 'complete');
+          setPractice(complete || immersive ? 'off' : 'intro');
+          setBriefing(!immersive);
+        }}
+          leave={() => { setPractice('off'); setBriefing(true); }}
+          panel="" speaker="" minutes={0} findings={[]}
+          act={() => {}} inspect={() => {}} record={() => {}} />
+      </Suspense>
+    );
+  }
+
   return (
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
     <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
       {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
-        <Clinic inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
+        <Clinic startPractice={adult ? () => {
+          auscultationSynth.stop();
+          setPractice('room');
+        } : undefined} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
             if(id.startsWith('palpation:')){
               const site=CASE_FILE.sensory_media.abdominal_exam?.palpation?.[id.slice(10)];
               if(!site || findings.some(f=>f.toolId===id)) return;
@@ -2167,26 +2195,42 @@ export function App() {
 
       {/* First-Time & Returning User Interactive Spotlight Walkthrough */}
       {followUp && <FollowUp close={() => setFollowUp(false)} />}
-      {!followUp && <Briefing open={briefing} title={CASE_FILE.title} subtitle={`${CASE_FILE.specialty} · Case briefing`}
-        onClose={() => setBriefing(false)} lightDismiss={false}
+      {!followUp && <Briefing open={briefing} title={intro ? 'A small scrape' : CASE_FILE.title}
+        subtitle={intro ? 'First visit · Guided practice' : CASE_FILE.specialty + ' · Case briefing'}
+        onClose={() => { setPractice('off'); setBriefing(false); }} lightDismiss={false}
         footer={<div className="exam-actions">
           <select
             aria-label="Switch clinical case"
             className="stage-select"
-            value={activeCaseId}
+            value={intro ? 'practice' : activeCaseId}
             onChange={(e) => handleSelectCase(e.target.value)}
           >
+            {adult && <option value="practice">First visit · A small scrape</option>}
             {PLAYABLE_CASE_IDS.map((id) => (
               <option key={id} value={id}>
                 {CASE_SHORT_LABELS[id] ?? id}
               </option>
             ))}
           </select>
+          {intro ? (
+            <button className="btn btn--primary" onClick={() => {
+              setWalkthroughOpen(false);
+              setBriefing(false);
+              setPractice('room');
+            }}>Start guided visit</button>
+          ) : <>
           <button className="btn" onClick={() => setFollowUp(true)}>Family follow-up</button>
           {(adult || activeCaseId === 'pcp_002_strep') &&
             <button className="btn btn--primary" onClick={enterClinic}>Enter 3D room</button>}
           <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
+          </>}
         </div>}>
+        {intro ? <>
+          <p>Evelyn, 66, scraped her knee on a bench. Her daughter Jo is worried.</p>
+          <p>Talk to them, look at the scrape, and help Evelyn put on a bandage.</p>
+          <p>Take your time. There’s no timer, quiz, or score.</p>
+        </> : <>
+
         {CASE_FILE.sensory_media.patient_visual && <img className="briefing-photo" src={resolveCaseMediaUrl(CASE_FILE.sensory_media.patient_visual)}
           alt={CASE_FILE.sensory_media.patient_visual_alt} />}
         <h3>{CASE_FILE.patient.name}, {CASE_FILE.patient.age}</h3>
@@ -2201,6 +2245,7 @@ export function App() {
             <li key={step}>{step}</li>
           ))}
         </ol>
+        </>}
       </Briefing>}
       <WalkthroughModal
         open={walkthroughOpen && !briefing && !followUp}

@@ -9,11 +9,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bedside, poses, arms, angles, tools } from './bedside';
 import { usePatientVoice } from './patientVoice';
 import { furnish, dispose, type Action } from './scene';
-import { MessageCircle, Stethoscope, Hand, Tablet, Eye, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import './room.css';
+import { VisitToolbar } from './VisitToolbar';
+import { FirstVisit } from './FirstVisit';
 
 import type { CaseFile } from '../types/rounds';
 type Props = {
+  practice?: (complete: boolean) => void;
+  startPractice?: () => void;
   caseFile: CaseFile;
   inspect: (area: string) => void;
   adult: boolean;
@@ -71,6 +75,8 @@ const labels: Partial<Record<Action, string>> = {
 };
 
 export default function Clinic({
+  practice,
+  startPractice,
   act,
   inspect,
   leave,
@@ -329,7 +335,7 @@ export default function Clinic({
                 setTip('');
                 setRegion(area);
               },
-              select,
+              practice ? () => {} : select,
             );
             tick = exam.current.tick;
             position.current = (v) => exam.current?.choose(v === 'Maya' ? 'Maya' : 'Room');
@@ -488,7 +494,7 @@ export default function Clinic({
     setAtCart(false);
     if (panel === 'talk') setDetail('');
     if (!detail || panel === 'talk') position.current(v);
-    setMenu(null);
+    setMenu(current => !panel && current === 'Room' ? current : null);
   }, [panel, speaker, view, ready]);
   return (
     <div className="clinic" data-open={!!panel}>
@@ -525,6 +531,11 @@ export default function Clinic({
             </button>
           ))}
       </div>
+      {practice ? (
+        <FirstVisit ready={ready} exit={practice}
+          view={(name) => exam.current?.choose(name)}
+          speak={(text) => setReaction(text ? { id: crypto.randomUUID(), text } : undefined)} />
+      ) : <>
       {region && !panel && (
         <div
           role="group"
@@ -583,6 +594,7 @@ export default function Clinic({
               {patient} · {minutes}/{caseFile.budget.time_minutes} min
             </strong>
             <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
+            {startPractice && <button onClick={startPractice}>First visit · A small scrape</button>}
             {!adult && (
               <button
                 aria-pressed={hints}
@@ -674,6 +686,7 @@ export default function Clinic({
                   </strong>
                   <button onClick={() => act('notes')}>Medical records</button>
                   <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
+            {startPractice && <button onClick={startPractice}>First visit · A small scrape</button>}
                   <button onClick={() => act('room')}>Bedside observations</button>
                   <button onClick={() => act('checks')}>Findings</button>
                   <button
@@ -774,29 +787,12 @@ export default function Clinic({
               )}
             </div>
           )}
-          <nav aria-label="3D visit">
-            {(
-              [
-                ['Talk', MessageCircle],
-                ['Examine', Hand],
-                ['Tools', Stethoscope],
-                ['Views', Eye],
-                ['Tablet', Tablet],
-              ] as const
-            ).map(([name, Icon]) => (
-              <button
-                key={name}
-                disabled={adult && !ready}
-                aria-expanded={name === 'Tools' && adult ? atCart : menu === name}
-                onClick={() => toggleMenu(name)}
-              >
-                <Icon size={19} />
-                {name}
-              </button>
-            ))}
-          </nav>
+          <VisitToolbar ready={!adult || ready}
+            expanded={(name) => name === 'Tools' && adult ? atCart : menu === name}
+            select={toggleMenu} />
         </div>
       )}
+      </>}
     </div>
   );
 }

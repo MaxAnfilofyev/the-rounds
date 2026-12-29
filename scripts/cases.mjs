@@ -100,7 +100,7 @@ export function validate(d, id, others, catalog, ready = true) {
   require(d.socratic_hints?.length >= 5, 'Write five progressive attending hints');
   for (const r of d.contacts) if (r.suggested_prompts) unique(r.suggested_prompts, 'id');
   const recordings = d.sensory_media?.auscultation_audio;
-  require(['text', 'synth:vesicular_normal'].includes(
+  require(['text', 'synth:vesicular_normal', 'synth:wheeze', 'synth:crackles_right_base'].includes(
     recordings?.lungs?.file,
   ), 'Use supported lung audio or text');
   require(['text', 'synth:heart_' + parseInt(p.vitals?.hr, 10) + 'bpm'].includes(

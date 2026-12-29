@@ -1,15 +1,8 @@
-/**
- * Synthesizes gentle, realistic bedside auscultation loops via Web Audio API
- * so lung vesicular sounds and pediatric S1/S2 heartbeats work offline with
- * zero external audio dependencies and include a clean Normal Baseline toggle.
- */
-
-export type AuscultationPreset =
-  | 'synth:vesicular_normal'
-  | 'synth:vesicular_baseline'
-  | 'synth:heart_78bpm'
-  | 'synth:heart_108bpm'
-  | 'synth:heart_85bpm_baseline';
+// Case files describe the finding. Both exam views use the patient's respiratory rate.
+export function lungPreset(file: string, rr: string) {
+  const rate = parseInt(rr, 10);
+  return file.startsWith('synth:') && rate > 0 && rate <= 100 ? file + '@' + rate : file;
+}
 
 class AuscultationSynth {
   private ctx: AudioContext | null = null;
@@ -79,12 +72,15 @@ class AuscultationSynth {
           env.disconnect();
         });
       }
-    } else if (preset === 'synth:vesicular_normal' || preset === 'synth:vesicular_baseline') {
-      const cycleSec = preset === 'synth:vesicular_normal' ? 3.0 : 3.4; // 20/min vs ~17.5/min baseline
-      this.startBreathLoop(ctx, cycleSec);
+    } else if (/^synth:(vesicular_normal|vesicular_baseline|wheeze|crackles_right_base)(@\d+)?$/.test(preset)) {
+      const [pattern, rate] = preset.split('@');
+      this.startBreathLoop(ctx, rate ? 60 / Number(rate) : 3.4, pattern);
     } else if (/^synth:heart_[0-9]{2,3}bpm(_baseline)?$/.test(preset)) {
       const bpm = Number(preset.match(/[0-9]+/)![0]);
       this.startHeartLoop(ctx, bpm);
+    } else {
+      this.stop();
+      return false;
     }
 
     // Auto-stop after 16 seconds so audio never loops forever if forgotten
@@ -98,60 +94,54 @@ class AuscultationSynth {
     return true;
   }
 
-  private startBreathLoop(ctx: AudioContext, cycleSec: number): void {
-    const bufferSize = ctx.sampleRate * 2;
-    const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    let lastOut = 0;
-    for (let i = 0; i < bufferSize; i += 1) {
-      const white = Math.random() * 2 - 1;
-      // Soft pink-ish filtered breath texture
-      lastOut = (lastOut + 0.04 * white) / 1.04;
-      data[i] = lastOut * 2.4;
-    }
-
-    const source = ctx.createBufferSource();
-    source.buffer = noiseBuffer;
-    source.loop = true;
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 340;
-    filter.Q.value = 0.9;
-
-    const gain = ctx.createGain();
-    gain.gain.value = 0.001;
-
-    source.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    source.start();
-
-    const scheduleBreath = () => {
-      const now = ctx.currentTime;
-      const inhaleDur = cycleSec * 0.48;
-      const exhaleDur = cycleSec * 0.24;
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(0.002, now);
-      gain.gain.linearRampToValueAtTime(0.22, now + inhaleDur * 0.72);
-      gain.gain.linearRampToValueAtTime(0.05, now + inhaleDur);
-      gain.gain.linearRampToValueAtTime(0.11, now + inhaleDur + exhaleDur * 0.45);
-      gain.gain.exponentialRampToValueAtTime(0.002, now + inhaleDur + exhaleDur);
-    };
-
-    scheduleBreath();
-    const intervalId = window.setInterval(scheduleBreath, cycleSec * 1000);
-
-    this.stopFns.push(() => {
-      window.clearInterval(intervalId);
-      try {
-        source.stop();
-        source.disconnect();
-        filter.disconnect();
-        gain.disconnect();
-      } catch {
-        // Ignore already stopped
+  private startBreathLoop(ctx: AudioContext, cycle: number, pattern: string): void {
+    // Render several cycles once. Audio-clock looping keeps the findings in phase
+    // with breathing even when the 3D renderer is busy.
+    const hz = ctx.sampleRate;
+    const frames = Math.round(cycle * hz);
+    const buffer = ctx.createBuffer(1, frames * 3, hz);
+    const samples = buffer.getChannelData(0);
+    const wheeze = pattern === 'synth:wheeze';
+    const inhale = wheeze ? 0.32 : 0.5;
+    const exhale = wheeze ? 0.62 : 0.32;
+    const tau = Math.PI * 2;
+    let low = 0, high = 0, phase = 0, overtone = 0;
+    for (let i = 0; i < samples.length; i++) {
+      const t = (i % frames) / frames;
+      const u = (t - inhale) / exhale;
+      const air = 2 * Math.random() - 1;
+      low += (air - low) * (1 - Math.exp(-tau * 850 / hz));
+      high += (air - high) * (1 - Math.exp(-tau * 170 / hz));
+      const envelope = t < inhale ? 0.42 * Math.sin(Math.PI * t / inhale)
+        : u < 1 ? 0.24 * Math.sin(Math.PI * u) : 0;
+      samples[i] = (low - high) * envelope;
+      if (wheeze && u > 0 && u < 1) {
+        phase += tau * (410 + 95 * u + 9 * Math.sin(31 * u)) / hz;
+        overtone += tau * (665 - 48 * u + 6 * Math.sin(24 * u)) / hz;
+        samples[i] += Math.sin(Math.PI * u) * (0.085 * Math.sin(phase) + 0.035 * Math.sin(overtone));
       }
+    }
+    if (pattern === 'synth:crackles_right_base') {
+      // Brief damped impulses clustered in the latter part of inspiration.
+      for (let breath = 0; breath < 3; breath++) {
+        for (const offset of [0.24, 0.29, 0.31, 0.37, 0.4, 0.42, 0.46]) {
+          const start = Math.floor((breath + offset + Math.random() * 0.012) * frames);
+          const frequency = 440 + Math.random() * 550;
+          for (let j = 0; j < hz * 0.018; j++) {
+            const seconds = j / hz;
+            samples[start + j] += 0.55 * Math.exp(-seconds * 270) * Math.sin(tau * frequency * seconds);
+          }
+        }
+      }
+    }
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(ctx.destination);
+    source.start();
+    this.stopFns.push(() => {
+      source.stop();
+      source.disconnect();
     });
   }
 
