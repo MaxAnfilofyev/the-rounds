@@ -1,3 +1,4 @@
+import { Career } from './clinic/Career';
 import { careFor, patientState } from './lib/patientState';
 import { Journal } from './clinic/Journal';
 import { familiarWords, independentSkills } from './lib/learning';
@@ -328,9 +329,10 @@ export function App() {
   const [findings, setFindings] = useState<ChartFinding[]>(
     () => initialSession?.findings ?? [],
   );
+  const [minutesUsed, setMinutesUsed] = useState(() => initialSession?.minutesUsed ?? 0);
   const baseline = CASE_REGISTRY[activeCaseId] ?? CASE_REGISTRY[DEFAULT_CASE_ID];
   const care = careFor(baseline);
-  const CASE_FILE = useMemo(() => patientState(baseline, findings), [baseline, findings]);
+  const CASE_FILE = useMemo(() => patientState(baseline, findings, minutesUsed), [baseline, findings, minutesUsed]);
 
   // Case setting tier (driven by active case)
   const uiStage = CASE_FILE.stage as UiStageTier;
@@ -375,7 +377,7 @@ export function App() {
   const [lightboxImage, setLightboxImage] = useState<LightboxImagePayload | null>(null);
 
   // Active Mission State (persisted across browser refreshes; cleared only on explicit Replay/Switch)
-  const [minutesUsed, setMinutesUsed] = useState(() => initialSession?.minutesUsed ?? 0);
+
   const [measuredVitals, setMeasuredVitals] = useState<Record<string, string>>(
     () => initialSession?.measuredVitals ?? {},
   );
@@ -1325,7 +1327,16 @@ export function App() {
       text,
     });
 
-    if (care && CASE_FILE !== baseline && member.id === 'patient_leo' && /\b(how (are you|do you feel|is your breathing)|any better|did (it|that) help|breathing now|feel now|feeling now|how does .*feel|how.*since|still hurt)\b/i.test(text)) {
+    if (member.id==='patient_leo' && /\b(i('m| am|’m) (here|with you)|you('re| are|’re) safe|take your time|we('ll| will|’ll) (help|go slowly)|i understand|that sounds (hard|scary))\b/i.test(text)) {
+      setFindings(prev=>prev.some(f=>f.toolId==='care:calm')?prev:[{toolId:'care:calm',label:'Reassurance',summary:'Patient feels supported.',detail:text,status:'info',measuredAtMin:minutesUsed},...prev]);
+      appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:'Thank you. That helps me feel less nervous.'});
+      return;
+    }
+    if (care?.effect==='inhaler' && member.id==='patient_leo' && parseFloat(CASE_FILE.patient.vitals.rr)>28 && /better|feel|breath|worse|help|how are/i.test(text)) {
+      appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:'I need … a moment. Breathing is getting harder.'});
+      return;
+    }
+    if (care && findings.some(f=>f.toolId===care.checked) && member.id === 'patient_leo' && /\b(how (are you|do you feel|is your breathing)|any better|did (it|that) help|breathing now|feel now|feeling now|how does .*feel|how.*since|still hurt)\b/i.test(text)) {
       appendToThread(member.id,{sender:'contact',authorName:member.shortName,text:care.response});
       return;
     }
@@ -1436,7 +1447,12 @@ export function App() {
             sender: 'contact',
             authorName,
             speakerPortrait: member.id,
-            text: aiReply ?? resolved.reply,
+            text: member.id==='patient_leo' && care?.effect==='inhaler' && parseFloat(CASE_FILE.patient.vitals.rr)>28 ?
+              'Give me … a second. '+(aiReply ?? resolved.reply).split(/(?<=[.!?]) /)[0] :
+              member.id==='patient_leo' && priorHistory.filter(m=>m.sender==='player').length%3===1 &&
+              !findings.some(f=>f.toolId===care?.checked) ?
+              ((['pcp_003_asthma','pcp_007_pneumonia'].includes(activeCaseId)?'Sorry … I needed to cough. ':
+                activeCaseId==='pcp_001_otitis'?'Excuse me … I sneezed. ':'')+(aiReply ?? resolved.reply)) : aiReply ?? resolved.reply,
             clueTag: resolved.clueTag,
           },
           nextMin,
@@ -1467,7 +1483,12 @@ export function App() {
               sender: 'contact',
               authorName: pharmContact.name,
               speakerPortrait: 'pharm_samir',
-              text: aiReply ?? resolved.reply,
+              text: member.id==='patient_leo' && care?.effect==='inhaler' && parseFloat(CASE_FILE.patient.vitals.rr)>28 ?
+              'Give me … a second. '+(aiReply ?? resolved.reply).split(/(?<=[.!?]) /)[0] :
+              member.id==='patient_leo' && priorHistory.filter(m=>m.sender==='player').length%3===1 &&
+              !findings.some(f=>f.toolId===care?.checked) ?
+              ((['pcp_003_asthma','pcp_007_pneumonia'].includes(activeCaseId)?'Sorry … I needed to cough. ':
+                activeCaseId==='pcp_001_otitis'?'Excuse me … I sneezed. ':'')+(aiReply ?? resolved.reply)) : aiReply ?? resolved.reply,
               clueTag: resolved.clueTag,
             },
             nextMin,
@@ -1597,6 +1618,10 @@ export function App() {
         ...CASE_FILE.rx_options.filter(r => soapDraft.selectedRxIds.includes(r.id)).map(r =>
           (coachedSteps.some(k => ['plan','cause','review'].includes(k)) ? 'Guided plan' : 'Your plan') + ' · ' + r.name),
       ],
+      planMatched: CASE_FILE.rx_options.some(r=>r.appropriate && soapDraft.selectedRxIds.includes(r.id)) &&
+        (!['pcp_001_otitis','pcp_002_strep','pcp_003_asthma','pcp_004_cellulitis','pcp_005_uti','pcp_007_pneumonia'].includes(activeCaseId) ||
+          CASE_FILE.rx_options.some(r=>r.appropriate && !['rx_analgesia','rx_elevation','rx_hydration','rx_cxr_followup','rx_prednisolone'].includes(r.id) && soapDraft.selectedRxIds.includes(r.id))) &&
+        !CASE_FILE.rx_options.some(r=>!r.appropriate && soapDraft.selectedRxIds.includes(r.id)),
       diagnosis_matched: diagnosisMatched,
       missed_checks: skippedTools,
       minutes_used: minutesUsed,
@@ -1695,7 +1720,13 @@ export function App() {
       sex_gender: false,
       chief_complaint: false,
     });
-    setThreads(buildInitialThreads(targetCase, clinicianName));
+    const nextThreads=buildInitialThreads(targetCase, clinicianName);
+    const previous=playerState.completed_cases.find(v=>v.case_id===targetCase.case_id);
+    if (previous && nextThreads.patient_leo?.length) {
+      const greeting=nextThreads.patient_leo[0];
+      greeting.text='Hi again. I’m back with similar symptoms. '+greeting.text;
+    }
+    setThreads(nextThreads);
     setSoapDraft(buildInitialSoap());
     setCoachedSteps([]);
     setActiveCastId('patient_leo');
@@ -1798,6 +1829,11 @@ export function App() {
           learned: learnConcept,
           paused: !!(pendingRationaleGate || pendingSecondOpinionTools || debriefOpen || catalogOpen || destination !== null || briefing),
         }} sideExam={canSplitExam && sideExam} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
+            if (care?.effect==='inhaler' && (id==='care:early'||id==='care:restOnly')) {
+              const line=id==='care:early'?'Breathing a little easier. Still wheezing.':'Rest alone has not relieved the breathing difficulty.';
+              setFindings(prev=>prev.some(f=>f.toolId===id)?prev:[{toolId:id,label:id==='care:early'?'Early response':'Rest alone',summary:line,detail:line,status:'info',measuredAtMin:minutesUsed},...prev]);
+              return;
+            }
             if (care && (id === care.given || id === care.checked)) {
               const given = id === care.given;
               const label = given ? care.label+' · Provided' : care.label+' · After '+care.minutes+' min';
@@ -1815,10 +1851,10 @@ export function App() {
               if (!line) return;
               const keys = id==='oxygen' ? ['spo2','hr'] : gate?.vital_keys || [];
               if (keys.length) setMeasuredVitals(prev=>({...prev,...Object.fromEntries(keys.map(k=>[k,CASE_FILE.patient.vitals[k]]))}));
-              const label = 'Recheck · '+({oxygen:'Pulse oximetry',vitals_bp:'Vitals',stethoscope:'Chest'}[id] || 'Appearance');
+              const label = 'Recheck ('+CASE_FILE.patient.vitals.rr+') · '+({oxygen:'Pulse oximetry',vitals_bp:'Vitals',stethoscope:'Chest'}[id] || 'Appearance');
               setFindings(prev=>prev.some(f=>f.toolId===id && f.label===label) ? prev :
                 [{toolId:id,label,summary:line,detail:line,status:'info',measuredAtMin:minutesUsed},
-                ...prev.map(f=>f.toolId===id ? {...f,toolId:'before:'+id,label:'Before · '+f.label} : f)]);
+                ...prev.map(f=>f.toolId===id ? {...f,toolId:'before:'+f.label+':'+id,label:'Before · '+f.label} : f)]);
               return;
             }
             if(id.startsWith('palpation:')){
@@ -2412,6 +2448,7 @@ export function App() {
           <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
           </>}
         </div>}>
+        <Career player={playerState} start={handleSelectCase} id={intro?undefined:activeCaseId}/>
         {intro ? <>
           <p>Evelyn, 66, scraped her knee on a bench. Her daughter Jo is worried.</p>
           <p>Talk to them, look at the scrape, and help Evelyn put on a bandage.</p>

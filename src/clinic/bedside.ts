@@ -1,3 +1,4 @@
+import { personalize } from './appearance';
 import { applyAppearance } from './appearance';
 import { fitOlderAdult } from './olderAdult';
 import { cart, kit } from './cart';
@@ -92,6 +93,11 @@ export function bedside(
   const tired = signs.has('fatigue');
   let rate = (parseFloat(vitals.rr) || 16) * Math.PI / 30;
   applyAppearance(scene, signs);
+  if(!practice) personalize(scene,data.case_id);
+  let reassured=false, interruption=-100;
+  const respiratory = ['pcp_003_asthma','pcp_007_pneumonia'].includes(data.case_id);
+  const sniff = data.case_id==='pcp_001_otitis';
+  const itchy = data.case_id==='pcp_006_conjunctivitis';
   const updateKnee = practice || swollenShin
     ? addShinFinding(scene, point('RightLeg'), point('RightFoot'), practice)
     : undefined;
@@ -935,6 +941,8 @@ export function bedside(
   return {
     updateKnee,
     updateCare,
+    reassure(value:boolean){reassured=value},
+    interruptSpeech(){interruption=performance.now()/1000},
     administerInhaler() {
       removeTool();
       started = performance.now();
@@ -1120,9 +1128,34 @@ export function bedside(
         neck.rotateX((guarding ? .14 : tired ? .085 : 0) * seat);
         if (signs.has('guard-right-ear')) neck.rotateZ((checked && effect==='ear' ? .03 : .15) * seat);
       }
-      animate(t, Math.max(pain, guarding ? .32 : 0), phase);
+      const strain=labored && parseFloat(vitals.rr)>28;
+      const cycle=(t% (strain?6:13));
+      const beat=Math.min(cycle,t-interruption);
+      const reflex=pose===0 && !practice && !checked && beat>=0 && beat<.74 ?
+        Math.sin(pi*beat/.74)**2 : 0;
+      const cough=respiratory?reflex*(.6+.4*Math.cos(beat*19)):0;
+      const flinch=sniff?reflex:0;
+      const rub=itchy?reflex:0;
+      // Bring the hand toward the temple, keeping it away from the eye.
+      if(rub && !raised && !tool){
+        for (const [from,to,x,y,z] of [
+          ['RightArm','RightForeArm',-.52,-.45,.72],
+          ['RightForeArm','RightHand',.37,.82,-.29+.05*Math.sin(beat*36)]
+        ] as const){
+          const joint=bone(from);
+          const parent=joint.parent!.getWorldQuaternion(new T.Quaternion());
+          const change=new T.Quaternion().setFromUnitVectors(
+            point(to).sub(point(from)).normalize(),new V(x,y,z).normalize());
+          const target=parent.clone().invert().multiply(change).multiply(parent).multiply(joint.quaternion);
+          joint.quaternion.slerp(target,Math.sqrt(rub));
+        }
+      }
+      neck.rotateX(.14*cough+.21*flinch+.05*rub);
+      neck.rotateZ(-.09*rub);
+      const tension=practice?0:checked?.025:reassured?.06:.17;
+      animate(t, Math.max(pain, guarding ? .32 : 0,tension,strain?.4:0,cough,flinch,rub), phase,reassured || checked);
       spine.quaternion.copy(base);
-      spine.rotateX((labored ? .048 : .018) * (1 - 2*effort) + pain * .085 + (tired ? (checked && effect==='rest' ? .04 : .095)*seat : 0));
+      spine.rotateX(.11*cough+.07*flinch+(strain ? .082 : labored ? .048 : .018) * (1 - 2*effort) + pain * .085 + (tired ? (checked && effect==='rest' ? .04 : .095)*seat : 0));
       if (labored) {
         lowerSpine.scale.z = lowerDepth * (1 - .09*effort);
         spine.scale.set(baseScale.x*(1 + .055*effort), baseScale.y*(1 + .033*effort),

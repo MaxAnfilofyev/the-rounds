@@ -346,6 +346,7 @@ export interface PocketGlossaryEntry {
 
 export type PracticeRecord = { id: string; skill: string; done: boolean; assisted: boolean };
 export interface CompletedCaseSummary {
+  planMatched?: boolean;
   practice?: PracticeRecord[];
   decisions?: string[];
   case_id: string;

@@ -1,3 +1,4 @@
+import { Career } from '../clinic/Career';
 import { ConceptCheck } from '../clinic/Journal';
 import { illustrations, ScienceMap } from './ScienceMap';
 import React, { useEffect, useState } from 'react';
@@ -212,6 +213,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
           </span>
         </div>
         <div className="visit-review">
+          <Career player={playerState} id={caseFile.case_id}/>
           <h3>What you did</h3>
           {completed.length > 0 && <p>Checked {completed.map(id => label(id!)).join(' and ')}.</p>}
           <p>Your plan · {selectedRx.map(r => r.name).join(', ') || soapDraft.planCategory}</p>

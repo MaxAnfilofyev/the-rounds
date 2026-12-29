@@ -78,6 +78,7 @@ export function ScienceMap({ file, initial }: { file: CaseFile; initial: number 
   return (
     <>
       <h3 className="section-heading">{title}</h3>
+      {file.case_id==='pcp_003_asthma' && <AirwayLab/>}
       <button className="airway-preview"  onClick={() => expand(true)} aria-label={file.case_id === 'pcp_003_asthma' ? 'Expand airway illustration' : 'Expand science illustration'}>
         <img src={src} alt={alt} />
         <span><Maximize2 size={15} /> Explore image</span>
@@ -129,4 +130,36 @@ export function ScienceMap({ file, initial }: { file: CaseFile; initial: number 
       )}
     </>
   );
+}
+
+function AirwayLab(){
+  const [width,setWidth]=useState(55);
+  const [dose,give]=useState(false);
+  const [playing,play]=useState(false);
+  const diameter=dose?width+(100-width)*.65:width;
+  const flow=(diameter/100)**4;
+  const preset=diameter<65?'synth:wheeze@28':diameter<90?'synth:wheeze_soft@20':'synth:vesicular_normal@16';
+  useEffect(()=>{
+    if(!playing)return;
+    if(!sound.play(preset)) play(false);
+    return ()=>{if(sound.getActivePreset()===preset)sound.stop()};
+  },[playing,preset]);
+  return <details onToggle={e=>{if(!e.currentTarget.open)play(false)}} style={{padding:10,background:'#eff7f4',borderRadius:12}}>
+    <summary style={{cursor:'pointer'}}>Try it · Change the airway</summary>
+    <svg viewBox="0 0 310 105" width="100%" aria-label="Airway opening and relative flow" role="img">
+      <circle cx="55" cy="52" r="49" fill="#cb7765"/>
+      <circle cx="55" cy="52" r={diameter*.42} fill="#173d40"/>
+      <text x="124" y="32">Relative airflow</text>
+      <rect x="124" y="44" width="175" height="13" rx="5" fill="#c3d8d2"/>
+      <rect x="124" y="44" width={175*flow} height="13" rx="5" fill="#087465"/>
+      <text x="124" y="82">{Math.round(flow*100)}% of open tube</text>
+    </svg>
+    <label>Airway diameter · {Math.round(diameter)}%
+      <input style={{width:'100%'}} type="range" min="35" max="100" value={width}
+        onChange={e=>{setWidth(+e.target.value);give(false)}}/></label>
+    <button className="btn" onClick={()=>play(!playing)}>{playing?'Stop sound':'Listen to airflow'}</button>
+    <button className="btn" onClick={()=>give(!dose)}>{dose?'Undo bronchodilator':'Try bronchodilator'}</button>
+    <p>Dr. Noor · {dose?'Relaxing airway muscle widens the opening. Swelling can remain.':'Try halving the diameter. What happens to flow?'}</p>
+    <small>Ideal tube at fixed pressure, with smooth flow. The sounds and drug effect are illustrations. This experiment leaves the patient unchanged.</small>
+  </details>
 }

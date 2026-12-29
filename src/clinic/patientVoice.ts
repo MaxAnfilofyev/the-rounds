@@ -13,7 +13,7 @@ export function animatePatient(scene: Object3D, level: { current: number }, rate
   let next = 0,
     open = 0,
     lastTime = 0;
-  return (t: number, pain = 0, phase = rate * t) => {
+  return (t: number, pain = 0, phase = rate * t, calm=false) => {
     if (t > next + 0.23) next = t + 2.4 + Math.random() * 2;
     const blink = Math.sin(Math.PI * Math.max(0, Math.min(1, (t - next) / 0.23))) ** 1.4;
     // The simplified rig has stationary teeth. Limit jaw travel and articulate
@@ -32,8 +32,8 @@ export function animatePatient(scene: Object3D, level: { current: number }, rate
       eyeBlinkRight: Math.max(blink, pain * 0.36, tired ? 0.18 : 0),
       jawOpen: open * (0.235 - 0.045 * round),
       mouthFunnel: open * round * 0.135,
-      mouthSmileLeft: (1 - pain) * open * (1 - round) * 0.125,
-      mouthSmileRight: (1 - pain) * open * (1 - round) * 0.125,
+      mouthSmileLeft: (calm ? .11 : 0) + (1 - pain) * open * (1 - round) * 0.125,
+      mouthSmileRight: (calm ? .11 : 0) + (1 - pain) * open * (1 - round) * 0.125,
     };
     for (const [a, i, key] of targets) a[i] = values[key] || 0;
   };

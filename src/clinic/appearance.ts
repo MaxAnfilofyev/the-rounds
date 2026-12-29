@@ -89,3 +89,37 @@ export function applyAppearance(scene: T.Group, signs: Set<string>) {
     tissue.position.set(0,0,.007);
   }
 }
+
+// Work in bind space so garments and skin keep the same proportions through poses.
+export function personalize(scene:T.Group,id:string){
+  const index=Number(id.split('_')[1])-1;
+  const styles=[
+    [0x759bb3,.97,.75,0x743923],[0xe3b28d,1,1,0x281e20],[0x70ad9a,1.04,.62,0x5a3122],
+    [0xc58270,1.07,.91,0x211819],[0xcab3dd,.96,1.08,0x724131],[0x7aafba,1,.7,0x553527],
+    [0xb3ad77,1.05,.84,0x362226],[0x946b86,1.04,.65,0x887876],[0x497988,.97,.86,0xaca7a2]
+  ];
+  const style=styles[index];
+  if(!style)return;
+  const [color,width,length,tint]=style;
+  scene.traverse(mesh=>{
+    if(!(mesh instanceof T.Mesh))return;
+    const mat=mesh.material;
+    if(['bodice','sleeves','neckline','cuffs'].includes(mat.name))mat.color.setHex(color);
+    const hair=mat.name==='Fitted cards';
+    if(hair){
+      mat.emissive.setHex(tint);
+      mat.emissiveMap=mat.map;
+      mat.emissiveIntensity=index>=7?1:1.7;
+    }
+    const pos=mesh.geometry.attributes.position;
+    for(let i=0;i<pos.count;i++){
+      const y=pos.getY(i),x=pos.getX(i);
+      if(hair && y<1.56)pos.setY(i,1.56+(y-1.56)*length);
+      const shape=(width-1)*Math.exp(-(((y-1.04)/.28)**2));
+      pos.setX(i,x*(1+shape));
+      pos.setZ(i,pos.getZ(i)*(1+shape));
+    }
+    pos.needsUpdate=true;
+    mesh.geometry.computeBoundingSphere();
+  });
+}

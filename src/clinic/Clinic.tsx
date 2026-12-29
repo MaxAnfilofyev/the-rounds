@@ -587,6 +587,12 @@ export default function Clinic({
   useEffect(()=>{
     if (ready && care) exam.current?.updateCare(care.effect,given,improved);
   },[ready,care?.effect,given,improved]);
+  const distressed=care?.effect==='inhaler' && parseFloat(caseFile.patient.vitals.rr)>28;
+  const partialResponse=care?.effect==='inhaler' && !improved && parseFloat(caseFile.patient.vitals.rr)<28;
+  useEffect(()=>{if(ready) exam.current?.reassure(findings.some(f=>f.toolId==='care:calm'))},[findings,ready]);
+  useEffect(()=>{
+    if(talking && reply?.text.includes('…')) exam.current?.interruptSpeech();
+  },[reply?.id,talking]);
   const treating = treatment && !menu && !atCart && !region && inRoom && !panel;
   useEffect(()=>{
     if (treating) return ()=>auscultationSynth.stop();
@@ -794,6 +800,11 @@ export default function Clinic({
           <button onClick={()=>leave()}>Continue without 3D</button></> :
           attempt ? 'Restoring the room…' : 'Preparing '+patient+'’s room…'}
       </div>}
+      {distressed && !panel && <div role="alert" style={{position:'absolute',top:60,left:12,zIndex:6,
+        width:'min(280px,45%)',padding:12,background:'#fff1da',borderRadius:14,color:'#693419'}}>
+        <b>Dr. Chen</b> · Dana is struggling to speak. We need urgent help. Check oxygen and breathing now.
+        {!given && <button className="btn" onClick={()=>select('Instrument cart')}>Open tools</button>}
+      </div>}
       <div className="clinic-head">
         {!panel ? (
           <>
@@ -881,9 +892,20 @@ export default function Clinic({
           {treating && care && <div className="exam-guide bedside-care">
             <strong>{care.label}{improved ? ' · '+care.minutes+' minutes later' : ''}</strong>
             <div role="status">{improved ? patient+' says “'+care.response+'”' :
+              partialResponse ? 'Dana · I can take a deeper breath now. It’s still tight.' :
+              distressed ? 'Dana · I need … a moment. It’s harder to breathe.' :
               given ? patient+' says “'+care.during+'”' : care.intro}</div>
             {improved && <div>{care.pain!==undefined && <>Pain now {care.pain}/10 · </>}{care.recheck}</div>}
             <div className="exam-sites">
+              {care.effect==='inhaler' && !given && !distressed && <button onClick={()=>{
+                record('care:restOnly');
+                setReaction({id:crypto.randomUUID(),text:'Rest isn’t helping. It’s harder to breathe.'});
+              }}>Try rest alone · 6 min</button>}
+              {care.effect==='inhaler' && given && !improved && !partialResponse && <button onClick={()=>{
+                exam.current?.choose('Chest');
+                record('care:early');
+                setReaction({id:crypto.randomUUID(),text:'I can take a deeper breath now. It’s still tight.'});
+              }}>Check at 3 minutes</button>}
               {!given ? <button onClick={()=>{
                 window.dispatchEvent(new Event('rounds:listen'));
                 if (care.effect==='inhaler') exam.current?.administerInhaler();
@@ -894,9 +916,9 @@ export default function Clinic({
                 if (care.effect==='inhaler') exam.current?.choose('Chest');
                 record(care.checked);
                 setReaction({id:crypto.randomUUID(),text:care.response});
-              }}>Advance {care.minutes} minutes</button> : <>
+              }}>{partialResponse?'Check at 15 minutes':'Advance '+care.minutes+' minutes'}</button> : <>
                 {care.effect==='inhaler' && <>
-                  <button onClick={()=>auscultationSynth.play('synth:wheeze@28')}>▶ Before</button>
+                  <button onClick={()=>auscultationSynth.play(findings.some(f=>f.toolId==='care:restOnly' || (f.toolId===care.given && f.measuredAtMin>=6))?'synth:wheeze@32':'synth:wheeze@28')}>▶ Before</button>
                   <button onClick={()=>auscultationSynth.play('synth:wheeze_soft@20')}>▶ Now</button>
                   <button onClick={()=>auscultationSynth.stop()}>Stop sounds</button>
                 </>}

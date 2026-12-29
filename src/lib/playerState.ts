@@ -594,14 +594,23 @@ export function addCustomOrderSet(
   return nextState;
 }
 
+export function masteredVisit(v: CompletedCaseSummary) {
+  return !!(v.planMatched && v.diagnosis_matched && !v.missed_checks.length &&
+    v.practice?.some(s=>s.done&&!s.assisted));
+}
+
 export function recordCompletedCase(
   state: PlayerState,
   summary: CompletedCaseSummary,
 ): PlayerState {
-  const nextState: PlayerState = {
-    ...state,
-    completed_cases: [summary, ...state.completed_cases.slice(0, 19)],
-  };
+  // Keep recent history plus one qualifying visit per mastered case.
+  const seen=new Set<string>();
+  const completed_cases=[summary,...state.completed_cases].filter((v,i)=>{
+    const keep=masteredVisit(v) && !seen.has(v.case_id);
+    if(keep)seen.add(v.case_id);
+    return i<20 || keep;
+  });
+  const nextState={...state,completed_cases};
   savePlayerState(nextState);
   return nextState;
 }

@@ -1,3 +1,4 @@
+import { Career } from '../clinic/Career';
 import { useState } from 'react';
 import { CASE_SHORT_LABELS } from '../data/caseRegistry';
 import { meanings, caseWords, familiarWords, independentSkills } from '../lib/learning';
@@ -19,6 +20,7 @@ export function Journal({ player, id, toggle, back }: {
   const skills = [...latest.values()];
   return <aside className="room-workspace learning-journal" aria-label="Learning journal">
     <header><h2>Learning journal</h2><button className="btn" onClick={back}>Back to tablet</button></header>
+    <Career player={player} id={id}/>
     <h3>Practiced independently</h3>
     <p>{skills.filter(s => independent.has(s.id)).map(s => s.skill).join(' · ') || 'Complete a skill twice without step-by-step help to see it here.'}</p>
     <h3>Worth revisiting</h3>
