@@ -37,6 +37,19 @@ interface TopLedgerStripProps {
   onSaveAndReset: () => void;
 }
 
+function MissionOptions() {
+  return (
+    <>
+      {PLAYABLE_CASE_IDS.map(id => (
+        <option key={id} value={id}>{CASE_SHORT_LABELS[id] ?? id}</option>
+      ))}
+      <optgroup label="Optional practice">
+        <option value="followup">Family follow-up · Maya’s sore throat</option>
+      </optgroup>
+    </>
+  );
+}
+
 export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
   caseFile,
   uiStage,
@@ -161,12 +174,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
                 setMobileMetaOpen(false);
               }}
             >
-              <option value="followup">Case #3 · Family follow-up</option>
-              {PLAYABLE_CASE_IDS.map((cid) => (
-                <option key={cid} value={cid}>
-                  {CASE_SHORT_LABELS[cid] ?? cid}
-                </option>
-              ))}
+              <MissionOptions />
             </select>
           </div>
           <div className="mobile-case-drawer-footer">
@@ -226,12 +234,7 @@ export const TopLedgerStrip: React.FC<TopLedgerStripProps> = ({
               value={caseFile.case_id}
               onChange={(e) => onSelectCase(e.target.value)}
             >
-              <option value="followup">Case #3 · Family follow-up</option>
-              {PLAYABLE_CASE_IDS.map((cid) => (
-                <option key={cid} value={cid}>
-                  {CASE_SHORT_LABELS[cid] ?? cid}
-                </option>
-              ))}
+              <MissionOptions />
             </select>
             <span aria-hidden="true">•</span>
             <strong style={!patientIdentity.nameKnown ? { color: 'var(--ochre)' } : undefined}>

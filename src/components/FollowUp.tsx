@@ -22,7 +22,7 @@ export function FollowUp({ close }: { close: () => void }) {
   const [started, setStarted] = useState(false);
   const step = rounds[answers.length];
   return <ModalDialog open onClose={close} title="The call after the visit"
-    subtitle="Case 3 · Family communication" lightDismiss={false}>
+    subtitle="Optional practice after Case #2 · Sore throat" lightDismiss={false}>
     {!started ? <>
       <img className="briefing-photo" src={resolveCaseMediaUrl('/media/pcp-005-bedside-patient.jpg')} alt="Maya in the clinic" />
       <h3>Call Maya and her dad</h3>

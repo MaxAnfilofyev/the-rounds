@@ -1,7 +1,7 @@
 import { ChatComposer, ChatRow } from './Chat';
 import {scienceFor,tutorContext} from '../lib/caseScience';
 import type {CaseFile} from '../types/rounds';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Atom, FlaskConical, Layers, Microscope, Sparkles } from 'lucide-react';
 import type {
   ConceptDepth,
@@ -21,12 +21,7 @@ import {
 import { useSpeechDictation } from '../lib/useSpeechDictation';
 import { GlossaryText } from './GlossaryText';
 
-interface DynamicPromptChip {
-  id: string;
-  label: string;
-  question: string;
-  domain: ConceptDomain;
-}
+import { ScienceSession } from '../lib/scienceSession';
 
 interface SocraticScienceTutorProps {
   terms: GlossaryTerm[];
@@ -67,33 +62,30 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
     return buildConceptStarterMessage(focusConceptId ?? undefined);
   };
 
-  const [messages, setMessages] = useState<ScienceTutorMessage[]>(() => [
-    buildInitialScienceMessage(),
-  ]);
-  const [activeDomain, setActiveDomain] = useState<'all' | ConceptDomain>('all');
+  const session = useContext(ScienceSession)!;
+  const { messages, draft, isThinking, activeDomain, dynamicSuggestions, latestDepthBadge } =
+    useSyncExternalStore(session.subscribe, session.read);
+  const { setMessages, setDraft, setIsThinking, setActiveDomain, setDynamicSuggestions, setLatestDepthBadge } = session;
   const [topicsOpen, setTopicsOpen] = useState(false);
   const dictation = useSpeechDictation();
-  const [draft, setDraft] = useState('');
-  const [isThinking, setIsThinking] = useState(false);
-  const [dynamicSuggestions, setDynamicSuggestions] = useState<DynamicPromptChip[] | null>(
-    null,
-  );
-  const [latestDepthBadge, setLatestDepthBadge] = useState<
-    'Intuition' | 'Mechanism' | 'First Principles'
-  >('Intuition');
   const logRef = useRef<HTMLDivElement | null>(null);
 
-  // When launched for a specific Science Root from Rounds Map, seed a focused Socratic opener
   useEffect(() => {
-    if (!focusConceptId) return;
-    const starter = buildConceptStarterMessage(focusConceptId);
-    setMessages([starter]);
-    setDynamicSuggestions(null);
-    setLatestDepthBadge('Intuition');
-    if (starter.domain) {
-      setActiveDomain(starter.domain);
+    if (!session.read().messages.length) {
+      setMessages([buildInitialScienceMessage()]);
     }
-  }, [focusConceptId]);
+    if (focusConceptId && session.read().focus !== focusConceptId) {
+      const starter = buildConceptStarterMessage(focusConceptId);
+      if (session.read().messages.length > 1) {
+        setMessages(prev => [...prev, { ...starter, id: crypto.randomUUID() }]);
+      } else {
+        setMessages([starter]);
+      }
+      session.setFocus(focusConceptId);
+      setDynamicSuggestions(null);
+      if (starter.domain) setActiveDomain(starter.domain);
+    }
+  }, [session, focusConceptId]);
 
   useEffect(() => {
     if (logRef.current) {
@@ -103,7 +95,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
 
   const sendScienceMessage = async (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed || isThinking) return;
+    if (!trimmed || session.read().isThinking) return;
 
     const historySnapshot = messages
       .slice(-10)

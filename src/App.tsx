@@ -1,3 +1,4 @@
+import { ScienceSession, scienceSession } from './lib/scienceSession';
 import { scienceFor } from './lib/caseScience';
 import { lazy, Suspense } from 'react';
 import { ModalDialog as Briefing } from './components/ModalDialog';
@@ -1727,6 +1728,7 @@ export function App() {
   }
 
   return (
+    <ScienceSession.Provider value={scienceSession(activeCaseId, user?.uid)}>
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
     <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
       {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
@@ -2256,7 +2258,9 @@ export function App() {
               setPractice('room');
             }}>Start guided visit</button>
           ) : <>
-          <button className="btn" onClick={() => setFollowUp(true)}>Family follow-up</button>
+          {activeCaseId === 'pcp_002_strep' && (
+            <button className="btn" onClick={() => setFollowUp(true)}>Family follow-up with Maya</button>
+          )}
           {(adult || activeCaseId === 'pcp_002_strep') &&
             <button className="btn btn--primary" onClick={enterClinic}>Enter 3D room</button>}
           <button className="btn btn--primary" onClick={() => setBriefing(false)}>Start visit</button>
@@ -2315,6 +2319,7 @@ export function App() {
       />
     </div>
     </GlossaryMasteryContext.Provider>
+    </ScienceSession.Provider>
   );
 }
 
