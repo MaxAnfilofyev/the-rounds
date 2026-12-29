@@ -96,6 +96,7 @@ import {
 import { resolveCaseMediaUrl } from './lib/mediaRegistry';
 import { ArrowLeft, Maximize2 } from 'lucide-react';
 import { DebriefDeepDive } from './components/DebriefDeepDive';
+import { ScienceMap, illustrations } from './components/ScienceMap';
 import { DebriefSvgSchematic } from './components/DebriefSvgSchematic';
 import { DebriefModal } from './components/DebriefModal';
 import { SkillTreeGlossaryModal } from './components/SkillTreeGlossaryModal';
@@ -462,6 +463,7 @@ export function App() {
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
   const [mobilePane, changePane] = useState<MobilePaneId>('room');
   const [immersive, setImmersive] = useState(false);
+  const [scienceStart, setScienceStart] = useState(0);
   const [scienceOpen, setScienceOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const setMobilePane = useCallback((pane: MobilePaneId) => {
@@ -1555,7 +1557,8 @@ export function App() {
     setPlayerState((prev) => setScaffoldingOverride(prev, override));
   };
 
-  const handleOpenScienceLab = (conceptId?: string) => {
+  const handleOpenScienceLab = (conceptId?: string, topic = 0) => {
+    setScienceStart(topic);
     setDrawerState((prev) => ({ ...prev, open: false }));
     setFocusScienceConceptId(conceptId ?? null);
     setActiveCastId('science_noor');
@@ -1752,7 +1755,7 @@ export function App() {
           leave={reason => { setImmersive(false); if (reason) showMobileToast(reason); }}
           act={action => {
             if (action === 'close') { setDrawer(false); return; }
-            if (action === 'science') { handleOpenScienceLab(); return; }
+            if (action === 'science' || action === 'lungScience') { handleOpenScienceLab(undefined, action === 'lungScience' ? 2 : 0); return; }
             if (action === 'catalog') { setCatalogOpen(true); return; }
             const cast = { maya: 'patient_leo', raj: 'mom_elena', chen: 'attending_chen', noor: 'science_noor' } as const;
             if (action in cast) {
@@ -1844,7 +1847,7 @@ export function App() {
             onLogClue={handleLogStoryClue}
             onRunDelegation={handleRunDelegation}
             onSelectTerm={handleSelectGlossaryTerm}
-            onShowScience={immersive ? () => handleOpenScienceLab() : undefined}
+            onShowScience={immersive ? (topic) => handleOpenScienceLab(undefined, topic) : undefined}
             focusScienceConceptId={focusScienceConceptId}
             onExploreConcepts={handleExploreConcepts}
             triageVitalsLogged={findings.some((f) => f.label === 'Intake Triage Vitals (RN Handoff)')}
@@ -1944,12 +1947,16 @@ export function App() {
               </div>
 
               <div className="science-workspace-scroll">
+                {illustrations[activeCaseId] && (
+                  <ScienceMap key={activeCaseId} file={CASE_FILE} initial={scienceStart} />
+                )}
                 {(() => {
                   const plateSrc = resolveCaseMediaUrl(
                     CASE_FILE.svg_debrief.illustration_image,
                   );
                   return (
-                    <>
+                    <details open={!illustrations[activeCaseId]}>
+                      <summary className="deep-dive-summary">Compare findings</summary>
                       <div className="debrief-visual-header">
                         <div>
                           <p className="section-kicker" style={{ margin: 0 }}>
@@ -2023,7 +2030,7 @@ export function App() {
                       ) : (
                         <DebriefSvgSchematic debrief={CASE_FILE.svg_debrief} />
                       )}
-                    </>
+                    </details>
                   );
                 })()}
 

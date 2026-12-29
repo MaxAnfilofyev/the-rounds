@@ -34,6 +34,7 @@ type Props = {
       | 'possibilities'
       | 'plan'
       | 'catalog'
+      | 'lungScience'
       | 'science'
       | 'noor'
       | 'room',
@@ -806,7 +807,7 @@ export default function Clinic({
                     <p><b>{patient}</b> · {listening.finding}</p>
                     {['pcp_003_asthma', 'pcp_007_pneumonia'].includes(caseFile.case_id)
                       && !listening.patient.startsWith('synth:heart_') && (
-                      <button onClick={() => act('science')}>Compare lung diagrams</button>
+                      <button onClick={() => act('lungScience')}>Compare lung diagrams</button>
                     )}
                   </details>
                 </div>

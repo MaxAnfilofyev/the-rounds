@@ -34,7 +34,7 @@ interface SocraticScienceTutorProps {
   focusConceptId?: string | null;
   caseFile: CaseFile;
   onSelectTerm: (term: GlossaryTerm) => void;
-  onShowScience?: () => void;
+  onShowScience?: (topic?: number) => void;
   onRecordScienceConcepts: (conceptIds: string[], depth: ConceptDepth) => void;
 }
 
@@ -242,7 +242,16 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
                 </p>
               )}
               {onShowScience && msg.sender === 'tutor' && index === messages.length - 1 && (
-                <button className="btn btn--sm science-show" type="button" onClick={onShowScience}>
+                <button className="btn btn--sm science-show" type="button" onClick={() => {
+                  const question = messages[index - 1]?.text ?? '';
+                  if (caseFile.case_id !== 'pcp_003_asthma') {
+                    onShowScience();
+                    return;
+                  }
+                  onShowScience(/inhaler|albuterol|medicine/i.test(question) ? 3 :
+                    /wheez|whistl|exhal|breathing out/i.test(question) ? 2 :
+                    /airflow|normal|airway/i.test(question) ? 1 : 0);
+                }}>
                   <Layers size={14} aria-hidden="true" /> Show me the science
                 </button>
               )}

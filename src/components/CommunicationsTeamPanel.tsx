@@ -252,7 +252,7 @@ interface CommunicationsTeamPanelProps {
     task: NonNullable<CastMember['delegateTasks']>[number],
   ) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
-  onShowScience?: () => void;
+  onShowScience?: (topic?: number) => void;
   focusScienceConceptId?: string | null;
   onExploreConcepts?: (conceptIds: string[], depth?: ConceptDepth) => void;
   onLogTriageVitals?: () => void;

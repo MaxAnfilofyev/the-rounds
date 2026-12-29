@@ -1,0 +1,434 @@
+{
+  "pcp_001_otitis": {
+    "title": "Inside the middle ear",
+    "src": "/media/science-otitis.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "The path of sound",
+        "text": "Follow sound from the outer ear to the eardrum. A thin sheet turns changes in air pressure into motion.",
+        "science": {
+          "Anatomy": "The ear canal ends at the eardrum. Three tiny bones sit just behind it.",
+          "Biology": "Sensory cells farther inside the ear turn movement into signals the brain can interpret.",
+          "Physics": "A sound wave alternately compresses and spreads out air. That changing pressure moves the drum.",
+          "Chemistry": "Inside the cochlea, potassium ions enter sensory cells through tiny channels that open when the cells bend."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "Balancing pressure",
+        "text": "Swallowing can open a small passage between the middle ear and the throat. That is why an ear may pop on a flight.",
+        "science": {
+          "Anatomy": "The Eustachian tube runs from the middle ear to the back of the nose.",
+          "Biology": "Tiny moving hairs help carry mucus down the tube. Swelling after a cold can obstruct this route.",
+          "Physics": "Air moving through the open tube helps equalize pressure on either side of the drum.",
+          "Chemistry": "Mucins are molecules that bind water. They give protective mucus its gel texture."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "Fluid behind the drum",
+        "text": "Compare the two sides. Fluid trapped behind the drum can make sounds seem muffled and stretch painful tissue.",
+        "science": {
+          "Anatomy": "The fluid collects in the middle ear, beyond the reach of a cotton swab in the outer canal.",
+          "Biology": "An immune response to infection can cause swelling and fluid buildup in this small space.",
+          "Physics": "Fluid resists movement more than air. The drum and tiny bones can move less freely.",
+          "Chemistry": "Inflamed tissue releases signals such as prostaglandins that make nearby pain nerves more sensitive."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "Looking inside",
+        "text": "An otoscope shines light down the canal. Look at the shape of the drum as well as its color.",
+        "science": {
+          "Anatomy": "The viewing tip points toward the drum. A bulging drum changes the usual view of the landmarks behind it.",
+          "Biology": "Inflammation expands small vessels. Redness alone cannot tell you what caused it.",
+          "Physics": "A curved lens bends light to magnify the view. A pneumatic otoscope can also test movement using gentle pressure changes.",
+          "Chemistry": "Hemoglobin in blood absorbs some colors more strongly than others. More blood near the surface can make it look red."
+        }
+      }
+    ]
+  },
+  "pcp_002_strep": {
+    "title": "From sore throat to swab",
+    "src": "/media/science-strep.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "The throat",
+        "text": "Find the uvula in the center and the tonsils on either side. These tissues help sample what enters the throat.",
+        "science": {
+          "Anatomy": "The two palatine tonsils sit between folds at the sides of the throat.",
+          "Biology": "Tonsils contain immune cells that recognize unfamiliar material from food and air.",
+          "Physics": "Swallowing brings the muscles of the throat together to move food toward the esophagus.",
+          "Chemistry": "Saliva contains protective proteins, including antibodies that bind to microbes."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "Painful swallowing",
+        "text": "Compare the size and color of the tonsils. White patches can occur with different infections, so appearance alone cannot identify strep.",
+        "science": {
+          "Anatomy": "The inflamed lining is close to the moving muscles and folds of the throat.",
+          "Biology": "Immune cells gather at the infection site. Fluid and cell debris can contribute to pale patches.",
+          "Physics": "Swallowing stretches and presses on tender tissue. Even water can hurt.",
+          "Chemistry": "Inflammatory molecules lower the threshold at which nearby nerve endings signal pain."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "Collecting a sample",
+        "text": "A swab picks up material from the tonsils and back of the throat for testing.",
+        "science": {
+          "Anatomy": "The target is the throat surface, away from the tongue and cheeks.",
+          "Biology": "A sample may carry bacteria and pieces of their outer layers.",
+          "Physics": "Soft fibers provide a large contact area and draw fluid into the spaces between them.",
+          "Chemistry": "In a rapid antigen test, a reagent helps release bacterial material that antibodies can recognize."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "A bacterial signature",
+        "text": "These round cells form chains. The rapid test looks for a specific marker, not the shape of the cells.",
+        "science": {
+          "Anatomy": "Each bacterium has a membrane surrounded by a protective cell wall.",
+          "Biology": "When dividing cells stay attached, they form the chains seen here.",
+          "Physics": "Liquid travels through a test strip by capillary action, carrying the sample past a detection zone.",
+          "Chemistry": "Test antibodies bind the group A carbohydrate on the bacterial wall. A visible line can form where the labeled material collects."
+        }
+      }
+    ]
+  },
+  "pcp_004_cellulitis": {
+    "title": "Under the skin",
+    "src": "/media/science-cellulitis.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "A warm red shin",
+        "text": "Look at the edge of the redness. A patch can be larger than the tiny opening where bacteria entered.",
+        "science": {
+          "Anatomy": "The dermis and tissue beneath it contain vessels, nerves and connective tissue.",
+          "Biology": "The immune response increases blood flow to the area and draws in white blood cells.",
+          "Physics": "Flowing blood carries heat from deeper tissue toward the skin. Compare the warmth of both legs.",
+          "Chemistry": "Signals including nitric oxide relax muscle in small vessel walls, allowing the vessels to widen."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "An intact barrier",
+        "text": "Healthy skin keeps water in and many microbes out. Notice how closely the surface cells fit together.",
+        "science": {
+          "Anatomy": "The epidermis covers the deeper dermis. Blood vessels run below the epidermis.",
+          "Biology": "New cells form below and replace older cells shed from the surface.",
+          "Physics": "Overlapping layers make it harder for particles to pass through a single straight gap.",
+          "Chemistry": "Lipids such as ceramides fill gaps between outer cells and help limit water loss."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "A break in the barrier",
+        "text": "Even a small crack can give bacteria access to deeper tissue.",
+        "science": {
+          "Anatomy": "A scratch can interrupt the outer layer and expose tissue beneath it.",
+          "Biology": "Resident immune cells recognize bacterial material and call for reinforcements.",
+          "Physics": "A gap shortens the path past the surface barrier. The size of the scratch does not predict the size of the response.",
+          "Chemistry": "Immune cells release chemical signals called chemokines that guide other cells toward the break."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "Why skin swells",
+        "text": "Follow fluid from small vessels into the surrounding tissue. The extra fluid contributes to swelling and tenderness.",
+        "science": {
+          "Anatomy": "Fluid collects between cells in the dermis and deeper tissue.",
+          "Biology": "White blood cells cross vessel walls and can engulf bacteria.",
+          "Physics": "Swelling develops when fluid enters tissue faster than lymph vessels carry it away.",
+          "Chemistry": "Inflammatory mediators increase vessel permeability, letting proteins and fluid leave the bloodstream."
+        }
+      }
+    ]
+  },
+  "pcp_005_uti": {
+    "title": "Following the Urinary Tract",
+    "src": "/media/science-uti.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "The route urine takes",
+        "text": "Start at the kidneys and trace the two tubes to the bladder. A different tube carries urine out.",
+        "science": {
+          "Anatomy": "Two ureters bring urine to the bladder. The urethra is the outlet.",
+          "Biology": "Kidneys filter blood, then recover much of the water and useful material before urine leaves.",
+          "Physics": "Waves of muscle contraction push urine through the ureters, even when you lie down.",
+          "Chemistry": "Kidneys adjust the amounts of water, salts and acids that leave in urine."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "A filling bladder",
+        "text": "The bladder can expand while keeping its contents separate from nearby tissues.",
+        "science": {
+          "Anatomy": "A flexible lining sits inside a muscular wall called the detrusor.",
+          "Biology": "Stretch-sensitive nerves report how full the bladder is.",
+          "Physics": "Folds flatten as the bladder fills. Its flexible wall allows volume to increase with little initial rise in pressure.",
+          "Chemistry": "Special proteins and tight junctions help prevent dissolved substances in urine from crossing the lining."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "Urgency and burning",
+        "text": "An irritated bladder can feel full even when it contains very little urine.",
+        "science": {
+          "Anatomy": "The inflamed bladder lining sits close to sensory nerve endings. The kidneys are higher up toward the back.",
+          "Biology": "Immune cells respond to bacteria in the lining. Inflammation can make sensory nerves unusually responsive.",
+          "Physics": "Small changes in stretch may now trigger a strong urge to urinate.",
+          "Chemistry": "Inflammatory signals can sensitize pain receptors. Burning does not by itself mean that the urine is unusually acidic."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "How bacteria stay put",
+        "text": "Urine washes many microbes away. Some bacteria can hold on to the lining.",
+        "science": {
+          "Anatomy": "The enlarged view shows the boundary between urine and the surface cells of the bladder.",
+          "Biology": "Some strains of E. coli use tiny projections to attach to these cells.",
+          "Physics": "Attachment helps bacteria resist the drag of flowing urine.",
+          "Chemistry": "A protein called FimH on some bacterial projections binds to sugars on the bladder surface."
+        }
+      }
+    ]
+  },
+  "pcp_006_conjunctivitis": {
+    "title": "The eye’s protective surface",
+    "src": "/media/science-conjunctivitis.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "Clear vision",
+        "text": "Find the clear window over the colored iris. The thin tissue covering the white of the eye is different.",
+        "science": {
+          "Anatomy": "The cornea covers the iris and pupil. The conjunctiva covers the white sclera and lines the eyelids.",
+          "Biology": "The healthy cornea has no blood vessels. Its outer cells receive oxygen from the air through tears.",
+          "Physics": "Light bends as it enters the curved front surface of the eye. A clear, even surface helps focus the image.",
+          "Chemistry": "Corneal cells regulate water and salt balance to keep this tissue transparent."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "A fresh coat of tears",
+        "text": "Blinking spreads a thin film across the eye. It protects the surface and helps you see clearly.",
+        "science": {
+          "Anatomy": "Glands above the eye supply watery tears. Tiny glands along the eyelids add oil.",
+          "Biology": "Blinking moves debris toward the drainage openings near the nose.",
+          "Physics": "An outer oily layer slows evaporation. A smooth film also reduces irregular scattering of light.",
+          "Chemistry": "Tears contain lysozyme, an enzyme that breaks down part of some bacterial cell walls."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "Why the eye turns pink",
+        "text": "Compare the vessels and lashes with the clear eye. Redness and discharge are clues, but they do not prove a bacterial cause.",
+        "science": {
+          "Anatomy": "The small vessels that become prominent are in the conjunctiva over the white of the eye.",
+          "Biology": "Immune cells and mucus contribute to discharge that can collect on the lashes.",
+          "Physics": "As water evaporates, material left on the lashes becomes sticky and can dry into crusts.",
+          "Chemistry": "Inflammatory messengers widen vessels. Blood in those vessels makes the pink color more visible."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "Breaking the chain",
+        "text": "Hands can move infectious material from an eye to another surface. Washing interrupts that route.",
+        "science": {
+          "Anatomy": "Fingertips and spaces around the nails can pick up material from the eyelids.",
+          "Biology": "Some causes of pink eye spread through contact. Allergic irritation does not spread this way.",
+          "Physics": "Rubbing loosens material from skin folds and running water carries it away.",
+          "Chemistry": "Soap molecules have a water-loving end and an oil-loving end. Together they help lift oily debris from skin."
+        }
+      }
+    ]
+  },
+  "pcp_007_pneumonia": {
+    "title": "Inside the air sacs",
+    "src": "/media/science-pneumonia.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "Finding the affected area",
+        "text": "Follow the airway branches down into the lungs. In this case the abnormal sounds are low on the patient’s right side.",
+        "science": {
+          "Anatomy": "The right lung has three lobes. Much of its lower lobe lies toward the back.",
+          "Biology": "The branching tubes deliver air to clusters of small air sacs called alveoli.",
+          "Physics": "Listening from the back brings the stethoscope close to the lower lobes.",
+          "Chemistry": "Oxygen travels in the blood mainly bound to hemoglobin in red blood cells."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "An open air sac",
+        "text": "A thin wall separates the air you breathe from blood in the surrounding tiny vessels.",
+        "science": {
+          "Anatomy": "An alveolus and a nearby capillary share a very thin boundary.",
+          "Biology": "Some cells form a thin exchange surface. Other cells release a material called surfactant.",
+          "Physics": "Oxygen moves across the thin boundary down a partial pressure gradient. A large open surface helps exchange.",
+          "Chemistry": "Surfactant contains phospholipids that reduce surface tension and help keep air sacs open."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "Fluid in the air sacs",
+        "text": "Compare this cluster with the open sacs. Fluid and immune cells leave less space for fresh air.",
+        "science": {
+          "Anatomy": "The change here is in the air sacs at the ends of the branches, deeper than the larger breathing tubes.",
+          "Biology": "Infection draws immune cells into the area. Fluid can leak from nearby vessels.",
+          "Physics": "Blood can still pass sacs receiving little air. That mismatch can reduce oxygen uptake.",
+          "Chemistry": "Immune cells release chemical signals that recruit other cells and can contribute to fever."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "Listening for crackles",
+        "text": "Compare a clear breath with the patient’s right lower back. Listen for short pops as air moves in.",
+        "science": {
+          "Anatomy": "The chestpiece picks up vibrations transmitted from the lung through the chest wall.",
+          "Biology": "Inflammation can make small airways less stable and more likely to close between breaths.",
+          "Physics": "Small airways can reopen abruptly as pressure changes during a breath in. A series of brief vibrations sounds like crackles.",
+          "Chemistry": "Fluid and inflammation can disrupt surfactant function, changing the forces needed to reopen small air spaces."
+        }
+      }
+    ]
+  },
+  "pcp_008_knee": {
+    "title": "How the knee carries weight",
+    "src": "/media/science-knee.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "The knee joint",
+        "text": "Follow the thigh bone to the shin bone. Their ends roll and slide as the knee bends.",
+        "science": {
+          "Anatomy": "The femur meets the tibia. The kneecap sits in front, within the mechanism that straightens the leg.",
+          "Biology": "Muscles move the joint. Ligaments help keep the bones aligned.",
+          "Physics": "The kneecap changes the angle at which the thigh muscle pulls, increasing its turning effect.",
+          "Chemistry": "Muscle fibers use energy from ATP to generate force."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "A smooth bearing surface",
+        "text": "Cartilage cushions the ends of bones and lets them glide with very little friction.",
+        "science": {
+          "Anatomy": "Smooth joint cartilage covers bone ends. The menisci are separate pads between them.",
+          "Biology": "Cartilage cells maintain the material around them. The tissue has no direct blood supply.",
+          "Physics": "Water held in cartilage helps support a load. Menisci spread force over a wider area.",
+          "Chemistry": "Negatively charged molecules attract ions and water. A collagen network restrains swelling."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "When the joint changes",
+        "text": "Compare the joint surfaces. Osteoarthritis can affect cartilage, bone and the joint lining. The drawing cannot predict how much pain someone feels.",
+        "science": {
+          "Anatomy": "Cartilage can thin and small bony projections can form at the margins.",
+          "Biology": "Cartilage itself has no pain nerves. Bone beneath it and the joint lining can contribute to pain.",
+          "Physics": "The same force on a smaller contact area produces greater local pressure.",
+          "Chemistry": "Enzymes can break down collagen and other parts of the supporting material faster than cells rebuild them."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "Why stairs matter",
+        "text": "Watch the bent knee in the illustration. The thigh muscles have to work to raise the body onto a step.",
+        "science": {
+          "Anatomy": "The quadriceps connect through the kneecap and patellar tendon to the shin.",
+          "Biology": "Climbing requires the thigh muscles to shorten under load. Going down requires them to control bending.",
+          "Physics": "Lifting the body takes work against gravity. A bent knee can require more muscle force than standing upright.",
+          "Chemistry": "Working muscles use ATP. They replenish it using energy from nutrients."
+        }
+      }
+    ]
+  },
+  "pcp_009_wrist": {
+    "title": "Following the median nerve",
+    "src": "/media/science-wrist.jpg",
+    "points": [
+      {
+        "x": 9,
+        "y": 9,
+        "title": "A map of sensation",
+        "text": "Trace the nerve toward the thumb, index and middle fingers. Compare those fingers with the little finger.",
+        "science": {
+          "Anatomy": "The median nerve supplies sensation to the palm side of the thumb, index, middle and part of the ring finger.",
+          "Biology": "The little finger uses a different nerve, the ulnar nerve. That difference helps locate the problem.",
+          "Physics": "Touch deforms tiny sensory endings. They convert that mechanical change into an electrical signal.",
+          "Chemistry": "Channels in the nerve membrane allow charged particles to move and start a signal."
+        }
+      },
+      {
+        "x": 91,
+        "y": 9,
+        "title": "A crowded passage",
+        "text": "Look at the cross section. Several tendons share a limited space with the median nerve.",
+        "science": {
+          "Anatomy": "Wrist bones form the floor and sides of the carpal tunnel. A strong ligament forms the roof.",
+          "Biology": "Tendons slide as the fingers bend. Their surrounding tissues can swell and take up space.",
+          "Physics": "The tunnel has little room to expand. Extra volume can raise pressure around the nerve.",
+          "Chemistry": "Water-binding molecules help tendon surfaces glide with little friction."
+        }
+      },
+      {
+        "x": 91,
+        "y": 91,
+        "title": "A compressed nerve",
+        "text": "Pressure can interfere with nerve signals. The result may be tingling, numbness or weakness.",
+        "science": {
+          "Anatomy": "The median nerve passes under the ligament before branching in the hand.",
+          "Biology": "Sustained compression can impair the nerve’s blood supply and damage its insulating myelin.",
+          "Physics": "Bending the wrist can increase tunnel pressure. A prolonged bent position can help explain nighttime symptoms.",
+          "Chemistry": "Nerve cells use energy to maintain sodium and potassium gradients. Reduced blood flow can disrupt that balance."
+        }
+      },
+      {
+        "x": 9,
+        "y": 91,
+        "title": "Why position helps",
+        "text": "A wrist splint helps hold the wrist near straight during sleep while leaving the fingers free.",
+        "science": {
+          "Anatomy": "The support spans the wrist joint between the forearm and the hand.",
+          "Biology": "Reducing repeated compression can give an irritated nerve a chance to recover.",
+          "Physics": "A neutral wrist generally keeps pressure lower than a sharply bent wrist.",
+          "Chemistry": "When blood flow improves, oxygen helps cells produce ATP for the pumps that maintain nerve signals."
+        }
+      }
+    ]
+  }
+}

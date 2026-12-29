@@ -4010,3 +4010,42 @@ textarea.chat-input {
   max-height: 54rem;
   margin-inline: auto;
 }
+
+.airway-preview { position: relative; width: 100%; padding: 0; display: block; border: 0; cursor: zoom-in; background: #fff9e9; }
+.airway-preview img, .airway-map img { display: block; width: 100%; aspect-ratio: 1; }
+.airway-preview img { max-height: 55dvh; object-fit: contain; }
+.airway-preview span, .airway-map button span {
+  position: absolute; color: white; background: #09594e; border: 2px solid white;
+  box-shadow: 0 2px 8px #15372a33; border-radius: 24px; font-weight: 700;
+}
+.airway-preview span { top: 8px; right: 8px; display: flex; align-items: center; gap: 6px; padding: 6px 11px; font-size: 13px; }
+.airway-links { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 6px; margin: 10px 0; }
+.airway-links button,.airway-sounds button { padding: 9px; border: 1px solid var(--jade-border); color: var(--jade); background: var(--paper); border-radius: 9px; cursor: pointer; font-weight: 600; }
+.airway-layout { display: flex; align-items: center; justify-content: center; overflow: auto; flex: 1; background: #fffaed; }
+.airway-map { position: relative; width: min(65%, 85dvh); flex: none; }
+.airway-map button { position: absolute; width: 50%; height: 50%; padding: 0; border: 0; background: transparent; cursor: pointer; }
+.airway-map button span { display: grid; place-items: center; width: 40px; height: 40px; transform: translate(-50%,-50%); cursor: pointer; font-size: 17px; }
+.airway-map button[aria-pressed=true] span { background: #a04323; outline: 4px solid #bd58253d; }
+.airway-caption { padding: clamp(16px,3vw,40px); max-width: 440px; line-height: 1.55; max-height: 100%; overflow: auto; }
+.airway-caption h2 { font-family: var(--font-serif); line-height: 1.15; margin: 10px 0; }
+.airway-caption small { display: block; margin-top: 10px; color: var(--ink-muted); }
+.airway-sounds { display: flex; gap: 8px; margin: 16px 0; }
+.airway-sounds button { display: flex; gap: 5px; align-items: center; }
+.airway-sounds button[aria-pressed=true] { background: var(--jade); color: white; }
+@media(max-width: 740px) and (orientation: portrait) {
+  .airway-layout { flex-direction: column; justify-content: start; }
+  .airway-map { width: min(100%, 47dvh); }
+  .airway-caption { width: 100%; flex: 1; min-height: 0; }
+}
+
+.airway-lenses { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 14px; }
+.airway-lenses button {
+  background: var(--paper-surface);
+  color: var(--jade);
+  border: 1px solid var(--jade-border);
+  border-radius: 18px;
+  padding: 7px 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.airway-lenses button[aria-pressed=true] { background: var(--jade); color: white; }
