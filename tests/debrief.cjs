@@ -24,15 +24,29 @@ const assert = require('node:assert/strict');
           for (const site of sites) await click(site);
         }
       }
-      await click('Tablet');
-      await click('Treatment plan');
+      if (width === 390) {
+        await click('Room 4');
+        await click('Switch rooms');
+        await page.getByLabel('Choose another room').selectOption('pcp_009_wrist');
+        await click('Stay in this room');
+        await click('Room 4');
+        await click('Finish visit');
+      } else {
+        await click('Tablet');
+        await click('Treatment plan');
+      }
       await page.getByPlaceholder(/Write a possibility/).fill(file.case_id === 'pcp_003_asthma' ? 'Asthma' : file.soap_ground_truth.diagnosis);
       await click('Add');
       await page.locator('#action-plan-cat').selectOption(file.soap_ground_truth.plan.category);
       await page.locator('.pane-slot--notes input[type=checkbox]').first().check();
       await click('Back to room');
-      await click('Tablet');
-      await click('Finish case & review');
+      if (width === 390) {
+        await click('Room 4');
+        await click('Finish visit');
+      } else {
+        await click('Tablet');
+        await click('Finish case & review');
+      }
       if (width !== 390) await click('Finish & Debrief Anyway');
       const pane = page.locator('dialog[open] .debrief-content-pane');
       await pane.waitFor();

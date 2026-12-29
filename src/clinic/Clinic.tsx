@@ -18,7 +18,6 @@ import type { CaseFile } from '../types/rounds';
 type Props = {
   tabletRef?: React.Ref<{ open: () => void }>;
   practice?: (complete: boolean) => void;
-  startPractice?: () => void;
   caseFile: CaseFile;
   inspect: (area: string) => void;
   adult: boolean;
@@ -35,6 +34,7 @@ type Props = {
       | 'plan'
       | 'catalog'
       | 'lungScience'
+      | 'rooms'
       | 'finish'
       | 'science'
       | 'noor'
@@ -81,7 +81,6 @@ const labels: Partial<Record<Action, string>> = {
 export default function Clinic({
   tabletRef,
   practice,
-  startPractice,
   act,
   inspect,
   leave,
@@ -721,8 +720,8 @@ export default function Clinic({
             <strong>
               {patient} · {minutes}/{caseFile.budget.time_minutes} min
             </strong>
-            <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
-            {startPractice && <button onClick={startPractice}>First visit · A small scrape</button>}
+            <button onClick={() => openSection('finish')}>Finish visit</button>
+            <button aria-haspopup="dialog" onClick={() => openSection('rooms')}>Switch rooms</button>
             {!adult && (
               <button
                 aria-pressed={hints}
@@ -734,7 +733,6 @@ export default function Clinic({
                 {hints ? 'Hide' : 'Show'} targets
               </button>
             )}
-            <button onClick={() => leave()}>← 2D visit</button>
           </div>
         )}
       </div>

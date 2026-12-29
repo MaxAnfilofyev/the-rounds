@@ -463,6 +463,7 @@ export function App() {
   const [missedCriticalTools, setMissedCriticalTools] = useState<string[]>([]);
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
   const [mobilePane, changePane] = useState<MobilePaneId>('room');
+  const [destination, setDestination] = useState<string | null>(null);
   const [immersive, setImmersive] = useState(false);
   const [scienceStart, setScienceStart] = useState(0);
   const [scienceOpen, setScienceOpen] = useState(false);
@@ -1724,10 +1725,7 @@ export function App() {
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
     <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
       {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
-        <Clinic tabletRef={tabletRef} startPractice={adult ? () => {
-          auscultationSynth.stop();
-          setPractice('room');
-        } : undefined} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
+        <Clinic tabletRef={tabletRef} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
             if(id.startsWith('palpation:')){
               const site=CASE_FILE.sensory_media.abdominal_exam?.palpation?.[id.slice(10)];
               if(!site || findings.some(f=>f.toolId===id)) return;
@@ -1750,6 +1748,7 @@ export function App() {
           act={action => {
             if (action === 'close') { setDrawer(false); return; }
             if (action === 'science' || action === 'lungScience') { handleOpenScienceLab(undefined, action === 'lungScience' ? 2 : 0); return; }
+            if (action === 'rooms') { setDestination(''); return; }
             if (action === 'finish') {
               if (soapDraft.differentials.some(d => d.status === 'active') && soapDraft.planCategory) {
                 handleAttemptFinalize();
@@ -2240,6 +2239,27 @@ export function App() {
       />
 
       {/* First-Time & Returning User Interactive Spotlight Walkthrough */}
+      {destination !== null && (
+        <Briefing open title="Switch rooms" onClose={() => setDestination(null)}
+          footer={<div className="exam-actions">
+            <button className="btn" onClick={() => setDestination(null)}>Stay in this room</button>
+            <button className="btn btn--primary" disabled={!destination} onClick={() => {
+              setDestination(null);
+              handleSelectCase(destination);
+            }}>Switch and open briefing</button>
+          </div>}>
+          <p>Switching rooms clears your current visit. To get feedback first, stay in this room and choose Finish visit.</p>
+          <select className="stage-select" aria-label="Choose another room" style={{width:'100%'}}
+            value={destination} onChange={event => setDestination(event.target.value)}>
+            <option value="" disabled>Choose another room</option>
+            {PLAYABLE_CASE_IDS.filter(id => id !== activeCaseId).map(id => {
+              const file = CASE_REGISTRY[id];
+              const room = (file.title + ' ' + file.subtitle).match(/Room \d+/i)?.[0];
+              return <option key={id} value={id}>{room ?? 'Exam room'} · {(CASE_SHORT_LABELS[id] ?? file.title).replace(/^Case #\d+ · /, '')}</option>;
+            })}
+          </select>
+        </Briefing>
+      )}
       {followUp && <FollowUp close={() => setFollowUp(false)} />}
       {!followUp && <Briefing open={briefing} title={intro ? 'A small scrape' : CASE_FILE.title}
         subtitle={intro ? 'First visit · Guided practice' : CASE_FILE.specialty + ' · Case briefing'}

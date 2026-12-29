@@ -92,14 +92,9 @@ async function visit(browser, mode) {
     await back();
     if (!phone) {
       await click('Room 3');
-      await click('← 2D visit');
-      await page
-        .locator('.pane-slot--notes')
-        .getByText(/POSITIVE/)
-        .first()
-        .waitFor();
-      await click('3D room');
-      await back();
+      await click('Switch rooms');
+      await page.getByLabel('Choose another room').selectOption('pcp_003_asthma');
+      await click('Stay in this room');
       await canvas.waitFor();
     }
     await click('Tablet');

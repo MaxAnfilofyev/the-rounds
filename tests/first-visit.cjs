@@ -34,10 +34,13 @@ const assert = require('node:assert/strict');
         await click('Enter 3D room');
         await click('Back to room');
         await click('Room 4');
-        await click('First visit · A small scrape');
-        await click('Back to cases');
-        await click('Room 4');
-        await p.getByText('Visit timeline', { exact: true }).waitFor();
+        await click('Switch rooms');
+        await p.getByLabel('Choose another room').selectOption('pcp_009_wrist');
+        await click('Switch and open briefing');
+        await click('Enter 3D room');
+        await click('Back to room');
+        await click('Room 10');
+        await p.getByRole('button', { name: 'Finish visit', exact: true }).waitFor();
       }
       console.log(width, 'passed');
       await p.close();
