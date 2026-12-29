@@ -341,7 +341,10 @@ export interface PocketGlossaryEntry {
   collected_at: string;
 }
 
+export type PracticeRecord = { id: string; skill: string; done: boolean; assisted: boolean };
 export interface CompletedCaseSummary {
+  practice?: PracticeRecord[];
+  decisions?: string[];
   case_id: string;
   completed_at: string;
   diagnosis_matched: boolean;
@@ -356,6 +359,9 @@ export interface TermMasteryEntry {
 }
 
 export interface PlayerState {
+  reviewWords?: string[];
+  familiarWords?: string[];
+  learnedConcepts?: string[];
   skills: Record<string, SkillNodeState>;
   concepts: Record<string, ConceptNodeState>;
   term_mastery: Record<string, TermMasteryEntry>;

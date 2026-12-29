@@ -362,7 +362,6 @@
   accent-color: #08705b;
 }
 .first-visit p { margin: 5px 0 14px; font-weight: 400; font-size: 16px; }
-.first-visit .scrape { display: block; width: 100%; max-height: 15dvh; margin-bottom: 10px; }
 .clinic .first-visit button { background: #066452; color: white; width: 100%; }
 .clinic .first-visit button:hover { background: #084939; }
 
@@ -404,3 +403,110 @@
 .listen-compare p { text-align: left; font-weight: 400; margin: 0 0 8px; }
 .listen-compare details button { margin: 0 auto 8px; }
 .exam-guide:has(.listen-compare) { max-height: 60dvh; overflow: auto; }
+
+.clinic .chen-coach, .clinic .chen-coach-mini {
+  position: absolute; top: 64px; right: 16px;
+  z-index: 1; color: #193f36; background: #fffdf6;
+  box-shadow: 0 6px 26px #163e3226; border: 1px solid #9bbfb0;
+}
+.clinic .chen-coach {
+  padding: 10px 13px; border-radius: 17px; width: min(330px, calc(100vw - 24px));
+  font: 400 14px/1.45 system-ui; max-height: calc(100dvh - 180px); overflow: auto;
+}
+.chen-coach header, .chen-coach footer { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.chen-coach header strong { margin-right: auto; }
+.chen-coach p { margin: 7px 0 10px; }
+.clinic .chen-coach :is(button, select) {
+  min-height: 32px; border: 0; box-shadow: none; color: inherit;
+  padding: 4px 7px; font: 600 12px system-ui; background: #eef3ea; border-radius: 12px;
+}
+.clinic .chen-coach .coach-go { background: #095e50; color: white; padding-inline: 10px; }
+.clinic .chen-coach button:hover { background: #c4edda; color: #183c34; }
+.clinic[data-open='true'] :is(.chen-coach,.chen-coach-mini) { right: auto; left: 12px; }
+@media (max-width: 800px) {
+  .clinic .chen-coach { top: auto; bottom: 92px; right: 12px; padding: 7px 10px; font-size: 13px; max-height: 33dvh; }
+  .clinic[data-open='true'] .chen-coach { bottom: auto; top: 54px; max-height: calc(34dvh - 58px); }
+  .chen-coach p { margin: 4px 0; }
+}
+@media (max-height: 520px) {
+  .clinic .chen-coach { top: 54px; bottom: auto; max-height: calc(100dvh - 150px); }
+  .clinic[data-open='true'] .chen-coach { max-height: max(58px, calc(34dvh - 58px)); }
+}
+
+/* Keep the exam and its controls within the part of the room beside the chart. */
+.rounds-frame[data-clinic]:not([data-clinic='scene']) .clinic {
+  --room-width: calc(100vw - var(--sheet) - 10px);
+  --room-height: 100dvh;
+}
+.rounds-frame[data-clinic]:not([data-clinic='scene']) .clinic-controls {
+  left: calc(var(--room-width) / 2);
+  width: min(450px, calc(var(--room-width) - 16px));
+  bottom: calc(100% - var(--room-height) + 10px);
+}
+.rounds-frame[data-clinic]:not([data-clinic='scene']) .region-actions {
+  transform: translate(
+    clamp(calc(8px - var(--rx)), 16px, calc(var(--room-width) - var(--rx) - 206px)),
+    clamp(calc(8px - var(--ry)), -40%, calc(var(--room-height) - var(--ry) - 368px))
+  );
+}
+.rounds-frame[data-side-exam] .three-panel-grid .pane-slot--room {
+  display: flex !important;
+  position: fixed; inset: 62px calc(min(46vw, 610px) + 20px) 10px 10px;
+  height: auto; width: auto; flex-direction: column; overflow: auto;
+  background: #fffdf6; border-radius: 16px;
+}
+@media (max-width: 800px) {
+  .rounds-frame[data-clinic]:not([data-clinic='scene']) .clinic {
+    --room-width: 100vw;
+    --room-height: 52dvh;
+  }
+  .rounds-frame[data-clinic]:not([data-clinic='scene']) .clinic-stage { inset: 0 0 48%; }
+  .rounds-frame[data-clinic]:not([data-clinic='scene']) .three-panel-grid { top: 52dvh; }
+  .rounds-frame[data-side-exam] .three-panel-grid .pane-slot--room { inset: 56px 0 48dvh; }
+  .rounds-frame[data-clinic]:not([data-clinic='scene']) .clinic-controls {
+    max-height: calc(52dvh - 60px); overflow: auto; border-radius: 16px;
+  }
+  .rounds-frame[data-clinic]:not([data-clinic='scene']) .region-actions { max-height: calc(52dvh - 16px); }
+}
+
+@media (min-width: 801px) {
+  .rounds-frame[data-clinic]:not([data-clinic='scene']) .chen-coach {
+    width: min(300px, calc(var(--room-width) / 2 - 62px));
+    max-height: 41dvh;
+  }
+}
+.rounds-frame[data-clinic]:not([data-clinic='scene']) .chen-coach-mini { top: 60px; left: 6px; padding: 0 9px; font-size: 12px; }
+
+.rounds-frame[data-clinic='science'] .three-panel-grid .pane-slot--science-workspace {
+  display: flex !important; height: 100%; flex-direction: column; overflow: auto;
+}
+.rounds-frame:is([data-clinic='journal'],[data-clinic='tablet'],[data-clinic='timeline'],[data-clinic='anatomy'],[data-clinic='catalog']) .three-panel-grid {
+  pointer-events: none; background: transparent; box-shadow: none;
+}
+.rounds-frame[data-side-exam] .pane-slot--room { pointer-events: auto; }
+.room-workspace {
+  position: fixed; inset: 62px 10px 10px auto; width: min(46vw, 610px);
+  background: #fffdf6; color: #173c34; border-radius: 16px;
+  padding: 14px; overflow: auto; z-index: 2; box-shadow: 0 6px 30px #1234;
+}
+.room-workspace > header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.room-workspace h2 { font-size: 1.1rem; margin: 0; }
+.room-workspace .clinic-menu { max-height: none; width: 100%; box-shadow: none; padding: 0; }
+.room-workspace .clinic-menu button { border-radius: 10px; background: #edf3ea; }
+.room-workspace .clinic-menu button:hover { background: #d6f6e7; }
+@media (max-width: 800px) {
+  .room-workspace { inset: 52dvh 0 0; width: 100%; }
+}
+
+.listen-compare:has(.sound-challenge[open]) > :not(.sound-challenge) { display: none; }
+.sound-challenge > div { display:flex; gap:6px; justify-content:center; }
+.learning-journal h3 { font-size: 1rem; margin: 1.25rem 0 .35rem; color: var(--jade); }
+.learning-journal p { line-height: 1.5; margin: .4rem 0; }
+.learning-journal summary { cursor:pointer; padding:10px 0; border-top:1px solid var(--paper-rule); }
+.learning-journal details { line-height:1.6; }
+.chen-coach small { display:block; margin:6px 0; color:#34584e; }
+.plain-gloss { font-size:.95em; color:inherit; }
+
+@media (max-width: 800px) {
+  .clinic:has(.exam-sites) .chen-coach { top: 55px; bottom: auto; max-height: 25dvh; }
+}

@@ -62,20 +62,7 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
 
   const pinnedCount = playerState.pinned_quick_tools.length;
 
-  return (
-    <ModalDialog
-      open={open}
-      onClose={onClose}
-      wide
-      title="All Tests, Labs & Treatments — Customize Hotbar"
-      subtitle={`Pin up to 6 favorites to your Bottom Hotbar (${pinnedCount}/6 pinned) or equip/order directly.`}
-      footer={<>
-        {onTablet && <button type="button" className="btn" onClick={onTablet}>Back to tablet</button>}
-        <button type="button" className="btn btn--primary" onClick={onClose}>
-          Done
-        </button>
-      </>}
-    >
+  const content = (
       <div style={{ display: 'grid', gap: '0.85rem' }}>
         {/* Search + Category Filter Bar */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.55rem', alignItems: 'center' }}>
@@ -207,7 +194,7 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
                       type="button"
                       className="btn btn--sm"
                       onClick={() => {
-                        onClose();
+                        if (!onTablet) onClose();
                         onActivateItem(item);
                       }}
                     >
@@ -221,6 +208,29 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
           )}
         </div>
       </div>
+  );
+  if (onTablet) return open ? (
+    <aside className="room-workspace" aria-label="Lab orders and medications">
+      <header><h2>Lab orders &amp; medications</h2>
+        <button className="btn" onClick={onTablet}>Back to tablet</button>
+      </header>
+      {content}
+    </aside>
+  ) : null;
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      wide
+      title="All Tests, Labs & Treatments — Customize Hotbar"
+      subtitle={`Pin up to 6 favorites to your Bottom Hotbar (${pinnedCount}/6 pinned) or equip/order directly.`}
+      footer={<>
+        <button type="button" className="btn btn--primary" onClick={onClose}>
+          Done
+        </button>
+      </>}
+    >
+      {content}
     </ModalDialog>
   );
 };

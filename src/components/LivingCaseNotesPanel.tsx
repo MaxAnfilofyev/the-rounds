@@ -424,6 +424,7 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
                     }}
                   >
                     <GlossaryText
+                      compact
                       text={f.summary}
                       terms={caseFile.glossary_terms}
                       onSelectTerm={onSelectTerm}

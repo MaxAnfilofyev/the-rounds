@@ -57,6 +57,7 @@ export function bedside(
   openRegion: (region: Region) => void,
   pickUp: (id: string) => void,
   showListening: (sample?: Listening) => void,
+  practice = false,
 ) {
   if (data.patient.body === 'older-adult') fitOlderAdult(scene);
   const vitals = data.patient.vitals;
@@ -92,7 +93,9 @@ export function bedside(
       o.material.color.setHex(center.x < 0 ? 0xffb8b8 : 0xffd5d5);
     });
   }
-  if (rosa) addShinFinding(scene, point('RightLeg'), point('RightFoot'));
+  const updateKnee = practice || rosa
+    ? addShinFinding(scene, point('RightLeg'), point('RightFoot'), practice)
+    : undefined;
   const neck = bone('Neck'),
     neckRest = neck.quaternion.clone();
   const parent = neck.parent!.getWorldQuaternion(new T.Quaternion());
@@ -853,6 +856,7 @@ export function bedside(
     distance *= Math.exp(e.deltaY * 0.001);
   };
   return {
+    updateKnee,
     choose,
     listen,
     clear,

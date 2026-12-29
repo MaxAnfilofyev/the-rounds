@@ -1,9 +1,13 @@
-import { ModalDialog } from '../components/ModalDialog';
+import { ListeningChallenge } from './ListeningChallenge';
+import { caseWords, meanings } from '../lib/learning';
+import { Coach } from './Coach';
+import { defaultGuidance, visitLessons, type Guidance } from './visitLessons';
+import type { SoapDraft } from '../types/rounds';
 import { lazy, Suspense } from 'react';
 const UrinaryTract = lazy(() => import('./UrinaryTract'));
 import { kit } from './cart';
 import type { Region } from './regions';
-import { useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { type Listening, bedside, poses, arms, angles, tools } from './bedside';
@@ -16,7 +20,8 @@ import { FirstVisit } from './FirstVisit';
 
 import type { CaseFile } from '../types/rounds';
 type Props = {
-  tabletRef?: React.Ref<{ open: () => void }>;
+  coaching?: { guided: string[]; practiced: Set<string>; familiar: Set<string>; learned: (concept: string) => void; markCoached: (id: string) => void; draft: SoapDraft; asked: boolean; paused: boolean };
+  sideExam?: boolean;
   practice?: (complete: boolean) => void;
   caseFile: CaseFile;
   inspect: (area: string) => void;
@@ -32,6 +37,7 @@ type Props = {
       | 'checks'
       | 'possibilities'
       | 'plan'
+      | 'journal' | 'tablet' | 'timeline' | 'anatomy'
       | 'catalog'
       | 'lungScience'
       | 'rooms'
@@ -39,10 +45,11 @@ type Props = {
       | 'science'
       | 'noor'
       | 'room',
+    side?: 'left' | 'right',
   ) => void;
   leave: (reason?: string) => void;
   panel: string;
-  findings: readonly { label: string; summary: string; measuredAtMin: number }[];
+  findings: readonly { toolId: string; label: string; summary: string; measuredAtMin: number }[];
   minutes: number;
   speaker: string;
 };
@@ -79,7 +86,8 @@ const labels: Partial<Record<Action, string>> = {
 };
 
 export default function Clinic({
-  tabletRef,
+  coaching,
+  sideExam,
   practice,
   act,
   inspect,
@@ -98,9 +106,39 @@ export default function Clinic({
   const uti = caseFile.case_id === 'pcp_005_uti';
   const throat = caseFile.case_id === 'pcp_002_strep';
   const ear = caseFile.case_id === 'pcp_001_otitis';
+  const [guidance, setGuidance] = useState<Guidance>(() => defaultGuidance(caseFile.case_id));
+  const [skipped, setSkipped] = useState<string[]>([]);
+  const lessons = coaching ? visitLessons(caseFile, coaching.draft, findings, coaching.asked) : [];
+  const pending = lessons.filter(step => !step.done && !skipped.includes(step.id));
+  const missing = pending.find(step => (['listen','shin','temp','urine','abdomen','eyes'].includes(step.id) || step.id.startsWith('exam-')));
+  const early = !!missing && !!coaching?.draft.differentials.some(d => d.status === 'active');
+  const [repeat, setRepeat] = useState('');
+  const [lost, setLost] = useState(false);
+  const navigation = useRef<string[]>([]);
+  const later = !ear && !throat;
+  const lesson = (later && early ? missing : undefined) ?? pending[0];
+  const mastered = !!lesson && coaching?.practiced.has(lesson.id);
+  const quietStep = guidance === 'Check in' || (guidance === 'Supervised' && mastered);
+  const independent = lessons.find(step => step.done && ['listen','shin','abdomen','eyes'].includes(step.id)
+    && !coaching?.guided.includes(step.id));
+  const alert = early ? 'Before settling on a diagnosis, check the missing evidence.' :
+    lost ? 'Looking for a control? Show a hint to jump to the next step.' :
+    independent && lesson?.id === 'possibility' ? 'You gathered that evidence without a walkthrough. Which clue matters most?' : '';
+  useEffect(() => {
+    navigation.current = [];
+    setLost(false);
+  }, [lesson?.id, findings.length]);
+  const words = caseWords[caseFile.case_id] ?? [];
+  const word = words.find(w => !coaching?.familiar.has(w) && lesson?.hint.toLowerCase().includes(w))
+    ?? words.find(w =>
+    !coaching?.familiar.has(w) && (w !== 'wheezes' && w !== 'crackles' || findings.some(f => f.toolId === 'stethoscope')));
+
+  const highlight = lesson && guidance === 'Walkthrough'
+    ? lesson.action === 'maya' ? 'Talk' : ['temperature','otoscope','throat','stethoscope','touch'].includes(lesson.action) ? 'Tools'
+      : ['case_exam','legs','eyes'].includes(lesson.action) ? 'Examine' : 'Tablet'
+    : undefined;
   const exam = useRef<ReturnType<typeof bedside> | null>(null);
   const [region, setRegion] = useState<Region>();
-  const [science, setScience] = useState(false);
   const [detail, setDetail] = useState('');
   const [leftEar, setLeftEar] = useState(false);
   function closeUp(area: string, left = false) {
@@ -116,13 +154,15 @@ export default function Clinic({
   const [pose, setPose] = useState('Sit');
   const [atCart, setAtCart] = useState(false);
   const [activeTool, setTool] = useState('');
+  const inRoom = !sideExam;
   const talking = panel === 'talk' && speaker === 'patient_leo';
   const voice = usePatientVoice(
-    adult && (talking || (!panel && !!reaction)),
+    adult && (talking || (inRoom && !!reaction)),
     talking ? reply : reaction,
     caseFile.patient.voice_rate ?? 1,
   );
   function select(id: string) {
+    setRepeat('');
     setDetail('');
     dismissRegion();
     if (id === 'Legs') id = 'legs';
@@ -157,7 +197,7 @@ export default function Clinic({
       if (ear)
         add('Otoscope', () => {
           closeUp('outer ear');
-          act('otoscope');
+          act('otoscope', 'right');
         });
       add('Nose', () => closeUp('nose'));
       add('Mouth', () => closeUp('mouth'));
@@ -224,7 +264,6 @@ export default function Clinic({
   const room = (caseFile.title + ' ' + caseFile.subtitle).match(/Room \d+/i)?.[0] ?? 'Exam room';
   type MenuName = 'Room' | 'Talk' | 'Examine' | 'Tools' | 'Views' | 'Position' | 'Timeline' | 'Tablet';
   const [menu, setMenu] = useState<MenuName | null>(null);
-  useImperativeHandle(tabletRef, () => ({ open: () => setMenu('Tablet') }), []);
   function openSection(action: Parameters<Props['act']>[0]) {
     setMenu(null);
     act(action);
@@ -235,6 +274,14 @@ export default function Clinic({
     setRegion(undefined);
   }
   function toggleMenu(name: MenuName) {
+    if (name !== menu && name !== 'Tablet') {
+      navigation.current = [...navigation.current.slice(-5),name];
+      if (navigation.current.length >= 5 && new Set(navigation.current).size >= 2) setLost(true);
+    }
+    if (name === 'Tablet') {
+      openSection('tablet');
+      return;
+    }
     if (adult && name === 'Tools') {
       select(atCart ? 'Room' : 'Instrument cart');
       return;
@@ -253,7 +300,7 @@ export default function Clinic({
     if (!menu && !region && !atCart && !activeTool && !detail) return;
     const dismiss = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
-        if (atCart || activeTool || (detail && !panel)) select('Room');
+        if (atCart || activeTool || (detail && inRoom)) select('Room');
         setMenu(null);
         dismissRegion();
       }
@@ -268,10 +315,10 @@ export default function Clinic({
   }, [tip, activeTool]);
   const [ready, setReady] = useState(false);
   const [hints, setHints] = useState(false);
-  const latest = useRef({ act, leave, record });
+  const latest = useRef({ act, leave, record, findings });
   const position = useRef<(v: View) => void>(() => {});
   useEffect(() => {
-    latest.current = { act, leave, record };
+    latest.current = { act, leave, record, findings };
   });
   useEffect(() => {
     const host = mount.current!;
@@ -341,7 +388,12 @@ export default function Clinic({
                 setTip(msg.startsWith('Drag to orbit') ? '' : msg);
                 setReaction(line ? { id: crypto.randomUUID(), text: line } : undefined);
               },
-              (id, summary) => latest.current.record(id, summary),
+              (id, summary) => {
+                const prior = latest.current.findings.find(f => f.toolId === id);
+                setRepeat(prior && !['stethoscope','inspection_general'].includes(id) ?
+                  'Already recorded. Check Findings before repeating the same measurement.' : '');
+                latest.current.record(id, summary);
+              },
               caseFile,
               (area) => {
                 setMenu(null);
@@ -350,6 +402,7 @@ export default function Clinic({
               },
               practice ? () => {} : select,
               setListening,
+              !!practice,
             );
             tick = exam.current.tick;
             position.current = (v) => exam.current?.choose(v === 'Maya' ? 'Maya' : 'Room');
@@ -510,7 +563,7 @@ export default function Clinic({
     if (!detail || panel === 'talk') position.current(v);
     setMenu(current => !panel && current === 'Room' ? current : null);
   }, [panel, speaker, view, ready]);
-  const menuContent = menu && menu !== 'Room' && (
+  const renderMenu = (menu: MenuName | null) => menu && menu !== 'Room' && (
     <div className="clinic-menu">
       {menu === 'Examine' && adult && (
         <button onClick={() => setMenu('Position')}>Position · {pose}</button>
@@ -521,7 +574,8 @@ export default function Clinic({
             {caseFile.patient.name} · {minutes}/{caseFile.budget.time_minutes} min
           </strong>
           <button onClick={() => openSection('notes')}>Medical records</button>
-          <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
+          <button onClick={() => openSection('timeline')}>Visit timeline</button>
+          <button onClick={() => openSection('journal')}>Learning journal</button>
           <button onClick={() => openSection('room')}>Bedside observations</button>
           <button onClick={() => openSection('checks')}>Findings</button>
           <button onClick={() => openSection('catalog')}>
@@ -535,7 +589,7 @@ export default function Clinic({
             <button
               onClick={() => {
                 setMenu(null);
-                setScience(true);
+                act('anatomy');
               }}
             >
               Urinary anatomy
@@ -558,7 +612,7 @@ export default function Clinic({
           <strong>
             Recorded findings · {minutes}/{caseFile.budget.time_minutes} min
           </strong>
-          <button onClick={() => setMenu('Tablet')}>Back to tablet</button>
+          <button onClick={() => openSection('tablet')}>Back to tablet</button>
           {!findings.length && <p>Use Examine to check {patient} and record a finding.</p>}
           {findings
             .slice()
@@ -621,18 +675,13 @@ export default function Clinic({
   );
   return (
     <div className="clinic" data-open={!!panel}>
-      {science && (
-        <ModalDialog
-          open
-          onClose={() => setScience(false)}
-          title="Explore the urinary tract"
-          subtitle="Dr. Noor · Anatomy and infection"
-        >
-          <button onClick={() => { setScience(false); setMenu('Tablet'); }}>Back to tablet</button>
-          <Suspense fallback={<p>Loading anatomy…</p>}>
-            <UrinaryTract />
-          </Suspense>
-        </ModalDialog>
+      {(panel === 'tablet' || panel === 'timeline' || panel === 'anatomy') && (
+        <aside className="room-workspace" aria-label={panel}>
+          {panel === 'anatomy' ? <>
+            <button onClick={() => openSection('tablet')}>Back to tablet</button>
+            <Suspense fallback={<p>Loading anatomy…</p>}><UrinaryTract /></Suspense>
+          </> : renderMenu(panel === 'timeline' ? 'Timeline' : 'Tablet')}
+        </aside>
       )}
       <div
         ref={mount}
@@ -648,7 +697,7 @@ export default function Clinic({
             <button
               key={key}
               data-item={key}
-              style={{ visibility: hints && !panel ? 'visible' : 'hidden' }}
+              style={{ visibility: hints && inRoom ? 'visible' : 'hidden' }}
               onClick={() => act(key as Action)}
             >
               {label}
@@ -656,11 +705,11 @@ export default function Clinic({
           ))}
       </div>
       {practice ? (
-        <FirstVisit ready={ready} exit={practice}
+        <FirstVisit ready={ready} care={stage => exam.current?.updateKnee?.(stage)} exit={practice}
           view={(name) => exam.current?.choose(name)}
           speak={(text) => setReaction(text ? { id: crypto.randomUUID(), text } : undefined)} />
       ) : <>
-      {region && !panel && (
+      {region && inRoom && (
         <div
           role="group"
           aria-label={region.label}
@@ -693,6 +742,24 @@ export default function Clinic({
           ))}
         </div>
       )}
+      {lesson && coaching && <Coach
+        compact={!!quietStep && !alert}
+        notice={later && guidance !== 'On request' ? alert : ''}
+        vocabulary={word ? word + ' means ' + meanings[word] + '.' : ''}
+        markCoached={coaching.markCoached} lesson={lesson} mode={guidance} change={setGuidance}
+        hidden={sideExam || !ready || !!coaching?.paused || !!menu || !!region || atCart || (!!activeTool && !(!later && activeTool === 'vitals_temp' && findings.some(f => f.toolId === 'vitals_temp'))) || !!detail || ['tablet','journal','catalog','anatomy','timeline','science'].includes(panel) ||
+          (panel === 'talk' && !talking)}
+        quiet={talking || !!reaction}
+        panel={panel}
+        skip={() => setSkipped(prev => [...prev, lesson.id])}
+        ask={() => openSection('chen')}
+        go={action => {
+          if (action === 'temperature') select('vitals_temp');
+          else if (action === 'touch') select('hands');
+          else if (action === 'eyes') inspect('eyes');
+          else if (action === 'legs' || action === 'case_exam' || action === 'stethoscope') select(action);
+          else openSection(action);
+        }} />}
       {!ready && <div className="clinic-load">Preparing {patient}’s room…</div>}
       <div className="clinic-head">
         {!panel ? (
@@ -707,9 +774,9 @@ export default function Clinic({
         ) : (
           <>
             <button onClick={() => act('close')}>
-              <X size={16} /> Back to room
+              <X size={16} /> {sideExam ? 'Back to patient' : 'Back to room'}
             </button>
-            <button aria-haspopup="dialog" onClick={() => toggleMenu('Tablet')}>
+            <button onClick={() => toggleMenu('Tablet')}>
               <Tablet size={16} /> Tablet
             </button>
             {adult && talking && <button onClick={voice.toggle}>{voice.label}</button>}
@@ -736,13 +803,7 @@ export default function Clinic({
           </div>
         )}
       </div>
-      {panel && (menu === 'Tablet' || menu === 'Timeline') && (
-        <ModalDialog open title={menu === 'Tablet' ? 'Tablet' : 'Visit timeline'}
-          onClose={() => setMenu(null)}>
-          {menuContent}
-        </ModalDialog>
-      )}
-      {!panel && (
+      {inRoom && (
         <div className="clinic-controls">
           {detail && !menu && !region && !activeTool && (
             <div className="cart-picks">
@@ -752,7 +813,7 @@ export default function Clinic({
                 </button>
               )}
               {detail === 'outer ear' && ear && (
-                <button onClick={() => act('otoscope')}>Otoscope</button>
+                <button onClick={() => act('otoscope', leftEar ? 'left' : 'right')}>Otoscope</button>
               )}
               {detail === 'eyes' && <button onClick={() => inspect('retina')}>Retina</button>}
               {detail === 'hands' && <button onClick={() => inspect('fingernails')}>Fingernails</button>}
@@ -788,8 +849,12 @@ export default function Clinic({
                   </div>
                 )}
               </div>
+              {repeat && activeTool && guidance !== 'On request' && <p role="status">{repeat}</p>}
               {listening && activeTool === 'stethoscope' && (
                 <div className="listen-compare" key={tip}>
+                  {coaching && /^synth:(wheeze|crackles_right_base)/.test(listening.patient) &&
+                    <ListeningChallenge sample={listening} learned={coaching.learned}
+                      play={mode => exam.current?.listen(listening,mode)} />}
                   <div role="group" aria-label="Compare sounds">
                     {(['patient', 'normal'] as const).map(mode => (
                       <button key={mode} aria-pressed={listening.playing === mode}
@@ -830,8 +895,8 @@ export default function Clinic({
           {!adult && menu === 'Views' && (
             <p className="clinic-tip">Drag to move in Room view, or use W A S D.</p>
           )}
-          {menuContent}
-          <VisitToolbar ready={!adult || ready}
+          {renderMenu(menu)}
+          <VisitToolbar compact={!!panel} highlight={highlight} ready={!adult || ready}
             expanded={(name) => name === 'Tools' && adult ? atCart : menu === name}
             select={toggleMenu} />
         </div>

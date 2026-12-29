@@ -20,6 +20,11 @@ const assert = require('node:assert/strict');
           assert.equal(await p.locator('nav button[aria-current=step]').innerText(), label);
         }
         await click(label);
+        if (process.env.KNEE_SHOTS && ['Examine','Rinse and pat dry','Apply bandage'].includes(label)) {
+          await p.waitForTimeout(1100);
+          await p.screenshot({path: 'adult.local/knee-' + width + '-' + label.split(' ')[0] + '.png',
+            clip:width === 390 ? {x:0,y:0,width,height:600} : {x:375,y:40,width:480,height:355}});
+        }
         if (label === 'Apply bandage') await p.getByLabel('Bandage covering the scrape').waitFor();
       }
       await p.getByText('What to practice', { exact: true }).first().waitFor();

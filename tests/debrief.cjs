@@ -57,8 +57,9 @@ const assert = require('node:assert/strict');
       assert.match(review, /fits this case/);
       assert.match(review, /What to practice next/);
       assert.match(review, width === 390 ? /2\/2 priority checks/i : /0\/2 priority checks/i);
-      await pane.locator('.visit-review summary').click();
-      if (width === 390) assert.match(await pane.locator('.visit-review details').innerText(), /wheez/i);
+      const timeline = pane.locator('.visit-review details').filter({ hasText: 'Visit timeline' });
+      await timeline.locator('summary').click();
+      if (width === 390) assert.match(await timeline.innerText(), /wheez/i);
       console.log(width, 'passed');
       await page.close();
     }

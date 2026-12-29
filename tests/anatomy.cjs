@@ -28,18 +28,18 @@ const assert = require('node:assert/strict');
     await click('Back to room');
     await p.locator('.clinic nav button:enabled').first().waitFor();
     const canvas = p.locator('.clinic-stage canvas');
-    assert.equal(await p.locator('dialog canvas').count(), 0);
+    assert.equal(await p.locator('.room-workspace canvas').count(), 0);
     await click('Tablet');
     await click('Urinary anatomy');
-    await p.locator('dialog canvas').waitFor();
+    await p.locator('.room-workspace canvas').waitFor();
     for (const topic of ['Kidneys', 'Ureters', 'Bladder', 'Urethra', 'Infection spread', 'Discomfort']) {
-      await p.locator('dialog').getByRole('button', { name: topic, exact: true }).click();
-      await p.locator('dialog [aria-pressed=true]').filter({ hasText: topic }).waitFor();
+      await p.locator('.room-workspace').getByRole('button', { name: topic, exact: true }).click();
+      await p.locator('.room-workspace [aria-pressed=true]').filter({ hasText: topic }).waitFor();
     }
     await p.waitForTimeout(900);
-    await p.locator('dialog canvas').waitFor();
+    await p.locator('.room-workspace canvas').waitFor();
     await p.keyboard.press('Escape');
-    await p.locator('dialog canvas').waitFor({ state: 'detached' });
+    await p.locator('.room-workspace canvas').waitFor({ state: 'detached' });
     assert.deepEqual(errors, []);
     console.log('PASS anatomy');
   } finally {

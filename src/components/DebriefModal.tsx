@@ -1,3 +1,4 @@
+import { ConceptCheck } from '../clinic/Journal';
 import { illustrations, ScienceMap } from './ScienceMap';
 import React, { useEffect, useState } from 'react';
 import {
@@ -28,6 +29,8 @@ import { ModalDialog } from './ModalDialog';
 import { SocraticScienceTutor } from './SocraticScienceTutor';
 
 interface DebriefModalProps {
+  onLearn: (concept: string) => void;
+  lessonReview: {skill: string; done: boolean; assisted: boolean}[];
   open: boolean;
   caseFile: CaseFile;
   playerState: PlayerState;
@@ -48,6 +51,8 @@ interface DebriefModalProps {
 
 export const DebriefModal: React.FC<DebriefModalProps> = ({
   open,
+  lessonReview,
+  onLearn,
   caseFile,
   playerState,
   scaffolding,
@@ -221,6 +226,13 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
           ))}
           {!selectedRx.length && caseFile.rx_options.length > 0 && <p>You chose a plan category. Specify what you would do for this patient.</p>}
           {alternative && <p>Compare your evidence with <strong>{alternative.condition}</strong>. {alternative.rule_out_reason}</p>}
+          {lessonReview.length > 0 && <details>
+            <summary>Skills practiced · {lessonReview.filter(l => l.done).length} of {lessonReview.length}</summary>
+            {lessonReview.map(l => <p key={l.skill}><strong>{l.skill}</strong> · {l.done
+              ? (l.assisted ? 'With step-by-step guidance' : 'Without step-by-step guidance')
+              : 'Try next time'}</p>)}
+          </details>}
+          {open && <ConceptCheck key={caseFile.case_id} id={caseFile.case_id} learn={onLearn} />}
           <h3>Reference plan</h3>
           <GlossaryText text={caseFile.soap_ground_truth.plan.details} terms={caseFile.glossary_terms} onSelectTerm={onSelectTerm} />
           <details>

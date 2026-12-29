@@ -296,6 +296,9 @@ export function hydratePlayerState(
       : 'auto';
 
   return {
+    reviewWords: Array.isArray(parsed.reviewWords) ? parsed.reviewWords : [],
+    familiarWords: Array.isArray(parsed.familiarWords) ? parsed.familiarWords : [],
+    learnedConcepts: Array.isArray(parsed.learnedConcepts) ? parsed.learnedConcepts : [],
     skills: mergedSkills,
     concepts: mergedConcepts,
     term_mastery: mergedTermMastery,
@@ -670,4 +673,11 @@ export function resetPlayerState(): PlayerState {
   const fresh = createDefaultPlayerState();
   savePlayerState(fresh);
   return fresh;
+}
+
+
+// A returning player may already have level 2 skills or outstanding refreshers.
+// The introductory visits teach the reasoning before asking for independent recall.
+export function isTeachingVisit(caseId: string) {
+  return caseId === 'pcp_001_otitis' || caseId === 'pcp_002_strep';
 }

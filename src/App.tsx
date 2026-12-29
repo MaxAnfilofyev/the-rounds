@@ -1,3 +1,6 @@
+import { Journal } from './clinic/Journal';
+import { familiarWords, independentSkills } from './lib/learning';
+import { visitLessons, temperatureLesson } from './clinic/visitLessons';
 import { ScienceSession, scienceSession } from './lib/scienceSession';
 import { scienceFor } from './lib/caseScience';
 import { lazy, Suspense } from 'react';
@@ -34,6 +37,7 @@ import {
   flagSkillForRefresher,
   getFadedTermKeys,
   loadPlayerState,
+  isTeachingVisit,
   recordCompletedCase,
   recordConceptsBatch,
   recordInterpretationAssist,
@@ -251,6 +255,7 @@ interface SavedMissionSession {
   };
   threads: Record<string, UnifiedThreadMessage[]>;
   soapDraft: SoapDraft;
+  coachedSteps: string[];
   activeCastId: PortraitId;
   activeLens: ActiveLensId;
   equippedToolId: string;
@@ -290,6 +295,7 @@ function loadSavedSession(): SavedMissionSession | null {
       },
       threads: parsed.threads,
       soapDraft: parsed.soapDraft,
+      coachedSteps: Array.isArray(parsed.coachedSteps) ? parsed.coachedSteps : [],
       activeCastId: (parsed.activeCastId as PortraitId) ?? 'patient_leo',
       activeLens: (parsed.activeLens as ActiveLensId) ?? 'bedside',
       equippedToolId:
@@ -355,7 +361,7 @@ export function App() {
     setExamArea(area);
     setEquippedToolId('inspection_general');
     setActiveLens('focused');
-    setMobilePane('room');
+    showExam();
   };
   const [equippedToolId, setEquippedToolId] = useState<string>(
     () => initialSession?.equippedToolId ?? 'otoscope',
@@ -388,6 +394,12 @@ export function App() {
     () => initialSession?.soapDraft ?? buildInitialSoap(),
   );
 
+  const [coachedSteps, setCoachedSteps] = useState<string[]>(initialSession?.coachedSteps ?? []);
+  const markCoached = useCallback((id: string) => {
+    setCoachedSteps(prev => prev.includes(id) ? prev : [...prev, id]);
+  }, []);
+  const askedPatient = !!threads.patient_leo?.some((message, i, messages) =>
+    message.sender === 'player' && messages[i + 1]?.sender === 'contact');
   // Persist active mission session automatically on every change
   useEffect(() => {
     try {
@@ -403,6 +415,7 @@ export function App() {
         discoveredIdentity,
         threads,
         soapDraft,
+        coachedSteps,
         activeCastId,
         activeLens,
         equippedToolId,
@@ -423,6 +436,7 @@ export function App() {
     discoveredIdentity,
     threads,
     soapDraft,
+    coachedSteps,
     activeCastId,
     activeLens,
     equippedToolId,
@@ -436,7 +450,7 @@ export function App() {
     useState<string[] | null>(null);
 
   // Secondary Overlays (Catalog Chest, Routine Bundles, Skill Tree, Glossary, Final Debrief)
-  const tabletRef = useRef<{ open: () => void }>(null);
+  const [desk, setDesk] = useState<'tablet' | 'journal' | 'timeline' | 'anatomy' | 'catalog' | null>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [bundlesOpen, setBundlesOpen] = useState(false);
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
@@ -467,12 +481,22 @@ export function App() {
   const [immersive, setImmersive] = useState(false);
   const [scienceStart, setScienceStart] = useState(0);
   const [scienceOpen, setScienceOpen] = useState(false);
+  const [earSide, setEarSide] = useState<'right' | 'left'>('right');
+  const [sideExam, setSideExam] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const setMobilePane = useCallback((pane: MobilePaneId) => {
     setScienceOpen(false);
+    setDesk(null);
+    setSideExam(false);
     changePane(pane);
     setDrawer(true);
   }, []);
+  const workspace = immersive ? desk ?? (drawer ? (scienceOpen ? 'science' : mobilePane) : '') : '';
+  const canSplitExam = !!workspace && workspace !== 'room';
+  const showExam = useCallback(() => {
+    if (canSplitExam) setSideExam(true);
+    else setMobilePane('room');
+  }, [canSplitExam, setMobilePane]);
   const adult = import.meta.env.MODE === 'adult';
   const [practice, setPractice] = useState<'intro' | 'room' | 'off'>(() =>
     adult && !initialSession?.minutesUsed && !localStorage.getItem('rounds.firstVisit')
@@ -493,11 +517,15 @@ export function App() {
   useEffect(() => {
     if (!immersive) return;
     const close = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) setDrawer(false);
+      if (event.key === 'Escape' && !document.querySelector('dialog[open]')) {
+        if (sideExam) setSideExam(false);
+        else if (desk) setDesk(null);
+        else setDrawer(false);
+      }
     };
     window.addEventListener('keydown', close);
     return () => window.removeEventListener('keydown', close);
-  }, [immersive]);
+  }, [immersive, sideExam, desk]);
   const [mobileToast, setMobileToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -570,6 +598,7 @@ export function App() {
   const scienceLesson = useMemo(() => scienceFor(CASE_FILE), [CASE_FILE]);
   const masteryContextValue = useMemo(
     () => ({
+      familiar: familiarWords(playerState),
       fadedTerms: getFadedTermKeys(playerState),
       termMastery: playerState.term_mastery ?? {},
     }),
@@ -915,7 +944,7 @@ export function App() {
             passedRationale: options.passedRationale,
             matchedTerms: options.matchedTerms,
             thresholdCases: gate.mastery_threshold_cases,
-            usedInterpretationAssist: usedAssist,
+            usedInterpretationAssist: usedAssist || !options.passedRationale,
           });
           const toolConceptMap: Record<string, string[]> = {
             otoscope: ['tympanic_landmarks', 'eustachian_drainage'],
@@ -953,8 +982,9 @@ export function App() {
   const handlePerformAndRecordTool = (gate: ToolMasteryGate) => {
     const alreadyDone = findings.some((f) => f.toolId === gate.tool_id);
     const skill = playerState.skills[gate.tool_id];
+    const teaching = isTeachingVisit(CASE_FILE.case_id) || immersive;
     const needsRationale =
-      !alreadyDone &&
+      !teaching && !alreadyDone &&
       ((skill?.effective_level ?? 1) === 2 || Boolean(skill?.refresher_reason));
 
     if (needsRationale) {
@@ -965,12 +995,15 @@ export function App() {
       return;
     }
 
+    const explanation = isTeachingVisit(CASE_FILE.case_id) && gate.tool_id === 'vitals_temp'
+      ? temperatureLesson(CASE_FILE)
+      : undefined;
     commitToolFinding(gate, {
-      passedRationale: true,
+      passedRationale: !teaching,
       matchedTerms: [],
-      teachingNote: alreadyDone
+      teachingNote: explanation ?? (alreadyDone
         ? `Re-checked ${gate.label}: ${gate.finding_summary}.`
-        : `Recorded ${gate.label} (${gate.finding_summary}) to Living Case Notes. ${gate.patient_specific_rationale}`,
+        : `Recorded ${gate.label} (${gate.finding_summary}) to Living Case Notes. ${gate.patient_specific_rationale}`),
     });
   };
 
@@ -1004,7 +1037,7 @@ export function App() {
       if (gate) {
         setEquippedToolId(gate.tool_id);
         setActiveLens('focused');
-        setMobilePane('room');
+        showExam();
         return;
       }
 
@@ -1064,7 +1097,7 @@ export function App() {
         );
       }
     },
-    [activeCaseId, appendToThread, findings, minutesUsed, showMobileToast],
+    [activeCaseId, appendToThread, findings, minutesUsed, showMobileToast, showExam, setMobilePane],
   );
 
   const handleRunBundle = (name: string, itemIds: string[], timeCost: number) => {
@@ -1490,6 +1523,19 @@ export function App() {
     );
   };
 
+  const practiceReview = () => visitLessons(CASE_FILE, soapDraft, findings, askedPatient)
+    .filter(l => l.id !== 'finish' && l.id !== 'review')
+    .map(l => ({ id: l.id, skill: l.skill, done: l.done, assisted: coachedSteps.includes(l.id) }));
+  const saveLearning = (change: Partial<typeof playerState>) => {
+    setPlayerState(prev => {
+      const next = { ...prev, ...change };
+      savePlayerState(next);
+      return next;
+    });
+  };
+  const learnConcept = (concept: string) => {
+    saveLearning({ learnedConcepts: [...new Set([...(playerState.learnedConcepts ?? []), concept])] });
+  };
   const finalizeAndOpenDebrief = (pending: string[]) => {
     const skippedTools = pending.filter(id => !findings.some(f => f.toolId === id));
     setMobilePane('notes');
@@ -1533,6 +1579,12 @@ export function App() {
     updated = recordCompletedCase(updated, {
       case_id: CASE_FILE.case_id,
       completed_at: new Date().toISOString(),
+      practice: immersive ? practiceReview() : undefined,
+      decisions: [
+        ...(leading ? [(coachedSteps.some(k => ['possibility','rank'].includes(k)) ? 'Guided choice' : 'Your choice') + ' · ' + leading.condition] : []),
+        ...CASE_FILE.rx_options.filter(r => soapDraft.selectedRxIds.includes(r.id)).map(r =>
+          (coachedSteps.some(k => ['plan','cause','review'].includes(k)) ? 'Guided plan' : 'Your plan') + ' · ' + r.name),
+      ],
       diagnosis_matched: diagnosisMatched,
       missed_checks: skippedTools,
       minutes_used: minutesUsed,
@@ -1616,6 +1668,7 @@ export function App() {
     setBriefing(true);
     setExamArea(targetCase.delivery?.exam.area ?? (targetCase.case_id==='pcp_004_cellulitis'?'legs':targetCase.case_id==='pcp_002_strep'?'throat':''));
     setImmersive(false);
+    setEarSide('right');
     setActiveCaseId(targetCase.case_id);
     setMinutesUsed(0);
     setMeasuredVitals({});
@@ -1632,6 +1685,7 @@ export function App() {
     });
     setThreads(buildInitialThreads(targetCase, clinicianName));
     setSoapDraft(buildInitialSoap());
+    setCoachedSteps([]);
     setActiveCastId('patient_leo');
     setActiveLens('bedside');
     setEquippedToolId(
@@ -1723,9 +1777,15 @@ export function App() {
   return (
     <ScienceSession.Provider value={scienceSession(activeCaseId, user?.uid)}>
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
-    <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
+    <div className="rounds-frame" data-side-exam={canSplitExam && sideExam || undefined} data-clinic={immersive ? workspace || 'scene' : undefined}>
       {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
-        <Clinic tabletRef={tabletRef} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
+        <Clinic coaching={{
+          draft: soapDraft,
+          asked: askedPatient,
+          markCoached, guided: coachedSteps, practiced: independentSkills(playerState), familiar: familiarWords(playerState),
+          learned: learnConcept,
+          paused: !!(pendingRationaleGate || pendingSecondOpinionTools || debriefOpen || catalogOpen || destination !== null || briefing),
+        }} sideExam={canSplitExam && sideExam} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
             if(id.startsWith('palpation:')){
               const site=CASE_FILE.sensory_media.abdominal_exam?.palpation?.[id.slice(10)];
               if(!site || findings.some(f=>f.toolId===id)) return;
@@ -1743,10 +1803,15 @@ export function App() {
             if(gate && !findings.some(f=>f.toolId===id)) {
               handlePerformAndRecordTool(summary ? {...gate, finding_summary:summary, finding_detail:summary, status:'info',patient_specific_rationale:''} : gate);
             }
-          }} reply={threads.patient_leo?.filter(m => m.sender === 'contact').at(-1)} findings={findings} minutes={minutesUsed} panel={drawer ? mobilePane : ''} speaker={activeCastId}
+          }} reply={threads.patient_leo?.filter(m => m.sender === 'contact').at(-1)} findings={findings} minutes={minutesUsed} panel={workspace} speaker={activeCastId}
           leave={reason => { setImmersive(false); if (reason) showMobileToast(reason); }}
-          act={action => {
-            if (action === 'close') { setDrawer(false); return; }
+          act={(action, side) => {
+            if (side) setEarSide(side);
+            if (action === 'close') {
+              if (sideExam) setSideExam(false);
+              else { setDesk(null); setDrawer(false); }
+              return;
+            }
             if (action === 'science' || action === 'lungScience') { handleOpenScienceLab(undefined, action === 'lungScience' ? 2 : 0); return; }
             if (action === 'rooms') { setDestination(''); return; }
             if (action === 'finish') {
@@ -1761,14 +1826,17 @@ export function App() {
               }
               return;
             }
-            if (action === 'catalog') { setCatalogOpen(true); return; }
+            if (action === 'journal' || action === 'catalog' || action === 'tablet' || action === 'timeline' || action === 'anatomy') {
+              setSideExam(false);
+              setDesk(action);
+              return;
+            }
             const cast = { maya: 'patient_leo', raj: 'mom_elena', chen: 'attending_chen', noor: 'science_noor' } as const;
             if (action in cast) {
               handleSelectCast(cast[action as keyof typeof cast]);
               setMobilePane('talk');
               return;
             }
-            if (activeCastId === 'science_noor') setActiveCastId('patient_leo');
             if (action === 'notes' || action === 'checks' || action === 'possibilities' || action === 'plan') {
               setMobilePane('notes');
               requestAnimationFrame(() => {
@@ -1779,7 +1847,12 @@ export function App() {
             }
             if (action === 'room') { setActiveLens('bedside'); setMobilePane('room'); return; }
             const item = UNIFIED_CATALOG.find(i => i.id === action);
-            if (item) handleEquipOrRunItem(item);
+            if (item) {
+              handleEquipOrRunItem(item);
+              if (desk === 'tablet' && (action === 'rapid_strep' || action === 'urine_dipstick')) {
+                setMobilePane('room');
+              }
+            }
             else inspectArea(action);
           }} />
       </Suspense>}
@@ -1908,7 +1981,7 @@ export function App() {
         </div>
 
         {activeCastId === 'science_noor' && (!immersive || (drawer && scienceOpen)) ? (
-          <div className={'pane-slot pane-slot--science-workspace' + (immersive ? ' pane-slot--room' : '')}>
+          <div className="pane-slot pane-slot--science-workspace">
             <section
               className="journal-panel"
               aria-label="Science Deep-Dive — Visual Models and Labs"
@@ -2064,10 +2137,13 @@ export function App() {
               </div>
             </section>
           </div>
-        ) : (
+        ) : null}
+        {(immersive || activeCastId !== 'science_noor') && (
           <>
             <div className="pane-slot pane-slot--room">
-              <ActiveViewPanel
+              <ActiveViewPanel immersive={immersive}
+                earSide={earSide}
+                setEarSide={setEarSide}
                 caseFile={CASE_FILE}
                 uiStage={uiStage}
                 playerState={playerState}
@@ -2098,7 +2174,7 @@ export function App() {
                   handleLogStoryClue(`${f.label}: ${f.summary}`);
                 }}
                 onRunWildGoose={handleRunWildGoose}
-                onOpenCatalog={() => setCatalogOpen(true)}
+                onOpenCatalog={() => { if (immersive) { setSideExam(false); setDesk('catalog'); } else setCatalogOpen(true); }}
                 onOpenLightbox={setLightboxImage}
                 onSelectTerm={handleSelectGlossaryTerm}
               />
@@ -2140,7 +2216,7 @@ export function App() {
           starterTray={CASE_FILE.suggested_starter_tray}
           bundlesOpen={bundlesOpen}
           onEquipOrRunItem={handleEquipOrRunItem}
-          onOpenCatalog={() => setCatalogOpen(true)}
+          onOpenCatalog={() => { if (immersive) { setSideExam(false); setDesk('catalog'); } else setCatalogOpen(true); }}
           onToggleBundles={() => setBundlesOpen((prev) => !prev)}
           onRunBundle={handleRunBundle}
           onCreateCustomBundle={(setDef: OrderSetDefinition) =>
@@ -2160,18 +2236,25 @@ export function App() {
       {/* Full-Screen Click-to-Inspect Image Lightbox */}
       <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
 
+      {workspace === 'journal' && <Journal id={activeCaseId} player={playerState}
+        back={() => { setSideExam(false); setDesk('tablet'); }}
+        toggle={word => {
+          const words = new Set(playerState.familiarWords ?? []);
+          const review = new Set(playerState.reviewWords ?? []);
+          if (familiarWords(playerState).has(word)) { words.delete(word); review.add(word); }
+          else { words.add(word); review.delete(word); }
+          saveLearning({ familiarWords: [...words], reviewWords: [...review] });
+        }} />}
+
       {/* Searchable All Tests & Labs / Hotbar Customization Dialog */}
       <CatalogChestModal available={CASE_FILE.delivery?CASE_FILE.catalog_available:undefined}
-        open={catalogOpen}
-        onTablet={immersive ? () => {
-          setCatalogOpen(false);
-          tabletRef.current?.open();
-        } : undefined}
+        open={immersive ? desk === 'catalog' : catalogOpen}
+        onTablet={immersive ? () => { setSideExam(false); setDesk('tablet'); } : undefined}
         playerState={playerState}
         glossaryTerms={CASE_FILE.glossary_terms}
         completedIds={completedIds}
         selectedRxIds={soapDraft.selectedRxIds}
-        onClose={() => setCatalogOpen(false)}
+        onClose={() => { setSideExam(false); setDesk(null); setCatalogOpen(false); }}
         onTogglePin={(itemId) =>
           setPlayerState((prev) => togglePinnedQuickTool(prev, itemId))
         }
@@ -2180,7 +2263,8 @@ export function App() {
       />
 
       {/* Annotated Anatomical Plate + Optional Science Labs & Socratic Science Tutor Modal */}
-      <DebriefModal
+      <DebriefModal onLearn={learnConcept}
+        lessonReview={debriefOpen && immersive ? practiceReview() : []}
         open={debriefOpen}
         caseFile={CASE_FILE}
         playerState={playerState}

@@ -1,3 +1,4 @@
+import { isTeachingVisit } from '../lib/playerState';
 import { ExamView } from './ExamView';
 import { findArea, examInfo } from '../lib/examViews';
 import { mayaViews } from '../lib/mayaViews';
@@ -35,6 +36,9 @@ import type { UiStageTier } from './TopLedgerStrip';
 export type ActiveLensId = 'bedside' | 'focused' | 'labs';
 
 interface ActiveViewPanelProps {
+  immersive: boolean;
+  earSide: 'left' | 'right';
+  setEarSide: (side: 'left' | 'right') => void;
   caseFile: CaseFile;
   uiStage: UiStageTier;
   playerState: PlayerState;
@@ -80,7 +84,10 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   caseFile,
   uiStage,
   playerState,
+  immersive,
   activeLens,
+  earSide,
+  setEarSide,
   activeCastId,
   onSelectRoomPerson,
   examArea, onOpenInspection,
@@ -103,7 +110,6 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   onOpenLightbox,
   onSelectTerm,
 }) => {
-  const [earSide, setEarSide] = useState<'right' | 'left'>('right');
   const [extraCheckOpen, setExtraCheckOpen] = useState(false);
   const [activeAudio, setActiveAudio] = useState<string | null>(null);
   const [wildGooseInput, setWildGooseInput] = useState('');
@@ -117,7 +123,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   const toolDone = findings.some((f) => f.toolId === equippedGate.tool_id);
   const toolSkill = playerState.skills[equippedGate.tool_id];
   const needsRationale =
-    !toolDone &&
+    !immersive && !isTeachingVisit(caseFile.case_id) && !toolDone &&
     ((toolSkill?.effective_level ?? 1) === 2 || Boolean(toolSkill?.refresher_reason));
 
   const labImagingIds = new Set(
@@ -139,7 +145,7 @@ export const ActiveViewPanel: React.FC<ActiveViewPanelProps> = ({
   const [seen, setSeen] = useState(false);
   const inspecting = equippedGate.tool_id === 'inspection_general' && (caseFile.case_id !== 'pcp_005_uti' || !!examArea);
   const rosa = caseFile.case_id === 'pcp_004_cellulitis';
-  const extra = inspecting && (caseFile.case_id === 'pcp_005_uti' || (caseFile.delivery ? examArea!==caseFile.delivery.exam.area : rosa ? examArea !== 'legs' : !['throat', 'neck'].includes(examArea)));
+  const extra = inspecting && (caseFile.case_id === 'pcp_005_uti' || (caseFile.delivery ? examArea!==caseFile.delivery.exam.area : rosa ? examArea !== 'legs' : caseFile.case_id === 'pcp_006_conjunctivitis' ? examArea !== 'eyes' : !['throat', 'neck'].includes(examArea)));
   React.useEffect(() => {
     if (inspectingMaya && activeLens === 'focused' && examArea === 'throat') setSeen(true);
   }, [activeLens, inspectingMaya, examArea]);
