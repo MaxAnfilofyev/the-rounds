@@ -452,34 +452,38 @@
     {
       "id": "rx_nitrofurantoin",
       "name": "Nitrofurantoin 100 mg BID × 5 days",
-      "category": "First-Line Antibiotic",
+      "category": "medication",
       "rationale": "First-line targeted therapy for uncomplicated cystitis with high urinary concentration and low resistance.",
       "is_recommended": true,
-      "appropriate": true
+      "appropriate": true,
+      "detail": "First-line targeted therapy for uncomplicated cystitis with high urinary concentration and low resistance."
     },
     {
       "id": "rx_hydration",
       "name": "Oral Hydration + Optional Phenazopyridine",
-      "category": "Symptom Relief",
+      "category": "follow_up",
       "rationale": "Helps flush bacteria and eases burning during the first 24–48 hours.",
       "is_recommended": true,
-      "appropriate": true
+      "appropriate": true,
+      "detail": "Helps flush bacteria and eases burning during the first 24–48 hours."
     },
     {
       "id": "rx_cipro",
       "name": "Ciprofloxacin (Fluoroquinolone)",
-      "category": "Broad-Spectrum Antibiotic",
+      "category": "medication",
       "rationale": "Avoid as first-line for simple cystitis due to collateral resistance and side effects.",
       "is_recommended": false,
-      "appropriate": false
+      "appropriate": false,
+      "detail": "Avoid as first-line for simple cystitis due to collateral resistance and side effects."
     },
     {
       "id": "rx_watchful",
       "name": "No Antibiotics — Cranberry Juice Only",
-      "category": "Non-Pharmacologic",
+      "category": "medication",
       "rationale": "Insufficient for symptomatic, dipstick-positive bacterial cystitis.",
       "is_recommended": false,
-      "appropriate": false
+      "appropriate": false,
+      "detail": "Insufficient for symptomatic, dipstick-positive bacterial cystitis."
     }
   ],
   "order_sets": [
@@ -670,19 +674,28 @@
         "id": "dx_cystitis",
         "label": "Acute Uncomplicated Cystitis",
         "is_correct": true,
-        "explanation": "Classic dysuria/frequency, suprapubic tenderness, afebrile, and positive leukocyte esterase + nitrites."
+        "explanation": "Classic dysuria/frequency, suprapubic tenderness, afebrile, and positive leukocyte esterase + nitrites.",
+        "condition": "Acute Uncomplicated Cystitis",
+        "rule_out_reason": "Classic dysuria/frequency, suprapubic tenderness, afebrile, and positive leukocyte esterase + nitrites.",
+        "is_primary": true
       },
       {
         "id": "dx_pyelo",
         "label": "Acute Pyelonephritis",
         "is_correct": false,
-        "explanation": "Ruled out: afebrile, no chills, no flank pain, and no CVA tenderness."
+        "explanation": "Ruled out: afebrile, no chills, no flank pain, and no CVA tenderness.",
+        "condition": "Acute Pyelonephritis",
+        "rule_out_reason": "Ruled out: afebrile, no chills, no flank pain, and no CVA tenderness.",
+        "is_primary": false
       },
       {
         "id": "dx_vaginitis",
         "label": "Acute Vaginitis",
         "is_correct": false,
-        "explanation": "Less likely: no vaginal discharge or irritation, and nitrites are strongly positive."
+        "explanation": "Less likely: no vaginal discharge or irritation, and nitrites are strongly positive.",
+        "condition": "Acute Vaginitis",
+        "rule_out_reason": "Less likely: no vaginal discharge or irritation, and nitrites are strongly positive.",
+        "is_primary": false
       }
     ],
     "optimal_next_test": "Point-of-care Urinalysis (already positive — no culture needed for first uncomplicated episode)",
@@ -692,7 +705,8 @@
       "CT Abdomen/Pelvis"
     ],
     "plan": {
-      "details": "Prescribe nitrofurantoin 100 mg twice daily for 5 days. Encourage hydration and discuss return precautions (fever, flank pain, vomiting)."
+      "details": "Prescribe nitrofurantoin 100 mg twice daily for 5 days. Encourage hydration and discuss return precautions (fever, flank pain, vomiting).",
+      "category": "medication"
     }
   },
   "second_opinion_nudge": {

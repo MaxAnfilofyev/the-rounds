@@ -1489,7 +1489,9 @@ export function App() {
     );
   };
 
-  const finalizeAndOpenDebrief = (skippedTools: string[]) => {
+  const finalizeAndOpenDebrief = (pending: string[]) => {
+    const skippedTools = pending.filter(id => !findings.some(f => f.toolId === id));
+    setMobilePane('notes');
     setPendingSecondOpinionTools(null);
     setMissedCriticalTools(skippedTools);
 
@@ -1514,14 +1516,6 @@ export function App() {
       updated = recordSkillPractice(updated, 'soap_plan_safety', {
         passedRationale: true,
       });
-    }
-
-    if (CASE_FILE.optional_deep_dive?.concept_ids?.length) {
-      updated = recordConceptsBatch(
-        updated,
-        CASE_FILE.optional_deep_dive.concept_ids,
-        'intuition',
-      );
     }
 
     const choseTargetedPlan =
@@ -1597,9 +1591,7 @@ export function App() {
     const doneIds = new Set(findings.map((f) => f.toolId));
     const missing: string[] = [];
     const nudge = CASE_FILE.second_opinion_nudge;
-    const checks = CASE_FILE.delivery || ['pcp_002_strep','pcp_004_cellulitis','pcp_005_uti'].includes(activeCaseId)
-      ? [nudge.trigger_if_missed_tool, nudge.secondary_missed_tool]
-      : ['otoscope', 'vitals_temp'];
+    const checks = [nudge.trigger_if_missed_tool, nudge.secondary_missed_tool];
     for (const id of checks) if (id && !doneIds.has(id)) missing.push(id);
 
     if (missing.length > 0) {
@@ -1758,6 +1750,18 @@ export function App() {
           act={action => {
             if (action === 'close') { setDrawer(false); return; }
             if (action === 'science' || action === 'lungScience') { handleOpenScienceLab(undefined, action === 'lungScience' ? 2 : 0); return; }
+            if (action === 'finish') {
+              if (soapDraft.differentials.some(d => d.status === 'active') && soapDraft.planCategory) {
+                handleAttemptFinalize();
+              } else {
+                setMobilePane('notes');
+                requestAnimationFrame(() => {
+                  const target = soapDraft.differentials.some(d => d.status === 'active') ? 'plan' : 'possibilities';
+                  document.getElementById('notes-' + target + '-title')?.scrollIntoView({block:'start'});
+                });
+              }
+              return;
+            }
             if (action === 'catalog') { setCatalogOpen(true); return; }
             const cast = { maya: 'patient_leo', raj: 'mom_elena', chen: 'attending_chen', noor: 'science_noor' } as const;
             if (action in cast) {
@@ -1837,7 +1841,10 @@ export function App() {
               if (action === 'back') {
                 setPendingSecondOpinionTools(null);
                 const firstMissing = pendingSecondOpinionTools?.[0] ?? 'otoscope';
-                if (firstMissing === 'inspection_general' && activeCaseId === 'pcp_002_strep') setExamArea('throat');
+                if (firstMissing === 'inspection_general') {
+                  const areas: Record<string,string> = {pcp_002_strep:'throat',pcp_004_cellulitis:'legs',pcp_006_conjunctivitis:'eyes'};
+                  setExamArea(CASE_FILE.delivery?.exam.area ?? areas[activeCaseId] ?? '');
+                }
                 setEquippedToolId(firstMissing);
                 setActiveLens('focused');
                 setMobilePane('room');

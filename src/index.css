@@ -4049,3 +4049,9 @@ textarea.chat-input {
   cursor: pointer;
 }
 .airway-lenses button[aria-pressed=true] { background: var(--jade); color: white; }
+
+.visit-review { font-size: .93rem; line-height: 1.5; overflow-wrap: anywhere; }
+.visit-review h3 { margin: 1rem 0 .3rem; font-size: 1rem; }
+.visit-review p { margin: .4rem 0; }
+.debrief-content-pane summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.visit-review details { margin-top: .8rem; border-top: 1px solid var(--border); }

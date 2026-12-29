@@ -745,15 +745,15 @@ export const LivingCaseNotesPanel: React.FC<LivingCaseNotesPanelProps> = ({
             }
           >
             <option value="">Choose primary next step…</option>
-            <option value="medication">{caseFile.delivery?'Medication':'Medications (Pain Relief + Antibiotic)'}</option>
-            {caseFile.delivery && <option value="follow_up">Conservative care and follow-up</option>}
+            <option value="medication">Medication</option>
+            <option value="follow_up">Conservative care and follow-up</option>
             <option value="watchful_waiting">Watch &amp; Wait (48h Safety-Net Plan)</option>
             <option value="reassurance">Home Comfort &amp; Reassurance</option>
             <option value="referral">Specialist / Urgent Referral</option>
           </select>
 
           <ul className="ruled-list">
-            {caseFile.rx_options.slice(0, 4).map((rx) => {
+            {caseFile.rx_options.map((rx) => {
               const checked = soapDraft.selectedRxIds.includes(rx.id);
               const tag = rx.category==='follow_up'?'[ Care ]':
                 rx.id === 'rx_watchful_safety'

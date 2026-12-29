@@ -321,30 +321,38 @@
     {
       "id": "rx_erythromycin_eye",
       "name": "Erythromycin Ophthalmic Ointment (or Polymyxin B/TMP drops)",
-      "category": "Topical Antibiotic",
+      "category": "medication",
       "rationale": "Shortens duration of purulent bacterial conjunctivitis and speeds safe return to college.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Shortens duration of purulent bacterial conjunctivitis and speeds safe return to college.",
+      "appropriate": true
     },
     {
       "id": "rx_hygiene",
       "name": "Warm Compress + Strict Hand & Towel Hygiene",
-      "category": "Infection Control",
+      "category": "follow_up",
       "rationale": "Removes crusting gently and prevents household spread.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Removes crusting gently and prevents household spread.",
+      "appropriate": true
     },
     {
       "id": "rx_steroid_drops",
       "name": "Ophthalmic Steroid Drops",
-      "category": "Contraindicated",
+      "category": "medication",
       "rationale": "Avoid in primary care red eye — can worsen unrecognized corneal infection.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Avoid in primary care red eye — can worsen unrecognized corneal infection.",
+      "appropriate": false
     },
     {
       "id": "rx_oral_abx",
       "name": "Oral Amoxicillin",
-      "category": "Systemic Antibiotic",
+      "category": "medication",
       "rationale": "Unnecessary for uncomplicated conjunctivitis without otitis media.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Unnecessary for uncomplicated conjunctivitis without otitis media.",
+      "appropriate": false
     }
   ],
   "order_sets": [
@@ -510,29 +518,34 @@
       "Clear corneas, normal pupils, painless full extraocular movements",
       "Afebrile, no eyelid swelling"
     ],
-    "diagnosis": {
-      "primary_id": "dx_conjunctivitis",
-      "primary_label": "Acute Bacterial Conjunctivitis",
-      "icd_hint": "H10.023"
-    },
+    "diagnosis": "Acute Bacterial Conjunctivitis",
     "differentials": [
       {
         "id": "dx_conjunctivitis",
         "label": "Acute Bacterial Conjunctivitis",
         "is_correct": true,
-        "explanation": "Mucopurulent morning crusting, diffuse conjunctival injection, clear cornea, and classroom exposure."
+        "explanation": "Mucopurulent morning crusting, diffuse conjunctival injection, clear cornea, and classroom exposure.",
+        "condition": "Acute Bacterial Conjunctivitis",
+        "rule_out_reason": "Mucopurulent morning crusting, diffuse conjunctival injection, clear cornea, and classroom exposure.",
+        "is_primary": true
       },
       {
         "id": "dx_corneal_abrasion",
         "label": "Corneal Abrasion / Keratitis",
         "is_correct": false,
-        "explanation": "Ruled out: no trauma, no severe pain, no photophobia, and clear cornea."
+        "explanation": "Ruled out: no trauma, no severe pain, no photophobia, and clear cornea.",
+        "condition": "Corneal Abrasion / Keratitis",
+        "rule_out_reason": "Ruled out: no trauma, no severe pain, no photophobia, and clear cornea.",
+        "is_primary": false
       },
       {
         "id": "dx_orbital",
         "label": "Orbital Cellulitis",
         "is_correct": false,
-        "explanation": "Ruled out: afebrile, no eyelid edema/erythema, and painless full eye movements."
+        "explanation": "Ruled out: afebrile, no eyelid edema/erythema, and painless full eye movements.",
+        "condition": "Orbital Cellulitis",
+        "rule_out_reason": "Ruled out: afebrile, no eyelid edema/erythema, and painless full eye movements.",
+        "is_primary": false
       }
     ],
     "optimal_next_test": "Visual acuity & red-flag screen (photophobia, corneal clarity, eye movement)",
@@ -541,16 +554,15 @@
       "CT Orbit",
       "Routine conjunctival bacterial culture"
     ],
-    "plan": [
-      "Prescribe topical ophthalmic antibiotic (erythromycin ointment or polymyxin B/TMP drops)",
-      "Advise warm compresses, handwashing, and avoiding shared towels",
-      "Return immediately for vision changes, eye pain, or eyelid swelling"
-    ]
+    "plan": {
+      "category": "medication",
+      "details": "Prescribe topical ophthalmic antibiotic (erythromycin ointment or polymyxin B/TMP drops). Advise warm compresses, handwashing, and avoiding shared towels. Return immediately for vision changes, eye pain, or eyelid swelling."
+    }
   },
   "second_opinion_nudge": {
     "trigger_if_missed_tool": "vitals_temp",
     "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Olivia Gallagher’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Bacterial Conjunctivitis."
+    "nudge_message": "Before finishing, review the missing checks and decide whether they could change your plan."
   },
   "svg_debrief": {
     "title": "Conjunctival Injection vs. Corneal Red Flags",
@@ -608,7 +620,8 @@
     ],
     "not_tested": [
       "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
-    ]
+    ],
+    "untested_missing_check": "Review the missing checks before assuming the findings below were present."
   },
   "socratic_hints": [
     "Review Olivia Gallagher's chief complaint and vital signs first.",

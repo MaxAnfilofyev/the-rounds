@@ -334,30 +334,38 @@
     {
       "id": "rx_cephalexin",
       "name": "Oral Cephalexin 500 mg QID × 5–7 days",
-      "category": "First-Line Antibiotic",
+      "category": "medication",
       "rationale": "Targets beta-hemolytic Streptococci and MSSA in non-purulent cellulitis.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Targets beta-hemolytic Streptococci and MSSA in non-purulent cellulitis.",
+      "appropriate": true
     },
     {
       "id": "rx_elevation",
       "name": "Leg Elevation + Pen-Mark Erythema Border",
-      "category": "Supportive Care",
+      "category": "follow_up",
       "rationale": "Reduces edema and lets the patient track whether redness recedes or expands.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Reduces edema and lets the patient track whether redness recedes or expands.",
+      "appropriate": true
     },
     {
       "id": "rx_hydrocortisone",
       "name": "Topical Hydrocortisone Cream Only",
-      "category": "Topical Steroid",
+      "category": "medication",
       "rationale": "Inappropriate — treats allergic dermatitis, not bacterial cellulitis.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Inappropriate — treats allergic dermatitis, not bacterial cellulitis.",
+      "appropriate": false
     },
     {
       "id": "rx_anticoag",
       "name": "Empiric Anticoagulation (Apixaban)",
-      "category": "Anticoagulant",
+      "category": "medication",
       "rationale": "Not indicated without DVT confirmation.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Not indicated without DVT confirmation.",
+      "appropriate": false
     }
   ],
   "order_sets": [
@@ -523,29 +531,34 @@
       "10 × 7 cm warm, tender, erythematous plaque on right anterior shin",
       "No fluctuance, purulence, or calf cord"
     ],
-    "diagnosis": {
-      "primary_id": "dx_cellulitis",
-      "primary_label": "Non-Purulent Lower-Extremity Cellulitis",
-      "icd_hint": "L03.115"
-    },
+    "diagnosis": "Non-Purulent Lower-Extremity Cellulitis",
     "differentials": [
       {
         "id": "dx_cellulitis",
         "label": "Non-Purulent Cellulitis",
         "is_correct": true,
-        "explanation": "Classic expanding erythema, warmth, tenderness, and low-grade fever after skin barrier breach."
+        "explanation": "Classic expanding erythema, warmth, tenderness, and low-grade fever after skin barrier breach.",
+        "condition": "Non-Purulent Cellulitis",
+        "rule_out_reason": "Classic expanding erythema, warmth, tenderness, and low-grade fever after skin barrier breach.",
+        "is_primary": true
       },
       {
         "id": "dx_dvt",
         "label": "Deep Vein Thrombosis (DVT)",
         "is_correct": false,
-        "explanation": "Less likely: clear portal of entry, superficial warmth/erythema, no unilateral calf swelling or immobilization."
+        "explanation": "Less likely: clear portal of entry, superficial warmth/erythema, no unilateral calf swelling or immobilization.",
+        "condition": "Deep Vein Thrombosis (DVT)",
+        "rule_out_reason": "Less likely: clear portal of entry, superficial warmth/erythema, no unilateral calf swelling or immobilization.",
+        "is_primary": false
       },
       {
         "id": "dx_contact_derm",
         "label": "Allergic Contact Dermatitis",
         "is_correct": false,
-        "explanation": "Ruled out: painful and febrile rather than intensely pruritic with vesicles."
+        "explanation": "Ruled out: painful and febrile rather than intensely pruritic with vesicles.",
+        "condition": "Allergic Contact Dermatitis",
+        "rule_out_reason": "Ruled out: painful and febrile rather than intensely pruritic with vesicles.",
+        "is_primary": false
       }
     ],
     "optimal_next_test": "Mark erythema borders with skin pen & 48-hour clinical recheck",
@@ -554,16 +567,15 @@
       "Routine blood cultures in stable outpatient",
       "Topical fungal scraping"
     ],
-    "plan": [
-      "Start oral cephalexin targeting Streptococci",
-      "Outline border with a pen and elevate the right leg",
-      "Return immediately for spreading redness, high fever, or worsening pain"
-    ]
+    "plan": {
+      "category": "medication",
+      "details": "Start oral cephalexin targeting Streptococci. Outline border with a pen and elevate the right leg. Return immediately for spreading redness, high fever, or worsening pain."
+    }
   },
   "second_opinion_nudge": {
     "trigger_if_missed_tool": "vitals_temp",
     "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Rosa Delgado’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Non-Purulent Lower-Extremity Cellulitis."
+    "nudge_message": "Before finishing, review the missing checks and decide whether they could change your plan."
   },
   "svg_debrief": {
     "title": "Dermal & Subcutaneous Bacterial Spread",
@@ -621,7 +633,8 @@
     ],
     "not_tested": [
       "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
-    ]
+    ],
+    "untested_missing_check": "Review the missing checks before assuming the findings below were present."
   },
   "socratic_hints": [
     "Review Rosa Delgado's chief complaint and vital signs first.",

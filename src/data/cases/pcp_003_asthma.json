@@ -347,30 +347,38 @@
     {
       "id": "rx_albuterol",
       "name": "Albuterol Nebulizer / HFA with Spacer",
-      "category": "Bronchodilator",
+      "category": "medication",
       "rationale": "Rapidly relaxes bronchial smooth muscle (beta-2 agonist) to reverse bronchospasm.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Rapidly relaxes bronchial smooth muscle (beta-2 agonist) to reverse bronchospasm.",
+      "appropriate": true
     },
     {
       "id": "rx_prednisolone",
       "name": "Oral Prednisolone (short 3–5 day course)",
-      "category": "Systemic Corticosteroid",
+      "category": "medication",
       "rationale": "Reduces airway inflammation and prevents relapse after moderate asthma exacerbation.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Reduces airway inflammation and prevents relapse after moderate asthma exacerbation.",
+      "appropriate": true
     },
     {
       "id": "rx_amoxicillin",
       "name": "Oral Amoxicillin",
-      "category": "Antibiotic",
+      "category": "medication",
       "rationale": "Not indicated — afebrile with diffuse wheezing and no focal consolidation.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Not indicated — afebrile with diffuse wheezing and no focal consolidation.",
+      "appropriate": false
     },
     {
       "id": "rx_cough_syrup",
       "name": "Over-the-Counter Cough Suppressant",
-      "category": "Antitussive",
+      "category": "medication",
       "rationale": "Does not treat bronchospasm and is not recommended in adult asthma.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Does not treat bronchospasm and is not recommended in adult asthma.",
+      "appropriate": false
     }
   ],
   "order_sets": [
@@ -536,29 +544,34 @@
       "Diffuse bilateral expiratory wheezes with prolonged expiration on stethoscope",
       "Mild subcostal retractions"
     ],
-    "diagnosis": {
-      "primary_id": "dx_asthma",
-      "primary_label": "Acute Asthma Exacerbation (Mild–Moderate)",
-      "icd_hint": "J45.901"
-    },
+    "diagnosis": "Acute Asthma Exacerbation (Mild–Moderate)",
     "differentials": [
       {
         "id": "dx_asthma",
         "label": "Acute Asthma Exacerbation",
         "is_correct": true,
-        "explanation": "Diffuse bilateral expiratory wheezing, prolonged expiration, exercise/URI trigger, and asthma history."
+        "explanation": "Diffuse bilateral expiratory wheezing, prolonged expiration, exercise/URI trigger, and asthma history.",
+        "condition": "Acute Asthma Exacerbation",
+        "rule_out_reason": "Diffuse bilateral expiratory wheezing, prolonged expiration, exercise/URI trigger, and asthma history.",
+        "is_primary": true
       },
       {
         "id": "dx_pneumonia",
         "label": "Community-Acquired Pneumonia",
         "is_correct": false,
-        "explanation": "Ruled out: afebrile with diffuse bilateral wheezes rather than focal crackles."
+        "explanation": "Ruled out: afebrile with diffuse bilateral wheezes rather than focal crackles.",
+        "condition": "Community-Acquired Pneumonia",
+        "rule_out_reason": "Ruled out: afebrile with diffuse bilateral wheezes rather than focal crackles.",
+        "is_primary": false
       },
       {
         "id": "dx_foreign_body",
         "label": "Aspirated Foreign Body",
         "is_correct": false,
-        "explanation": "Ruled out: bilateral symmetric wheezes rather than unilateral localized wheeze or sudden choking episode."
+        "explanation": "Ruled out: bilateral symmetric wheezes rather than unilateral localized wheeze or sudden choking episode.",
+        "condition": "Aspirated Foreign Body",
+        "rule_out_reason": "Ruled out: bilateral symmetric wheezes rather than unilateral localized wheeze or sudden choking episode.",
+        "is_primary": false
       }
     ],
     "optimal_next_test": "Pulse oximetry & peak expiratory flow reassessment after albuterol",
@@ -567,16 +580,15 @@
       "Routine chest X-ray before bronchodilator",
       "Rapid Strep test"
     ],
-    "plan": [
-      "Administer inhaled albuterol (HFA with spacer or nebulizer) immediately",
-      "Start short course of oral prednisolone for airway inflammation",
-      "Reassess SpO2 and breath sounds; update Asthma Action Plan"
-    ]
+    "plan": {
+      "category": "medication",
+      "details": "Administer inhaled albuterol (HFA with spacer or nebulizer) immediately. Start short course of oral prednisolone for airway inflammation. Reassess SpO2 and breath sounds; update Asthma Action Plan."
+    }
   },
   "second_opinion_nudge": {
     "trigger_if_missed_tool": "vitals_temp",
-    "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Dana Brooks’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Acute Asthma Exacerbation (Mild–Moderate)."
+    "secondary_missed_tool": "stethoscope",
+    "nudge_message": "Before finishing, review the missing checks and decide whether they could change your plan."
   },
   "svg_debrief": {
     "title": "Airway Bronchospasm & Expiratory Flow",
@@ -634,7 +646,8 @@
     ],
     "not_tested": [
       "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
-    ]
+    ],
+    "untested_missing_check": "Review the missing checks before assuming the findings below were present."
   },
   "socratic_hints": [
     "Review Dana Brooks's chief complaint and vital signs first.",

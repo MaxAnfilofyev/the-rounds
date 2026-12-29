@@ -35,6 +35,7 @@ type Props = {
       | 'plan'
       | 'catalog'
       | 'lungScience'
+      | 'finish'
       | 'science'
       | 'noor'
       | 'room',
@@ -529,6 +530,7 @@ export default function Clinic({
           </button>
           <button onClick={() => openSection('possibilities')}>Differential diagnosis</button>
           <button onClick={() => openSection('plan')}>Treatment plan</button>
+          <button onClick={() => openSection('finish')}>Finish case &amp; review</button>
           <button onClick={() => openSection('chen')}>Consult Dr. Chen</button>
           {uti && (
             <button

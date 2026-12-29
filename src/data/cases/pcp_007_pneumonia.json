@@ -322,30 +322,38 @@
     {
       "id": "rx_amox_clav_azithro",
       "name": "Amoxicillin-Clavulanate + Azithromycin (or Doxycycline)",
-      "category": "First-Line CAP Regimen",
+      "category": "medication",
       "rationale": "Covers both typical (S. pneumoniae, H. influenzae) and atypical pathogens in adults with comorbidities.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Covers both typical (S. pneumoniae, H. influenzae) and atypical pathogens in adults with comorbidities.",
+      "appropriate": true
     },
     {
       "id": "rx_cxr_followup",
       "name": "Chest X-Ray Confirmation + 48-Hour Pulse-Ox Check",
-      "category": "Diagnostic & Safety Net",
+      "category": "follow_up",
       "rationale": "Confirms focal lobar infiltrate and ensures clinical improvement.",
-      "is_recommended": true
+      "is_recommended": true,
+      "detail": "Confirms focal lobar infiltrate and ensures clinical improvement.",
+      "appropriate": true
     },
     {
       "id": "rx_inhaler_only",
       "name": "Albuterol Inhaler Only (No Antibiotics)",
-      "category": "Insufficient",
+      "category": "medication",
       "rationale": "Does not treat bacterial lobar pneumonia.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Does not treat bacterial lobar pneumonia.",
+      "appropriate": false
     },
     {
       "id": "rx_diuretic",
       "name": "Oral Furosemide (Loop Diuretic)",
-      "category": "Heart Failure Therapy",
+      "category": "medication",
       "rationale": "Not indicated — focal unilateral crackles with high fever and no leg edema.",
-      "is_recommended": false
+      "is_recommended": false,
+      "detail": "Not indicated — focal unilateral crackles with high fever and no leg edema.",
+      "appropriate": false
     }
   ],
   "order_sets": [
@@ -511,29 +519,34 @@
       "Focal right lower lobe inspiratory crackles on stethoscope",
       "Alert and oriented (CURB-65 = 0)"
     ],
-    "diagnosis": {
-      "primary_id": "dx_cap",
-      "primary_label": "Community-Acquired Pneumonia (Right Lower Lobe)",
-      "icd_hint": "J18.9"
-    },
+    "diagnosis": "Community-Acquired Pneumonia (Right Lower Lobe)",
     "differentials": [
       {
         "id": "dx_cap",
         "label": "Community-Acquired Pneumonia (CAP)",
         "is_correct": true,
-        "explanation": "Fever, productive cough, focal right lower lobe crackles, and mild tachypnea."
+        "explanation": "Fever, productive cough, focal right lower lobe crackles, and mild tachypnea.",
+        "condition": "Community-Acquired Pneumonia (CAP)",
+        "rule_out_reason": "Fever, productive cough, focal right lower lobe crackles, and mild tachypnea.",
+        "is_primary": true
       },
       {
         "id": "dx_bronchitis",
         "label": "Acute Viral Bronchitis",
         "is_correct": false,
-        "explanation": "Ruled out: high fever (38.7 °C), tachycardia, tachypnea, and focal lobar crackles."
+        "explanation": "Ruled out: high fever (38.7 °C), tachycardia, tachypnea, and focal lobar crackles.",
+        "condition": "Acute Viral Bronchitis",
+        "rule_out_reason": "Ruled out: high fever (38.7 °C), tachycardia, tachypnea, and focal lobar crackles.",
+        "is_primary": false
       },
       {
         "id": "dx_chf",
         "label": "Decompensated Heart Failure",
         "is_correct": false,
-        "explanation": "Ruled out: high fever, unilateral crackles, no S3 gallop, and no peripheral edema."
+        "explanation": "Ruled out: high fever, unilateral crackles, no S3 gallop, and no peripheral edema.",
+        "condition": "Decompensated Heart Failure",
+        "rule_out_reason": "Ruled out: high fever, unilateral crackles, no S3 gallop, and no peripheral edema.",
+        "is_primary": false
       }
     ],
     "optimal_next_test": "PA & Lateral Chest X-Ray",
@@ -542,16 +555,15 @@
       "Focused exam",
       "Knee X-Ray"
     ],
-    "plan": [
-      "Order PA/Lateral Chest X-ray to confirm RLL consolidation",
-      "Start outpatient CAP antibiotic therapy (amoxicillin-clavulanate + azithromycin)",
-      "48-hour follow-up and strict ER return precautions for SpO2 < 92%, confusion, or worsening dyspnea"
-    ]
+    "plan": {
+      "category": "medication",
+      "details": "Order PA/Lateral Chest X-ray to confirm RLL consolidation. Start outpatient CAP antibiotic therapy (amoxicillin-clavulanate + azithromycin). 48-hour follow-up and strict ER return precautions for SpO2 < 92%, confusion, or worsening dyspnea."
+    }
   },
   "second_opinion_nudge": {
     "trigger_if_missed_tool": "vitals_temp",
-    "secondary_missed_tool": "inspection_general",
-    "nudge_message": "Hold on—before finalizing Amara Okafor’s plan, make sure you have reviewed vitals, focused exam findings, and red-flag differentials for Community-Acquired Pneumonia (Right Lower Lobe)."
+    "secondary_missed_tool": "stethoscope",
+    "nudge_message": "Before finishing, review the missing checks and decide whether they could change your plan."
   },
   "svg_debrief": {
     "title": "Alveolar Consolidation in Pneumonia",
@@ -609,7 +621,8 @@
     ],
     "not_tested": [
       "Further specialist imaging or invasive testing is not needed unless red-flag symptoms develop."
-    ]
+    ],
+    "untested_missing_check": "Review the missing checks before assuming the findings below were present."
   },
   "socratic_hints": [
     "Review Amara Okafor's chief complaint and vital signs first.",

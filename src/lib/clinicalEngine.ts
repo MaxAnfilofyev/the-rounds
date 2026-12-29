@@ -294,6 +294,17 @@ export function matchesCaseDiagnosis(
     return matchesOtitisMediaFreeform(text);
   }
   const low = text.toLowerCase();
+  const aliases: Record<string, string[]> = {
+    pcp_003_asthma: ['asthma', 'asthma exacerbation', 'acute asthma', 'asthma attack', 'asthma flare'],
+    pcp_004_cellulitis: ['cellulitis', 'nonpurulent cellulitis', 'leg cellulitis', 'right leg cellulitis'],
+    pcp_006_conjunctivitis: ['bacterial conjunctivitis', 'bacterial pink eye'],
+    pcp_007_pneumonia: ['pneumonia', 'cap', 'community acquired pneumonia', 'right lower lobe pneumonia', 'rll pneumonia'],
+  };
+  if (aliases[caseId]) {
+    const primary = file.soap_ground_truth.differentials.find(d => d.is_primary);
+    return [...aliases[caseId], file.soap_ground_truth.diagnosis, primary?.condition ?? '']
+      .some(label => label && normalize(label) === normalize(text));
+  }
   if (caseId === 'pcp_005_uti') {
     return /\b(cystitis|uti|urinary tract infection|bladder infection)\b/.test(low)
       && !/\b(pyelo\w*|complicated|upper|kidney|not)\b/.test(low);

@@ -890,7 +890,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
               terms={caseFile.glossary_terms}
               onSelectTerm={onSelectTerm}
             />{' '}
-            (Unchecked: <code>{pendingSecondOpinionTools.join(', ')}</code>)
+            (Unchecked: {pendingSecondOpinionTools.map(id => caseFile.tool_mastery_gates.find(g => g.tool_id === id)?.label ?? id).join(', ')})
           </p>
           <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
             <button

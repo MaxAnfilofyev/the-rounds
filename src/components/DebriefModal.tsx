@@ -1,3 +1,4 @@
+import { illustrations, ScienceMap } from './ScienceMap';
 import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -71,8 +72,8 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
   const nextCaseId = getNextPlayableCaseId(caseFile.case_id);
 
   useEffect(() => {
-    if (open && focusScienceConceptId) {
-      setMobileTab('tutor');
+    if (open) {
+      setMobileTab(focusScienceConceptId ? 'tutor' : 'debrief');
     }
   }, [open, focusScienceConceptId]);
 
@@ -84,6 +85,12 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
   const selectedRx = caseFile.rx_options.filter((r) =>
     soapDraft.selectedRxIds.includes(r.id),
   );
+  const nudge = caseFile.second_opinion_nudge;
+  const priority = [nudge.trigger_if_missed_tool, nudge.secondary_missed_tool].filter(Boolean);
+  const label = (id: string) => caseFile.tool_mastery_gates.find(g => g.tool_id === id)?.label ?? id;
+  const completed = priority.filter(id => findings.some(f => f.toolId === id));
+  const timeline = [...findings].reverse().sort((a, b) => a.measuredAtMin - b.measuredAtMin);
+  const alternative = caseFile.soap_ground_truth.differentials.find(d => !d.is_primary);
   const choseInappropriateRx = selectedRx.some((r) => !r.appropriate);
   return (
     <ModalDialog
@@ -196,30 +203,37 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
             </strong>
           </div>
           <span className="meta-chip meta-chip--mono">
-            {findings.filter((f) => !f.isWildGoose).length}/
-            {caseFile.tool_mastery_gates.length} Core Checks · {minutesUsed}m
+            {completed.length}/{priority.length} priority checks
           </span>
         </div>
-
-        <p style={{ margin: '0.5rem 0 0', fontSize: '0.9rem' }}>
-          <GlossaryText
-            text={caseFile.soap_ground_truth.plan.details}
-            terms={caseFile.glossary_terms}
-            onSelectTerm={onSelectTerm}
-          />
-        </p>
-
-        {choseInappropriateRx && (
-          <p style={{ margin: '0.45rem 0 0', fontSize: '0.85rem', color: 'var(--ochre)', fontWeight: 600 }}>
-            <GlossaryText
-              text={caseFile.delivery?.planFeedback ?? 'Review the selected treatment against the case plan.'}
-              terms={caseFile.glossary_terms}
-              onSelectTerm={onSelectTerm}
-            />
-          </p>
-        )}
+        <div className="visit-review">
+          <h3>What you did</h3>
+          {completed.length > 0 && <p>Checked {completed.map(id => label(id!)).join(' and ')}.</p>}
+          <p>Your plan · {selectedRx.map(r => r.name).join(', ') || soapDraft.planCategory}</p>
+          {selectedRx.filter(r => r.appropriate).map(r => (
+            <p key={r.id}><strong>{r.name} fits this case.</strong> {r.detail}</p>
+          ))}
+          <h3>What to practice next</h3>
+          {missedCriticalTools.length > 0 && <p>Before signing, check {missedCriticalTools.map(label).join(' and ')}. Explain how each result might change your plan.</p>}
+          {!diagnosisMatched && <p>Which finding best distinguishes your leading possibility from {caseFile.soap_ground_truth.diagnosis}?</p>}
+          {selectedRx.filter(r => !r.appropriate).map(r => (
+            <p key={r.id}><strong>Reconsider {r.name}.</strong> {r.detail}</p>
+          ))}
+          {!selectedRx.length && caseFile.rx_options.length > 0 && <p>You chose a plan category. Specify what you would do for this patient.</p>}
+          {alternative && <p>Compare your evidence with <strong>{alternative.condition}</strong>. {alternative.rule_out_reason}</p>}
+          <h3>Reference plan</h3>
+          <GlossaryText text={caseFile.soap_ground_truth.plan.details} terms={caseFile.glossary_terms} onSelectTerm={onSelectTerm} />
+          <details>
+            <summary>Visit timeline · {timeline.length} recorded findings</summary>
+            {timeline.map((f, i) => <p key={i}><strong>{f.measuredAtMin} min · {f.label}</strong> {f.summary}</p>)}
+            <p><strong>{minutesUsed} min · Final decision</strong> {leading?.condition} · {selectedRx.map(r => r.name).join(', ') || soapDraft.planCategory}</p>
+          </details>
+        </div>
       </div>
 
+      {open && illustrations[caseFile.case_id] && <ScienceMap key={caseFile.case_id} file={caseFile} initial={0} />}
+      <details>
+      <summary>Review the case diagram</summary>
       {/* Annotated Anatomical Cutaway Plate (with optional Step-by-Step Schematic toggle) */}
       <div className="debrief-visual-header">
         <div>
@@ -286,14 +300,14 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         <DebriefSvgSchematic debrief={caseFile.svg_debrief} />
       )}
 
-      {/* Known vs. Untested Split */}
-      <div className="debrief-split-grid">
+      </details>
+      <div style={{ marginBlockStart: 16 }}>
         <section className="debrief-box debrief-box--jade" aria-labelledby="known-proved-heading">
           <p className="section-kicker" style={{ color: 'var(--jade)' }}>
-            Known vs. Untested Split
+            Case guide
           </p>
           <h3 id="known-proved-heading" className="section-heading" style={{ fontSize: '1.05rem' }}>
-            What the Chart Already Proved
+            Reference findings for this case
           </h3>
           <ul className="soap-list">
             {caseFile.debrief_known_vs_untested.known_proved.map((item) => (
@@ -308,51 +322,10 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
           </ul>
         </section>
 
-        <section
-          className={`debrief-box ${
-            missedCriticalTools.length > 0 ? 'debrief-box--ochre' : ''
-          }`}
-          aria-labelledby="untested-heading"
-        >
-          <p
-            className="section-kicker"
-            style={{
-              color:
-                missedCriticalTools.length > 0 ? 'var(--ochre)' : 'var(--ink-subtle)',
-            }}
-          >
-            Known vs. Untested Split
-          </p>
-          <h3 id="untested-heading" className="section-heading" style={{ fontSize: '1.05rem' }}>
-            {missedCriticalTools.length > 0
-              ? 'The Missing Check (Refresher Flagged)'
-              : 'Zero Missed Critical Checks'}
-          </h3>
-
-          {missedCriticalTools.length > 0 ? (
-            <>
-              <p style={{ margin: '0.25rem 0 0.5rem', fontSize: '0.88rem', color: 'var(--ochre)', fontWeight: 600 }}>
-                Skipped before signing: {missedCriticalTools.join(', ')}. Dr. Chen added a gentle 1-question refresher flag on{' '}
-                <code>{missedCriticalTools[0]}</code>—passing it once refreshes the skill for future rounds.
-              </p>
-              <p style={{ margin: 0, fontSize: '0.86rem' }}>
-                <GlossaryText
-                  text={caseFile.debrief_known_vs_untested.untested_missing_check}
-                  terms={caseFile.glossary_terms}
-                  onSelectTerm={onSelectTerm}
-                />
-              </p>
-            </>
-          ) : (
-            <p style={{ margin: '0.25rem 0 0', fontSize: '0.88rem' }}>
-              You recorded {findings.length} findings. Compare the evidence with your proposed plan.
-            </p>
-          )}
-        </section>
       </div>
 
       {/* Optional Zoom Deeper Interactive Science Labs (Dr. Noor is docked persistently in left pane) */}
-      <DebriefDeepDive
+      {caseFile.case_id === 'pcp_001_otitis' && <DebriefDeepDive
         caseFile={caseFile}
         playerState={playerState}
         scaffolding={scaffolding}
@@ -361,7 +334,7 @@ export const DebriefModal: React.FC<DebriefModalProps> = ({
         hideTutor
         onExploreConcepts={onExploreConcepts}
         onSelectTerm={onSelectTerm}
-      />
+      />}
 
       {/* Tombstone / Ruled-Out Differential Review */}
       <section className="debrief-box" style={{ marginBlockStart: '1rem' }} aria-labelledby="tombstone-review-heading">
