@@ -170,7 +170,8 @@ export function scienceFor(file: CaseFile) {
       new RegExp(t.keywords.map((word) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i'),
     ]) ?? lessons[file.case_id];
   if (!topics) return null;
-  const prompts = topics.map(([label, question], i) => ({
+  const prompts = topics.map(([label, question, explanation], i) => ({
+    explanation,
     label,
     question,
     id: file.case_id + '-' + i,

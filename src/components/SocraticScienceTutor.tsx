@@ -34,11 +34,12 @@ interface SocraticScienceTutorProps {
   focusConceptId?: string | null;
   caseFile: CaseFile;
   onSelectTerm: (term: GlossaryTerm) => void;
+  onShowScience?: () => void;
   onRecordScienceConcepts: (conceptIds: string[], depth: ConceptDepth) => void;
 }
 
 const DOMAIN_FILTERS: { id: 'all' | ConceptDomain; label: string; icon: React.ReactNode }[] = [
-  { id: 'all', label: 'All Lenses', icon: <Sparkles size={12} aria-hidden="true" /> },
+  { id: 'all', label: 'All subjects', icon: <Sparkles size={12} aria-hidden="true" /> },
   { id: 'physics', label: 'Physics', icon: <Atom size={12} aria-hidden="true" /> },
   { id: 'biology', label: 'Biology', icon: <Microscope size={12} aria-hidden="true" /> },
   { id: 'chemistry', label: 'Chemistry', icon: <FlaskConical size={12} aria-hidden="true" /> },
@@ -51,6 +52,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
   focusConceptId: requestedFocus,
   caseFile,
   onSelectTerm,
+  onShowScience,
   onRecordScienceConcepts,
 }) => {
   const lesson=scienceFor(caseFile);
@@ -214,7 +216,7 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
     <div className="science-tutor-shell" aria-label="Conversation with Dr. Noor">
       {/* Dialogue Thread */}
       <div className="thread-scroll" ref={logRef} aria-live="polite">
-        {messages.map((msg) => (
+        {messages.map((msg, index) => (
           <ChatRow key={msg.id} player={msg.sender === 'player'} portrait="science_noor">
             <div className={msg.sender === 'player' ? 'msg-bubble' : 'msg-bubble science-msg--tutor'}>
               <div className="msg-meta">
@@ -239,6 +241,11 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
                   />
                 </p>
               )}
+              {onShowScience && msg.sender === 'tutor' && index === messages.length - 1 && (
+                <button className="btn btn--sm science-show" type="button" onClick={onShowScience}>
+                  <Layers size={14} aria-hidden="true" /> Show me the science
+                </button>
+              )}
             </div>
           </ChatRow>
         ))}
@@ -251,27 +258,20 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
 
       {topicsOpen && (
         <div className="science-options">
-          <span className="meta-chip">Depth: {latestDepthBadge}</span>
-          {/* Discipline Filter Pills */}
-          <div className="science-domain-bar" role="group" aria-label="Filter science curiosity prompts by discipline">
-            {DOMAIN_FILTERS.map((d) => (
-              <button
-                key={d.id}
-                type="button"
-                className={`science-domain-pill ${
-                  activeDomain === d.id ? 'science-domain-pill--active' : ''
-                }`}
-                aria-pressed={activeDomain === d.id}
-                onClick={() => setActiveDomain(d.id)}
-              >
-                {d.icon}
-                <span>{d.label}</span>
-              </button>
-            ))}
+          <div className="science-options-header">
+            <strong>Explore topics</strong>
+            <span>{latestDepthBadge}</span>
+            <select
+              aria-label="Filter topics by subject"
+              value={activeDomain}
+              onChange={(event) => setActiveDomain(event.target.value as typeof activeDomain)}
+            >
+              {DOMAIN_FILTERS.map(({ id, label }) => (
+                <option key={id} value={id}>{label}</option>
+              ))}
+            </select>
           </div>
-
-          {/* Adaptive Curiosity Prompt Chips */}
-          {filteredPrompts.length > 0 && (
+          {filteredPrompts.length > 0 ? (
             <div
               className="science-prompts-row"
               aria-label={dynamicSuggestions ? 'Follow-up questions' : 'Curiosity starter questions'}
@@ -287,10 +287,13 @@ export const SocraticScienceTutor: React.FC<SocraticScienceTutorProps> = ({
                     void sendScienceMessage(prompt.question);
                   }}
                 >
-                  {prompt.label}
+                  {DOMAIN_FILTERS.find(({ id }) => id === prompt.domain)?.icon}
+                  <span>{prompt.label}</span>
                 </button>
               ))}
             </div>
+          ) : (
+            <span className="science-empty">Ask Dr. Noor a question in your own words.</span>
           )}
         </div>
       )}

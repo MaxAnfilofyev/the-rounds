@@ -1,3 +1,4 @@
+import { scienceFor } from './lib/caseScience';
 import { lazy, Suspense } from 'react';
 import { ModalDialog as Briefing } from './components/ModalDialog';
 import { FollowUp } from './components/FollowUp';
@@ -433,6 +434,7 @@ export function App() {
     useState<string[] | null>(null);
 
   // Secondary Overlays (Catalog Chest, Routine Bundles, Skill Tree, Glossary, Final Debrief)
+  const tabletRef = useRef<{ open: () => void }>(null);
   const [catalogOpen, setCatalogOpen] = useState(false);
   const [bundlesOpen, setBundlesOpen] = useState(false);
   const [activeGlossaryTerm, setActiveGlossaryTerm] = useState<GlossaryTerm | null>(null);
@@ -460,8 +462,10 @@ export function App() {
   const [saveStatusText, setSaveStatusText] = useState<string | null>(null);
   const [mobilePane, changePane] = useState<MobilePaneId>('room');
   const [immersive, setImmersive] = useState(false);
+  const [scienceOpen, setScienceOpen] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const setMobilePane = useCallback((pane: MobilePaneId) => {
+    setScienceOpen(false);
     changePane(pane);
     setDrawer(true);
   }, []);
@@ -553,6 +557,7 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [playerState, user]);
 
+  const scienceLesson = useMemo(() => scienceFor(CASE_FILE), [CASE_FILE]);
   const masteryContextValue = useMemo(
     () => ({
       fadedTerms: getFadedTermKeys(playerState),
@@ -1546,10 +1551,10 @@ export function App() {
 
   const handleOpenScienceLab = (conceptId?: string) => {
     setDrawerState((prev) => ({ ...prev, open: false }));
-    setImmersive(false);
     setFocusScienceConceptId(conceptId ?? null);
     setActiveCastId('science_noor');
     setMobilePane('room');
+    setScienceOpen(immersive);
   };
 
   const handleDirectorAction = (
@@ -1716,7 +1721,7 @@ export function App() {
     <GlossaryMasteryContext.Provider value={masteryContextValue}>
     <div className="rounds-frame" data-clinic={immersive ? (drawer ? mobilePane : 'scene') : undefined}>
       {immersive && <Suspense fallback={<button className="btn" onClick={() => setImmersive(false)}>Loading room · Return to 2D</button>}>
-        <Clinic startPractice={adult ? () => {
+        <Clinic tabletRef={tabletRef} startPractice={adult ? () => {
           auscultationSynth.stop();
           setPractice('room');
         } : undefined} inspect={inspectArea} key={activeCaseId} caseFile={CASE_FILE} adult={adult} record={(id,summary)=>{
@@ -1741,6 +1746,7 @@ export function App() {
           leave={reason => { setImmersive(false); if (reason) showMobileToast(reason); }}
           act={action => {
             if (action === 'close') { setDrawer(false); return; }
+            if (action === 'science') { handleOpenScienceLab(); return; }
             if (action === 'catalog') { setCatalogOpen(true); return; }
             const cast = { maya: 'patient_leo', raj: 'mom_elena', chen: 'attending_chen', noor: 'science_noor' } as const;
             if (action in cast) {
@@ -1832,6 +1838,7 @@ export function App() {
             onLogClue={handleLogStoryClue}
             onRunDelegation={handleRunDelegation}
             onSelectTerm={handleSelectGlossaryTerm}
+            onShowScience={immersive ? () => handleOpenScienceLab() : undefined}
             focusScienceConceptId={focusScienceConceptId}
             onExploreConcepts={handleExploreConcepts}
             triageVitalsLogged={findings.some((f) => f.label === 'Intake Triage Vitals (RN Handoff)')}
@@ -1883,8 +1890,8 @@ export function App() {
           />
         </div>
 
-        {activeCastId === 'science_noor' && !immersive ? (
-          <div className="pane-slot pane-slot--science-workspace">
+        {activeCastId === 'science_noor' && (!immersive || (drawer && scienceOpen)) ? (
+          <div className={'pane-slot pane-slot--science-workspace' + (immersive ? ' pane-slot--room' : '')}>
             <section
               className="journal-panel"
               aria-label="Science Deep-Dive — Visual Models and Labs"
@@ -1892,7 +1899,7 @@ export function App() {
               <div className="panel-ornate-header">
                 <LeafSprig className="leaf-sprig--left" />
                 <h2 className="panel-ornate-title">
-                  Science Deep-Dive · Visual Models &amp; Labs
+                  Science with Dr. Noor
                 </h2>
                 <LeafSprig flip className="leaf-sprig--right" />
               </div>
@@ -1911,18 +1918,22 @@ export function App() {
                 }}
               >
                 <span style={{ fontSize: '0.78rem', color: 'var(--ink-muted)' }}>
-                  Explore diagrams &amp; interactive labs while talking with Dr. Noor on the left. No time cost.
+                  {immersive ? 'Explore at your own pace. No time cost.' : 'Explore diagrams while talking with Dr. Noor. No time cost.'}
                 </span>
                 <button
                   type="button"
                   className="btn btn--sm"
                   onClick={() => {
-                    setActiveCastId('patient_leo');
-                    setMobilePane('room');
+                    if (immersive) {
+                      setMobilePane('talk');
+                    } else {
+                      setActiveCastId('patient_leo');
+                      setMobilePane('room');
+                    }
                   }}
                 >
                   <ArrowLeft size={13} aria-hidden="true" />
-                  <span>Return to Patient Room</span>
+                  <span>{immersive ? 'Chat with Dr. Noor' : 'Return to Patient Room'}</span>
                 </button>
               </div>
 
@@ -1936,7 +1947,7 @@ export function App() {
                       <div className="debrief-visual-header">
                         <div>
                           <p className="section-kicker" style={{ margin: 0 }}>
-                            Comparative Anatomical Cutaway Plate
+                            How it works
                           </p>
                           <h3 className="section-heading" style={{ margin: '0.1rem 0 0' }}>
                             {CASE_FILE.svg_debrief.title}
@@ -2010,7 +2021,16 @@ export function App() {
                   );
                 })()}
 
-                <DebriefDeepDive
+                {scienceLesson ? (
+                  <div className="science-explanations">
+                    {scienceLesson.prompts.map((topic) => (
+                      <details key={topic.id}>
+                        <summary>{topic.question}</summary>
+                        <p>{topic.explanation}</p>
+                      </details>
+                    ))}
+                  </div>
+                ) : <DebriefDeepDive
                   caseFile={CASE_FILE}
                   playerState={playerState}
                   scaffolding={scaffolding}
@@ -2019,7 +2039,7 @@ export function App() {
                   hideTutor
                   onExploreConcepts={handleExploreConcepts}
                   onSelectTerm={handleSelectGlossaryTerm}
-                />
+                />}
               </div>
             </section>
           </div>
@@ -2122,6 +2142,10 @@ export function App() {
       {/* Searchable All Tests & Labs / Hotbar Customization Dialog */}
       <CatalogChestModal available={CASE_FILE.delivery?CASE_FILE.catalog_available:undefined}
         open={catalogOpen}
+        onTablet={immersive ? () => {
+          setCatalogOpen(false);
+          tabletRef.current?.open();
+        } : undefined}
         playerState={playerState}
         glossaryTerms={CASE_FILE.glossary_terms}
         completedIds={completedIds}

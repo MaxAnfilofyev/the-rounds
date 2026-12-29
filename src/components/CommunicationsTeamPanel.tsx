@@ -252,6 +252,7 @@ interface CommunicationsTeamPanelProps {
     task: NonNullable<CastMember['delegateTasks']>[number],
   ) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
+  onShowScience?: () => void;
   focusScienceConceptId?: string | null;
   onExploreConcepts?: (conceptIds: string[], depth?: ConceptDepth) => void;
   onLogTriageVitals?: () => void;
@@ -341,6 +342,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
   onLogClue,
   onRunDelegation,
   onSelectTerm,
+  onShowScience,
   focusScienceConceptId = null,
   onExploreConcepts,
   onLogTriageVitals,
@@ -915,6 +917,7 @@ export const CommunicationsTeamPanel: React.FC<CommunicationsTeamPanelProps> = (
           <SocraticScienceTutor key={caseFile.case_id} caseFile={caseFile}
             terms={caseFile.glossary_terms}
             scaffolding={scaffolding}
+            onShowScience={onShowScience}
             focusConceptId={focusScienceConceptId}
             onSelectTerm={onSelectTerm}
             onRecordScienceConcepts={(conceptIds, depth) =>

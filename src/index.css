@@ -2414,36 +2414,40 @@ dialog.rounds-dialog::backdrop {
   gap: 0.65rem;
 }
 
-.science-domain-bar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.32rem;
-}
-
-.science-domain-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.28rem;
-  padding: 0.24rem 0.58rem;
-  border-radius: 999px;
-  border: 1px solid var(--paper-rule);
+.science-options {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  max-block-size: min(35dvh, 12rem);
+  overflow: auto;
+  padding: .65rem .72rem .75rem;
+  border-block-start: 1px solid var(--paper-rule);
   background: var(--paper);
+  display: grid;
+  gap: .55rem;
+  font-size: .82rem;
+}
+
+.science-options-header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.science-options-header span,
+.science-empty {
   color: var(--ink-muted);
-  font-family: var(--font-sans);
-  font-size: 0.73rem;
-  font-weight: 600;
-  cursor: pointer;
+  font-size: .76rem;
 }
 
-.science-domain-pill:hover {
-  border-color: var(--jade-border);
+.science-options-header select {
+  margin-inline-start: auto;
+  border: 1px solid var(--paper-rule-strong);
+  background: var(--paper-surface);
   color: var(--ink);
-}
-
-.science-domain-pill--active {
-  background: var(--jade);
-  border-color: var(--jade);
-  color: #fbfaf5;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  padding: .35rem .45rem;
 }
 
 .msg-bubble { overflow-wrap: anywhere; }
@@ -2473,23 +2477,33 @@ dialog.rounds-dialog::backdrop {
 }
 
 .science-prompts-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
 }
 
 .science-prompt-chip {
-  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
   border: 1px solid var(--jade-border);
-  background: #f5faf7;
+  background: var(--paper-surface);
   color: var(--ink);
-  border-radius: 999px;
-  padding: 0.28rem 0.62rem;
-  font-family: var(--font-sans);
-  font-size: 0.74rem;
+  border-radius: var(--radius-sm);
+  padding: .5rem .65rem;
+  font: inherit;
   font-weight: 600;
+  min-height: 38px;
+  overflow-wrap: anywhere;
   cursor: pointer;
   text-align: left;
+}
+
+.science-prompt-chip svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  color: var(--jade);
 }
 
 .science-prompt-chip:hover {
@@ -3956,7 +3970,6 @@ dialog.rounds-dialog--fullscreen .dialog-body {
 
 
 
-.science-options { flex: none; max-height: 25dvh; overflow: auto; padding-block: .35rem; }
 .science-tutor-docked { padding: 0; background: transparent; }
 .science-tutor-docked .science-tutor-shell { gap: 0; }
 .active-lens-body--scroll .focused-lens-stage { flex: 1 0 auto; }
@@ -3980,4 +3993,20 @@ textarea.chat-input {
   overflow-y: auto;
   resize: none;
   line-height: 1.4;
+}
+
+.science-show { margin-block-start: .55rem; color: var(--jade); }
+.science-explanations details { border-block-start: 1px solid var(--paper-rule); }
+.science-explanations summary {
+  padding-block: .75rem;
+  color: var(--jade);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.science-explanations p { margin: 0 0 .85rem; font-size: .87rem; line-height: 1.55; }
+
+.science-workspace-scroll .debrief-svg-frame svg {
+  max-height: 54rem;
+  margin-inline: auto;
 }

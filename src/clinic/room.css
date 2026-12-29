@@ -376,3 +376,13 @@
 @media (min-width: 1000px) {
   .first-visit { bottom: 22%; right: 3vw; }
 }
+
+.clinic .rounds-dialog .clinic-menu {
+  box-shadow: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.clinic .rounds-dialog .clinic-menu button { border-radius: 10px; }
+.clinic .rounds-dialog .clinic-menu button:hover { background: #d6f6e7; }

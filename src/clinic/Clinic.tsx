@@ -3,19 +3,20 @@ import { lazy, Suspense } from 'react';
 const UrinaryTract = lazy(() => import('./UrinaryTract'));
 import { kit } from './cart';
 import type { Region } from './regions';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { bedside, poses, arms, angles, tools } from './bedside';
 import { usePatientVoice } from './patientVoice';
 import { furnish, dispose, type Action } from './scene';
-import { Menu, X } from 'lucide-react';
+import { Menu, Tablet, X } from 'lucide-react';
 import './room.css';
 import { VisitToolbar } from './VisitToolbar';
 import { FirstVisit } from './FirstVisit';
 
 import type { CaseFile } from '../types/rounds';
 type Props = {
+  tabletRef?: React.Ref<{ open: () => void }>;
   practice?: (complete: boolean) => void;
   startPractice?: () => void;
   caseFile: CaseFile;
@@ -33,6 +34,7 @@ type Props = {
       | 'possibilities'
       | 'plan'
       | 'catalog'
+      | 'science'
       | 'noor'
       | 'room',
   ) => void;
@@ -75,6 +77,7 @@ const labels: Partial<Record<Action, string>> = {
 };
 
 export default function Clinic({
+  tabletRef,
   practice,
   startPractice,
   act,
@@ -216,6 +219,11 @@ export default function Clinic({
   const room = (caseFile.title + ' ' + caseFile.subtitle).match(/Room \d+/i)?.[0] ?? 'Exam room';
   type MenuName = 'Room' | 'Talk' | 'Examine' | 'Tools' | 'Views' | 'Position' | 'Timeline' | 'Tablet';
   const [menu, setMenu] = useState<MenuName | null>(null);
+  useImperativeHandle(tabletRef, () => ({ open: () => setMenu('Tablet') }), []);
+  function openSection(action: Parameters<Props['act']>[0]) {
+    setMenu(null);
+    act(action);
+  }
   const instruments = ['throat', 'otoscope', ...Object.keys(kit)];
   function dismissRegion() {
     exam.current?.hideHighlight();
@@ -239,7 +247,7 @@ export default function Clinic({
   useEffect(() => {
     if (!menu && !region && !atCart && !activeTool && !detail) return;
     const dismiss = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
         if (atCart || activeTool || (detail && !panel)) select('Room');
         setMenu(null);
         dismissRegion();
@@ -433,9 +441,9 @@ export default function Clinic({
           );
       };
       const keys = (e: KeyboardEvent) => {
-        if (e.key === 'Escape') {
+        if (e.key === 'Escape' && !document.querySelector('dialog[open]')) {
           setMenu(null);
-          if (adult && !document.querySelector('dialog[open]')) select('Room');
+          if (adult) select('Room');
         }
         if (
           selected !== 'Room' ||
@@ -496,6 +504,114 @@ export default function Clinic({
     if (!detail || panel === 'talk') position.current(v);
     setMenu(current => !panel && current === 'Room' ? current : null);
   }, [panel, speaker, view, ready]);
+  const menuContent = menu && menu !== 'Room' && (
+    <div className="clinic-menu">
+      {menu === 'Examine' && adult && (
+        <button onClick={() => setMenu('Position')}>Position · {pose}</button>
+      )}
+      {menu === 'Tablet' && (
+        <>
+          <strong className="tablet-heading">
+            {caseFile.patient.name} · {minutes}/{caseFile.budget.time_minutes} min
+          </strong>
+          <button onClick={() => openSection('notes')}>Medical records</button>
+          <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
+          <button onClick={() => openSection('room')}>Bedside observations</button>
+          <button onClick={() => openSection('checks')}>Findings</button>
+          <button onClick={() => openSection('catalog')}>
+            Lab orders &amp; medications
+          </button>
+          <button onClick={() => openSection('possibilities')}>Differential diagnosis</button>
+          <button onClick={() => openSection('plan')}>Treatment plan</button>
+          <button onClick={() => openSection('chen')}>Consult Dr. Chen</button>
+          {uti && (
+            <button
+              onClick={() => {
+                setMenu(null);
+                setScience(true);
+              }}
+            >
+              Urinary anatomy
+            </button>
+          )}
+          <button onClick={() => openSection('science')}>Science diagrams</button>
+          <button onClick={() => openSection('noor')}>Chat with Dr. Noor</button>
+        </>
+      )}
+      {menu === 'Position' || (adult && menu === 'Views') ? (
+        (menu === 'Position' ? [...poses, raised ? 'Lower arms' : 'Raise arms'] : angles).map(
+          (id) => (
+            <button key={id} aria-pressed={pose === id} onClick={() => select(id)}>
+              {id}
+            </button>
+          ),
+        )
+      ) : menu === 'Timeline' ? (
+        <section style={{ gridColumn: '1/-1', padding: 10 }}>
+          <strong>
+            Recorded findings · {minutes}/{caseFile.budget.time_minutes} min
+          </strong>
+          <button onClick={() => setMenu('Tablet')}>Back to tablet</button>
+          {!findings.length && <p>Use Examine to check {patient} and record a finding.</p>}
+          {findings
+            .slice()
+            .reverse()
+            .map((f, i) => (
+              <p key={i}>
+                {f.measuredAtMin} min · {f.label} — {f.summary}
+              </p>
+            ))}
+          <a
+            href={import.meta.env.BASE_URL + 'clinic/CREDITS.txt'}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Equipment credits
+          </a>
+        </section>
+      ) : menu === 'Views' ? (
+        Object.keys(views)
+          .filter((k) => !adult || !['Raj', 'Feet'].includes(k))
+          .map((v) => (
+            <button
+              key={v}
+              onClick={() => {
+                setView(v as View);
+                position.current(v as View);
+                setMenu(null);
+              }}
+            >
+              {v === 'Maya' ? patient : v}
+            </button>
+          ))
+      ) : (
+        Object.entries(
+          menu === 'Tablet' ? options.Orders : menu === 'Talk' ? options.Talk : options.Examine,
+        )
+          .filter(
+            ([id]) =>
+              menu === 'Tablet' ||
+              menu === 'Talk' ||
+              instruments.includes(id) === (menu === 'Tools'),
+          )
+          .map(([id, name]) => (
+            <button
+              key={id}
+              onClick={() => {
+                setMenu(null);
+                if (adult && tools[id]) {
+                  select(id);
+                  return;
+                }
+                act(id as Parameters<Props['act']>[0]);
+              }}
+            >
+              {name}
+            </button>
+          ))
+      )}
+    </div>
+  );
   return (
     <div className="clinic" data-open={!!panel}>
       {science && (
@@ -505,6 +621,7 @@ export default function Clinic({
           title="Explore the urinary tract"
           subtitle="Dr. Noor · Anatomy and infection"
         >
+          <button onClick={() => { setScience(false); setMenu('Tablet'); }}>Back to tablet</button>
           <Suspense fallback={<p>Loading anatomy…</p>}>
             <UrinaryTract />
           </Suspense>
@@ -585,6 +702,9 @@ export default function Clinic({
             <button onClick={() => act('close')}>
               <X size={16} /> Back to room
             </button>
+            <button aria-haspopup="dialog" onClick={() => toggleMenu('Tablet')}>
+              <Tablet size={16} /> Tablet
+            </button>
             {adult && talking && <button onClick={voice.toggle}>{voice.label}</button>}
           </>
         )}
@@ -610,6 +730,12 @@ export default function Clinic({
           </div>
         )}
       </div>
+      {panel && (menu === 'Tablet' || menu === 'Timeline') && (
+        <ModalDialog open title={menu === 'Tablet' ? 'Tablet' : 'Visit timeline'}
+          onClose={() => setMenu(null)}>
+          {menuContent}
+        </ModalDialog>
+      )}
       {!panel && (
         <div className="clinic-controls">
           {detail && !menu && !region && !activeTool && (
@@ -674,119 +800,7 @@ export default function Clinic({
           {!adult && menu === 'Views' && (
             <p className="clinic-tip">Drag to move in Room view, or use W A S D.</p>
           )}
-          {menu && menu !== 'Room' && (
-            <div className="clinic-menu">
-              {menu === 'Examine' && adult && (
-                <button onClick={() => setMenu('Position')}>Position · {pose}</button>
-              )}
-              {menu === 'Tablet' && (
-                <>
-                  <strong className="tablet-heading">
-                    {caseFile.patient.name} · {minutes}/{caseFile.budget.time_minutes} min
-                  </strong>
-                  <button onClick={() => act('notes')}>Medical records</button>
-                  <button onClick={() => setMenu('Timeline')}>Visit timeline</button>
-            {startPractice && <button onClick={startPractice}>First visit · A small scrape</button>}
-                  <button onClick={() => act('room')}>Bedside observations</button>
-                  <button onClick={() => act('checks')}>Findings</button>
-                  <button
-                    onClick={() => {
-                      setMenu(null);
-                      act('catalog');
-                    }}
-                  >
-                    Lab orders &amp; medications
-                  </button>
-                  <button onClick={() => act('possibilities')}>Differential diagnosis</button>
-                  <button onClick={() => act('plan')}>Treatment plan</button>
-                  <button onClick={() => act('chen')}>Consult Dr. Chen</button>
-                  {uti && (
-                    <button
-                      onClick={() => {
-                        setMenu(null);
-                        setScience(true);
-                      }}
-                    >
-                      Urinary anatomy
-                    </button>
-                  )}
-                  <button onClick={() => act('noor')}>Learn with Dr. Noor</button>
-                </>
-              )}
-              {menu === 'Position' || (adult && menu === 'Views') ? (
-                (menu === 'Position' ? [...poses, raised ? 'Lower arms' : 'Raise arms'] : angles).map(
-                  (id) => (
-                    <button key={id} aria-pressed={pose === id} onClick={() => select(id)}>
-                      {id}
-                    </button>
-                  ),
-                )
-              ) : menu === 'Timeline' ? (
-                <section style={{ gridColumn: '1/-1', padding: 10 }}>
-                  <strong>
-                    Recorded findings · {minutes}/{caseFile.budget.time_minutes} min
-                  </strong>
-                  <button onClick={() => setMenu('Tablet')}>Back to tablet</button>
-                  {!findings.length && <p>Use Examine to check {patient} and record a finding.</p>}
-                  {findings
-                    .slice()
-                    .reverse()
-                    .map((f, i) => (
-                      <p key={i}>
-                        {f.measuredAtMin} min · {f.label} — {f.summary}
-                      </p>
-                    ))}
-                  <a
-                    href={import.meta.env.BASE_URL + 'clinic/CREDITS.txt'}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Equipment credits
-                  </a>
-                </section>
-              ) : menu === 'Views' ? (
-                Object.keys(views)
-                  .filter((k) => !adult || !['Raj', 'Feet'].includes(k))
-                  .map((v) => (
-                    <button
-                      key={v}
-                      onClick={() => {
-                        setView(v as View);
-                        position.current(v as View);
-                        setMenu(null);
-                      }}
-                    >
-                      {v === 'Maya' ? patient : v}
-                    </button>
-                  ))
-              ) : (
-                Object.entries(
-                  menu === 'Tablet' ? options.Orders : menu === 'Talk' ? options.Talk : options.Examine,
-                )
-                  .filter(
-                    ([id]) =>
-                      menu === 'Tablet' ||
-                      menu === 'Talk' ||
-                      instruments.includes(id) === (menu === 'Tools'),
-                  )
-                  .map(([id, name]) => (
-                    <button
-                      key={id}
-                      onClick={() => {
-                        setMenu(null);
-                        if (adult && tools[id]) {
-                          select(id);
-                          return;
-                        }
-                        act(id as Parameters<Props['act']>[0]);
-                      }}
-                    >
-                      {name}
-                    </button>
-                  ))
-              )}
-            </div>
-          )}
+          {menuContent}
           <VisitToolbar ready={!adult || ready}
             expanded={(name) => name === 'Tools' && adult ? atCart : menu === name}
             select={toggleMenu} />

@@ -1,4 +1,4 @@
-import React, { useId } from 'react';
+import React, { useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CaseFile } from '../types/rounds';
 
 interface DebriefSvgSchematicProps {
@@ -37,6 +37,13 @@ function splitToLines(text: string): string[] {
 export const DebriefSvgSchematic: React.FC<DebriefSvgSchematicProps> = ({
   debrief,
 }) => {
+  const frame = useRef<HTMLElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useLayoutEffect(() => {
+    const observer = new ResizeObserver(([entry]) => setStacked(entry.contentRect.width < 580));
+    observer.observe(frame.current!);
+    return () => observer.disconnect();
+  }, []);
   const titleId = useId();
   const descId = useId();
   const jadeArrowId = useId();
@@ -51,14 +58,15 @@ export const DebriefSvgSchematic: React.FC<DebriefSvgSchematicProps> = ({
   const verticalGap = 36; // >= 24px strictly enforced
   const firstNodeY = 136;
   const panelWidth = 456;
-  const leftPanelX = 36;
+  const leftPanelX = stacked ? 6 : 36;
   const panelGap = 56; // >= 24px strictly enforced
-  const rightPanelX = leftPanelX + panelWidth + panelGap; // 548
-  const svgWidth = rightPanelX + panelWidth + 36; // 1040
+  const rightPanelX = stacked ? leftPanelX : leftPanelX + panelWidth + panelGap;
+  const svgWidth = rightPanelX + panelWidth + leftPanelX;
 
   const panelHeight =
     firstNodeY - 24 + maxNodes * boxHeight + (maxNodes - 1) * verticalGap + 38;
-  const svgHeight = panelHeight + 48;
+  const secondRow = stacked ? panelHeight + 24 : 0;
+  const svgHeight = panelHeight + 48 + secondRow;
 
   const renderPanel = (
     panel: CaseFile['svg_debrief']['left_panel'],
@@ -210,7 +218,7 @@ export const DebriefSvgSchematic: React.FC<DebriefSvgSchematicProps> = ({
   };
 
   return (
-    <figure className="debrief-svg-frame" style={{ margin: '0.85rem 0 1.15rem' }}>
+    <figure ref={frame} className="debrief-svg-frame" style={{ margin: '0.85rem 0 1.15rem' }}>
       <svg
         role="img"
         aria-labelledby={`${titleId} ${descId}`}
@@ -261,7 +269,7 @@ export const DebriefSvgSchematic: React.FC<DebriefSvgSchematicProps> = ({
         )}
 
         {/* Center Editorial VS Divider */}
-        <g aria-hidden="true">
+        {!stacked && <g aria-hidden="true">
           <line
             x1={leftPanelX + panelWidth + panelGap / 2}
             y1={84}
@@ -291,9 +299,10 @@ export const DebriefSvgSchematic: React.FC<DebriefSvgSchematicProps> = ({
           >
             vs
           </text>
-        </g>
+        </g>}
 
         {/* Right Panel — Pathologic / Confirmed Cause (Muted Ochre #a04f24) */}
+        <g transform={"translate(0 " + secondRow + ")"}>
         {renderPanel(
           debrief.right_panel,
           rightNodes,
@@ -303,6 +312,7 @@ export const DebriefSvgSchematic: React.FC<DebriefSvgSchematicProps> = ({
           '#ddb199',
           ochreArrowId,
         )}
+        </g>
       </svg>
 
       <figcaption

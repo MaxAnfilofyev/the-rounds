@@ -18,6 +18,7 @@ interface CatalogChestModalProps {
   completedIds: Set<string>;
   selectedRxIds: string[];
   onClose: () => void;
+  onTablet?: () => void;
   onTogglePin: (itemId: string) => void;
   onActivateItem: (item: CatalogItem) => void;
   onSelectTerm: (term: GlossaryTerm) => void;
@@ -39,6 +40,7 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
   completedIds,
   selectedRxIds,
   onClose,
+  onTablet,
   onTogglePin,
   onActivateItem,
   onSelectTerm,
@@ -67,11 +69,12 @@ export const CatalogChestModal: React.FC<CatalogChestModalProps> = ({
       wide
       title="All Tests, Labs & Treatments — Customize Hotbar"
       subtitle={`Pin up to 6 favorites to your Bottom Hotbar (${pinnedCount}/6 pinned) or equip/order directly.`}
-      footer={
+      footer={<>
+        {onTablet && <button type="button" className="btn" onClick={onTablet}>Back to tablet</button>}
         <button type="button" className="btn btn--primary" onClick={onClose}>
           Done
         </button>
-      }
+      </>}
     >
       <div style={{ display: 'grid', gap: '0.85rem' }}>
         {/* Search + Category Filter Bar */}
