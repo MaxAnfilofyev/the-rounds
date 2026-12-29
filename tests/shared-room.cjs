@@ -24,6 +24,11 @@ const assert = require('node:assert/strict');
       await p.goto(process.env.HANNAH_URL || 'http://127.0.0.1:5195/?voice=phonon');
       await p.getByLabel('Switch clinical case').first().selectOption(d.case_id);
       await c('Enter 3D room');
+      const intake = d.contacts.find(contact => contact.availability === 'notes_only');
+      const note = p.locator('.static-note-card:visible');
+      await note.waitFor();
+      assert.ok((await note.textContent()).includes(intake.static_note));
+      await c('Back to room');
       await p.locator('.clinic nav button:enabled').first().waitFor();
       assert.equal(await p.locator('.exam-guide').count(), 0);
       if (d.case_id === 'pcp_005_uti') {

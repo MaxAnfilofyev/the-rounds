@@ -69,12 +69,12 @@ const staff = () => ({
   fallback: '',
   prompts: [{ label: '', question: '' }],
 });
-const sound = () => ({
+const sound = (heart) => ({
   file: '',
-  baseline_comparison: '',
+  baseline_comparison: heart ? 'synth:heart_85bpm_baseline' : 'synth:vesicular_baseline',
   label: '',
   patient_description: '',
-  baseline_description: '',
+  baseline_description: heart ? 'Regular resting example at 85 bpm.' : 'Soft breath in and a shorter, quieter breath out.',
 });
 const plate = () => ({ label: '', subtitle: '', nodes: [''] });
 export function blank(id) {
@@ -149,7 +149,7 @@ export function blank(id) {
       patient_visual_alt: '',
       bedside_cues: [{ id: 'cue_1', label: '', clinical_note: '' }],
       exam_overlays: {},
-      auscultation_audio: { lungs: sound(), heart: sound() },
+      auscultation_audio: { lungs: sound(false), heart: sound(true) },
     },
     suggested_starter_tray: gates.map((g) => g.tool_id),
     catalog_available: gates.map((g) => g.tool_id),

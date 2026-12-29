@@ -39,6 +39,13 @@ export const angles = [
 const V = T.Vector3,
   pi = Math.PI;
 type Site = { label: string; at: T.Vector3 };
+export type Listening = {
+  patient: string;
+  normal: string;
+  finding: string;
+  playing: 'patient' | 'normal' | null;
+};
+
 export function bedside(
   scene: T.Group,
   camera: T.PerspectiveCamera,
@@ -49,6 +56,7 @@ export function bedside(
   data: CaseFile,
   openRegion: (region: Region) => void,
   pickUp: (id: string) => void,
+  showListening: (sample?: Listening) => void,
 ) {
   if (data.patient.body === 'older-adult') fitOlderAdult(scene);
   const vitals = data.patient.vitals;
@@ -312,11 +320,25 @@ export function bedside(
     if (o instanceof T.Mesh && o.material.name === 'Fitted cards') hairCards.push(o);
   });
   let earView = false;
+  function stopListening() {
+    sound.stop();
+    showListening();
+  }
+  function listen(sample: Listening, mode: 'patient' | 'normal') {
+    sound.stop();
+    if (sample.playing === mode) {
+      showListening({ ...sample, playing: null });
+      return;
+    }
+    const playing = sound.play(sample[mode], () => showListening({ ...sample, playing: null }));
+    showListening(playing ? { ...sample, playing: mode } : undefined);
+    return playing;
+  }
   function clear() {
     earView = false;
     hairCards.forEach((m) => (m.visible = true));
     regions.hide();
-    sound.stop();
+    stopListening();
     station.equip('');
     kickAt = -5000;
     beam.intensity = 0;
@@ -587,7 +609,7 @@ export function bedside(
   function examine(p: T.Vector3, rear: boolean) {
     if (tool === 'stethoscope' && !rear && p.y > 0.04 && p.y < 0.26 && Math.abs(p.x) < 0.17) {
       place(p, false);
-      sound.stop();
+      stopListening();
       sound.play('synth:bowel');
       say('Abdomen · ' + abdomen.listen);
       return;
@@ -605,27 +627,30 @@ export function bedside(
               ? rear && y > 0.07 && y < 0.32 && a > 0.025 && a < 0.19
               : !rear && y > 0.025 && y < 0.275 && a < 0.17;
     if (!valid) {
+      if (tool === 'stethoscope') stopListening();
       say('Try another spot · ' + tools[tool]);
       return;
     }
     place(p, rear);
     if (tool === 'stethoscope') {
       const heart = !rear && x > 0 && y < 0.39;
-      sound.stop();
       const focal = audio.lungs.file === 'synth:crackles_right_base';
       const atBase = rear && x < 0 && y < 0.39;
       const clear = focal && !atBase;
       const preset = heart ? audio.heart.file
         : lungPreset(clear ? 'synth:vesicular_normal' : audio.lungs.file, vitals.rr);
-      if (!sound.play(preset)) {
-        say('Audio unavailable · ' + (heart ? audio.heart.patient_description
-          : clear ? 'Clear breath sounds here.' : audio.lungs.patient_description));
+      const finding = heart ? audio.heart.patient_description
+        : clear ? 'Clear breath sounds here.' : audio.lungs.patient_description;
+      const normal = heart ? audio.heart.baseline_comparison : audio.lungs.baseline_comparison;
+      if (!listen({ patient: preset, normal, finding, playing: null }, 'patient')) {
+        say('Audio unavailable · ' + finding);
         return;
       }
       if (!clear || x > 0) heard.add(heart ? 'heart' : x > 0 ? 'left' : 'right');
-      const finding = clear ? 'Clear breath sounds here.' : audio.lungs.patient_description;
-      say((heart ? 'Heart · ' + vitals.hr : (x > 0 ? 'Left' : 'Right') + ' lung · ' + finding) +
-        ' · ' + heard.size + '/3' + (focal && !heard.has('right') ? ' · Compare both posterior bases' : ''));
+      const site = heart ? 'Heart · ' + vitals.hr
+        : (x > 0 ? 'Left' : 'Right') + (rear && y < 0.39 ? ' lower back' : ' lung');
+      say(site + ' · ' + heard.size + '/3' +
+        (focal && !heard.has('right') ? ' · Compare both posterior bases' : ''));
       if (heard.size === 3)
         record(
           tool,
@@ -829,6 +854,7 @@ export function bedside(
   };
   return {
     choose,
+    listen,
     clear,
     palpate(r: Region) {
       clear();

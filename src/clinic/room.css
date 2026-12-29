@@ -386,3 +386,21 @@
 }
 .clinic .rounds-dialog .clinic-menu button { border-radius: 10px; }
 .clinic .rounds-dialog .clinic-menu button:hover { background: #d6f6e7; }
+
+.listen-compare { margin-top: 7px; border-bottom: 1px solid #ffffff40; }
+.listen-compare [role=group] { display: flex; justify-content: center; gap: 6px; }
+.clinic .listen-compare button {
+  background: transparent;
+  border: 1px solid #c2e5d9;
+  font-size: 13px;
+  min-height: 36px;
+  box-shadow: none;
+}
+.clinic .listen-compare button:is(:hover,[aria-pressed=true]) {
+  color: #123d37;
+  background: #c7f7df;
+}
+.listen-compare summary { cursor: pointer; padding: 7px; color: #cdf8ed; }
+.listen-compare p { text-align: left; font-weight: 400; margin: 0 0 8px; }
+.listen-compare details button { margin: 0 auto 8px; }
+.exam-guide:has(.listen-compare) { max-height: 60dvh; overflow: auto; }

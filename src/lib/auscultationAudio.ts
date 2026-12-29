@@ -147,6 +147,9 @@ class AuscultationSynth {
 
   private startHeartLoop(ctx: AudioContext, bpm: number): void {
     const beatMs = (60 / bpm) * 1000;
+    const output = ctx.createGain();
+    output.connect(ctx.destination);
+    this.stopFns.push(() => output.disconnect());
 
     const triggerThump = (startTime: number, freq: number, volume: number, duration: number) => {
       const osc = ctx.createOscillator();
@@ -160,7 +163,7 @@ class AuscultationSynth {
       gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
 
       osc.connect(gain);
-      gain.connect(ctx.destination);
+      gain.connect(output);
       osc.start(startTime);
       osc.stop(startTime + duration + 0.02);
     };

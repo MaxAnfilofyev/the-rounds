@@ -12,6 +12,7 @@ const assert = require('node:assert/strict');
       await page.goto(process.env.HANNAH_URL || 'http://127.0.0.1:5195/?voice=phonon');
       await page.getByLabel('Switch clinical case').first().selectOption('pcp_005_uti');
       await click('Enter 3D room');
+      await click('Back to room');
       await click('Tablet');
       await click('Medical records');
       await notes.waitFor();

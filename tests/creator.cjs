@@ -59,6 +59,7 @@ const { chromium } = require('playwright-core');
     await p.goto('http://127.0.0.1:5188/');
     await p.getByLabel('Switch clinical case').first().selectOption(id);
     await c('Enter 3D room');
+    await c('Back to room');
     await p.locator('.clinic nav button:enabled').first().waitFor();
     for (const [role, line] of [
       ['Robin', d.contacts[0].greeting],

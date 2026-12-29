@@ -6,7 +6,7 @@ import type { Region } from './regions';
 import { useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as T from 'three/webgpu';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { bedside, poses, arms, angles, tools } from './bedside';
+import { type Listening, bedside, poses, arms, angles, tools } from './bedside';
 import { usePatientVoice } from './patientVoice';
 import { furnish, dispose, type Action } from './scene';
 import { Menu, Tablet, X } from 'lucide-react';
@@ -108,6 +108,7 @@ export default function Clinic({
     setTip('');
     exam.current?.facialDetail(area, left);
   }
+  const [listening, setListening] = useState<Listening>();
   const [tip, setTip] = useState('');
   const [reaction, setReaction] = useState<{ id: string; text: string }>();
   const [raised, setRaised] = useState(false);
@@ -184,6 +185,9 @@ export default function Clinic({
       if (r.label.endsWith('upper arm')) add('Measure blood pressure', () => select('vitals_bp'));
       if (caseFile.delivery?.exam.area === area) add('Focused exam', () => select('case_exam'));
     }
+    if (ear && area === 'head') add('Compare ear diagrams', () => act('science'));
+    if (caseFile.case_id === 'pcp_004_cellulitis' && area === 'legs')
+      add('Compare skin diagrams', () => act('science'));
     add('Zoom closer', zoom);
     if (area !== 'head')
       add('Clinical photo', () => {
@@ -344,6 +348,7 @@ export default function Clinic({
                 setRegion(area);
               },
               practice ? () => {} : select,
+              setListening,
             );
             tick = exam.current.tick;
             position.current = (v) => exam.current?.choose(v === 'Maya' ? 'Maya' : 'Room');
@@ -782,6 +787,30 @@ export default function Clinic({
                   </div>
                 )}
               </div>
+              {listening && activeTool === 'stethoscope' && (
+                <div className="listen-compare" key={tip}>
+                  <div role="group" aria-label="Compare sounds">
+                    {(['patient', 'normal'] as const).map(mode => (
+                      <button key={mode} aria-pressed={listening.playing === mode}
+                        onClick={() => exam.current?.listen(listening, mode)}>
+                        <span aria-hidden="true">{listening.playing === mode ? '■' : '▶'}</span>
+                        {mode === 'patient' ? 'Patient' : 'Normal'}
+                      </button>
+                    ))}
+                  </div>
+                  <details>
+                    <summary>What to listen for</summary>
+                    <p><b>Normal</b> · {listening.patient.startsWith('synth:heart_')
+                      ? 'Listen for a steady lub-dub. This example is 85 beats per minute.'
+                      : 'Listen for a soft rush in and a shorter, quieter breath out.'}</p>
+                    <p><b>{patient}</b> · {listening.finding}</p>
+                    {['pcp_003_asthma', 'pcp_007_pneumonia'].includes(caseFile.case_id)
+                      && !listening.patient.startsWith('synth:heart_') && (
+                      <button onClick={() => act('science')}>Compare lung diagrams</button>
+                    )}
+                  </details>
+                </div>
+              )}
               {activeTool && (
                 <div className="exam-sites">
                   {exam.current

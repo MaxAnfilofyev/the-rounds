@@ -477,7 +477,13 @@ export function App() {
   const enterClinic = () => {
     setWalkthroughOpen(false);
     setBriefing(false);
-    setDrawer(false);
+    const intake = CASE_FILE.contacts.find((contact) => contact.availability === 'notes_only');
+    if (intake?.static_note?.trim()) {
+      handleSelectCast('rn_chloe');
+      setMobilePane('talk');
+    } else {
+      setDrawer(false);
+    }
     setImmersive(true);
   };
   useEffect(() => {

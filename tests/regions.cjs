@@ -25,6 +25,7 @@ const assert = require('node:assert/strict');
     if (other) await p.getByLabel('Switch clinical case').first().selectOption(other);
     if (!other) await p.getByLabel('Switch clinical case').first().selectOption('pcp_005_uti');
     await click('Enter 3D room');
+    await click('Back to room');
     await p.locator('.clinic nav button:enabled').first().waitFor();
     const canvas = p.locator('.clinic-stage canvas');
     async function scan() {

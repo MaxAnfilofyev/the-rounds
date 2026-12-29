@@ -44,6 +44,7 @@ async function visit(browser, mode) {
   } else {
     const canvas = page.locator('.clinic canvas');
     await canvas.waitFor();
+    await back();
     const backend = await canvas.getAttribute('data-backend');
     if (phone) assert.equal(backend, 'webgl2');
     console.log(mode, backend);
@@ -98,6 +99,7 @@ async function visit(browser, mode) {
         .first()
         .waitFor();
       await click('3D room');
+      await back();
       await canvas.waitFor();
     }
     await click('Tablet');

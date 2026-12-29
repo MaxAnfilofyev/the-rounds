@@ -32,6 +32,7 @@ const assert = require('node:assert/strict');
       await p.getByRole('button', { name: 'Enter 3D room' }).waitFor();
       if (width === 1287) {
         await click('Enter 3D room');
+        await click('Back to room');
         await click('Room 4');
         await click('First visit · A small scrape');
         await click('Back to cases');

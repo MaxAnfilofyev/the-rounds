@@ -31,6 +31,7 @@ const assert = require('node:assert/strict');
       await p.goto(process.env.HANNAH_URL || 'http://127.0.0.1:5195/?voice=phonon');
       await p.getByLabel('Switch clinical case').first().selectOption(id);
       await click('Enter 3D room');
+      await click('Back to room');
       await p.locator('.clinic nav button:enabled').first().waitFor();
       await click('Views');
       await click('Face');

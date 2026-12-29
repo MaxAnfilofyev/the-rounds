@@ -348,17 +348,17 @@
     "auscultation_audio": {
       "lungs": {
         "file": "synth:vesicular_normal",
-        "baseline_comparison": "Within baseline",
+        "baseline_comparison": "synth:vesicular_baseline",
         "label": "lungs",
         "patient_description": "Clear breath sounds bilaterally.",
         "baseline_description": "Clear breath sounds bilaterally."
       },
       "heart": {
         "file": "synth:heart_74bpm",
-        "baseline_comparison": "Within baseline",
+        "baseline_comparison": "synth:heart_85bpm_baseline",
         "label": "heart",
         "patient_description": "Regular rhythm at 74 bpm.",
-        "baseline_description": "Regular rhythm at 74 bpm."
+        "baseline_description": "Regular resting example at 85 bpm."
       }
     }
   },
