@@ -24,7 +24,7 @@ const assert = require('node:assert/strict');
     });
     p.setDefaultTimeout(30000);
     const click = (name) => p.getByRole('button', { name, exact: true }).first().click();
-    await p.goto('http://127.0.0.1:5195/?voice=phonon');
+    await p.goto(process.env.HANNAH_URL || 'http://127.0.0.1:5195/?voice=phonon');
     await click('Enter 3D room');
     await p.locator('.clinic nav button:enabled').first().waitFor();
     const canvas = p.locator('.clinic-stage canvas');
@@ -72,6 +72,13 @@ const assert = require('node:assert/strict');
       await click(id);
       await click(site);
       await check(reading);
+      if (id === 'Reflex hammer') {
+        await p.waitForTimeout(450);
+        await click('Left knee');
+        await check(/Left knee.*extension/);
+        await p.waitForTimeout(450);
+        assert.equal(await canvas.getAttribute('data-equipped'), 'hammer');
+      }
       console.log('OK', id);
     }
     await click('Tablet');

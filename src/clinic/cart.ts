@@ -211,13 +211,24 @@ export function cart(world: T.Object3D, camera: T.PerspectiveCamera, canvas: HTM
     move,
     equip,
     held,
-    tick() {
+    tick(strikeTarget?: T.Vector3, elapsed = 0) {
       if (!held.visible) return;
       const h = 0.105,
         w = h * camera.aspect;
       const scale = Math.min(0.28, w * 3.3);
+      held.rotation.set(0.96, -0.32, -0.38);
       held.scale.setScalar(scale);
       held.position.set(pointer.x * w + 0.088 * scale, pointer.y * h - 0.048 * scale, -0.242);
+      if (strikeTarget) {
+        camera.updateMatrixWorld();
+        const aim = strikeTarget.project(camera);
+        const weight = 1 - T.MathUtils.smoothstep(elapsed, 0.12, 0.36);
+        held.rotation.z += 0.42 * Math.sin(Math.PI * elapsed / 0.36);
+        const head = new V(-0.09, 0, 0).applyQuaternion(held.quaternion).multiplyScalar(scale);
+        const depth = 0.242 - head.z;
+        const contact = new V(aim.x * w, aim.y * h, -0.242).multiplyScalar(depth / 0.242).sub(head);
+        held.position.lerp(contact, weight);
+      }
     },
   };
 }

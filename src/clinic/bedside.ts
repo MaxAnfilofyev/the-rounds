@@ -316,6 +316,7 @@ export function bedside(
     regions.hide();
     sound.stop();
     station.equip('');
+    kickAt = -5000;
     beam.intensity = 0;
     clipSide = '';
     removeTool();
@@ -522,10 +523,6 @@ export function bedside(
       }
       kickAt = performance.now();
       kickSide = side;
-      removeTool();
-      instrument.position.copy(pivot.worldToLocal(point(side + 'Leg'))).add(new V(0, -0.045, 0.086));
-      part(new T.CylinderGeometry(0.015, 0.034, 0.105, 12), 0xc95542).rotation.z = pi / 2;
-      part(new T.CylinderGeometry(0.008, 0.008, 0.19, 12), 0xbac8cd, 0, -0.094, 0.01);
       say(side + ' knee · Brief lower leg extension.');
       return;
     }
@@ -933,7 +930,9 @@ export function bedside(
       camera.position.lerp(pos, f);
       camera.lookAt(target);
       if (earView) hairCards.forEach((m) => (m.visible = camera.position.distanceTo(goal) > 0.34));
-      station.tick();
+      // Move the held hammer to the tendon and back without creating a second mesh.
+      const strike = tool === 'hammer' && kick < 0.36;
+      station.tick(strike ? point(kickSide + 'Leg').add(new V(0, -0.045, 0.086)) : undefined, kick);
       if (tool === 'penlight') beam.position.copy(camera.position);
       if (clipSide) {
         const hand = point(clipSide + 'Hand');
